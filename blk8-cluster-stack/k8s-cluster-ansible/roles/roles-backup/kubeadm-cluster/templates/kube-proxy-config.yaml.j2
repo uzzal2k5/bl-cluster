@@ -1,0 +1,10 @@
+apiVersion: kubeproxy.config.k8s.io/v1alpha1
+kind: KubeProxyConfiguration
+mode: {{ kube_proxy_mode }}
+clusterCIDR: "{{ pod_subnet }}"
+metricsBindAddress: "0.0.0.0:10249"
+conntrack:
+  maxPerCore: 0
+  min: 0
+  tcpCloseWaitTimeout: "1h0m0s"
+  tcpEstablishedTimeout: "24h0m0s"

@@ -1,0 +1,71 @@
+---
+---
+- name: Ensure OS is compatible
+  assert:
+    that:
+      - ansible_os_family == "RedHat"
+      - ansible_distribution_major_version | int >= 8
+    fail_msg: "This role supports RHEL 8+/OEL 8+ only."
+
+- name: Ensure firewall allows etcd ports
+  firewalld:
+    port: "{{ item }}/tcp"
+    permanent: true
+    state: enabled
+  loop:
+    - "{{ etcd_client_port }}"
+    - "{{ etcd_peer_port }}"
+  become: yes
+
+
+- name: Ensure OS family facts are present
+  ansible.builtin.assert:
+    that:
+      - ansible_os_family is defined
+    fail_msg: "Facts not gathered; run with gather_facts: true"
+
+- name: Resolve advertise IP for this node
+  ansible.builtin.set_fact:
+    advertise_ip: >-
+      {{ hostvars[inventory_hostname].ansible_host
+         | default((hostvars[inventory_hostname]['ansible_'+etcd_advertise_interface].ipv4.address
+                   if etcd_advertise_interface else ansible_default_ipv4.address), true) }}
+
+- name: Build initial-cluster string from inventory
+  ansible.builtin.set_fact:
+    initial_cluster: >-
+      {{ groups['etcd_cluster'] | map('community.general.dict_kv', 'name', 'ip') | list | map('extract', hostvars) | list }}
+  vars:
+    # helper to compute name=URL pairs
+    _pairs: >-
+      {{ groups['etcd_cluster'] | map('regex_replace', '^(.*)$', '\\1') | list }}
+
+- name: Compose initial-cluster final string
+  ansible.builtin.set_fact:
+    initial_cluster: >-
+      {{ groups['etcd_cluster'] | map('extract', hostvars) | map('combine', {'_name': ''}) | list | map('extract', '_name') | list }}
+  when: false  # kept for readability; actual build below
+
+- name: Assemble initial-cluster string (name=https://IP:PEERPORT)
+  ansible.builtin.set_fact:
+    initial_cluster: >-
+      {{ groups['etcd_cluster'] | map('community.general._etcd_pair', etcd_peer_port) | join(',') }}
+  vars:
+  # Custom filter implemented inline below via 'ansible.builtin.set_fact' logic
+  # Using a quick workaround in YAML to avoid needing a real filter plugin
+  # We'll compute with a loop next task
+  when: false
+
+# Simpler method without custom filters: build with a loop and set_fact
+- name: Build mapping for initial cluster
+  ansible.builtin.set_fact:
+    _initial_pairs: []
+
+- name: Add pair for each etcd host
+  ansible.builtin.set_fact:
+    _initial_pairs: "{{ _initial_pairs + [ item ~ '=https://' ~ (hostvars[item].ansible_host | default(hostvars[item].ansible_default_ipv4.address)) ~ ':' ~ etcd_peer_port ] }}"
+  loop: "{{ groups['etcd_cluster'] }}"
+
+- name: Join pairs into initial_cluster string
+  ansible.builtin.set_fact:
+    initial_cluster: "{{ _initial_pairs | join(',') }}"

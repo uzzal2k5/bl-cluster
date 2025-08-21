@@ -1,0 +1,14 @@
+utility_package:
+  - nmap-ncat
+  - net-tools
+  - iputils
+  - curl
+  - wget
+  - python3-pyyaml
+  - tar
+
+common_packages:
+  - ca-certificates
+  - ebtables
+  - ethtool
+

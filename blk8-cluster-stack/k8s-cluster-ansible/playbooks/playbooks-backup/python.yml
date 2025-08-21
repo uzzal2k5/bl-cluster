@@ -1,0 +1,9 @@
+---
+- hosts: all
+  become: yes
+  gather_facts: yes
+  vars_files:
+    - ../roles/upgrade_python/vars/python.yml
+  roles:
+    - ../roles/upgrade_python
+

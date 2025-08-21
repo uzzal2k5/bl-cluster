@@ -1,0 +1,14 @@
+# Access-level specific verbs
+access_levels:
+  read:
+    verbs: ["get", "list", "watch"]
+    binding_name: read-pods-binding
+    role_name: pod-reader
+  read-write:
+    verbs: ["get", "list", "watch", "create", "update", "delete"]
+    binding_name: read-write-pods-binding
+    role_name: pod-read-writer
+
+subject_kind: User
+api_groups: [""]
+resources: ["pods"]

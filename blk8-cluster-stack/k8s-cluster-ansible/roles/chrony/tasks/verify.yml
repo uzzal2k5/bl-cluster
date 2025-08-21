@@ -1,0 +1,54 @@
+---
+
+- name: Copy {{ chrony_verify_script }} script to remote host
+  copy:
+    src: "{{ chrony_verify_script }}"
+    dest: "/usr/local/bin/{{ chrony_verify_script }}"
+    mode: '0755'
+    owner: root
+    group: root
+  tags:
+    - blk-cluster-setup
+
+- name: Run {{ chrony_verify_script }} and log output
+  shell: "/usr/local/bin/{{ chrony_verify_script }}"
+  args:
+    executable: /bin/bash
+  register: verify_output
+  ignore_errors: true
+  tags:
+    - blk-cluster-setup
+
+- name: Print chrony verification output (optional)
+  debug:
+    var: verify_output.stdout_lines
+  tags:
+    - blk-cluster-setup
+
+- name: Check if chronyd service is running
+  ansible.builtin.systemd:
+    name: chronyd
+    state: started
+    enabled: true
+  register: chrony_service
+  tags:
+    - blk-cluster-setup
+
+- name: Verify chronyd status
+  ansible.builtin.debug:
+    msg: "Chronyd service is running and enabled"
+  when: chrony_service.status.ActiveState == "active"
+  tags:
+    - blk-cluster-setup
+
+- name: Check chronyc sources
+  ansible.builtin.command: chronyc sources -v
+  register: chrony_sources
+  tags:
+    - blk-cluster-setup
+
+- name: Show chrony sources
+  ansible.builtin.debug:
+    var: chrony_sources.stdout
+  tags:
+    - blk-cluster-setup

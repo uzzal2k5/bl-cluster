@@ -1,0 +1,17 @@
+# roles/loadbalancer/defaults/main.yml
+
+# HAProxy listen port
+haproxy_listen_port: 6443
+haproxy_port: 6443
+
+# VIP (can override in inventory)
+haproxy_vip: "{{ haproxy_vip | default('172.19.1.149') }}"
+vip_address: "{{ haproxy_vip }}"
+
+# Keepalived settings (host-specific; override in host_vars if needed)
+keepalived_interface: enp6s0
+master_priority: 101
+backup_priority: 100
+
+# kube_control_planes: list of control-plane nodes (will be populated from inventory)
+kube_control_planes: "{{ groups['kube_control_plane'] | default([]) }}"

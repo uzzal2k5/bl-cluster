@@ -1,0 +1,7 @@
+- name: Apply team-specific RBAC roles and bindings
+  hosts: kube_control_plane[0]
+  gather_facts: no
+  become: yes
+  tasks:
+    - name: RBAC
+      include_tasks: ../roles/rbac/tasks/apply-rbac.yml

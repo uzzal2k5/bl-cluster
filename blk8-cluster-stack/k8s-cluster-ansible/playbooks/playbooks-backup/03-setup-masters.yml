@@ -1,0 +1,16 @@
+---
+- name: Install Kubernetes packages on master nodes
+  hosts: kube_control_plane
+  become: yes
+  strategy: free
+  gather_facts: yes
+  vars_files:
+    - ../group_vars/all.yml
+    - ../roles/kubernetes_pkg/vars/kubernetes-vars.yml
+
+  roles:
+    - { role: kubernetes_pkg, tags: ["master"] }
+  tasks:
+    - include_role:
+        name: kubernetes_pkg
+        tasks_from: master

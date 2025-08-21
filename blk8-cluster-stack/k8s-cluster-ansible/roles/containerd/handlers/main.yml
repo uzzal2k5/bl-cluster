@@ -1,0 +1,15 @@
+---
+- name: Restart containerd
+  ansible.builtin.systemd:
+    name: containerd
+    state: restarted
+    enabled: yes
+
+- name: Verify containerd CRI
+  command: crictl info
+  register: crictl_info
+  changed_when: false
+
+- name: Show containerd info
+  debug:
+    var: crictl_info.stdout

@@ -1,0 +1,14 @@
+# Managed by Ansible
+
+# Use public servers from the pool.ntp.org project.
+{% for server in chrony_servers %}
+server {{ server }} iburst
+{% endfor %}
+
+# Allow NTP client access from local network
+
+driftfile /var/lib/chrony/drift
+makestep 1.0 3
+
+rtcsync
+logdir /var/log/chrony

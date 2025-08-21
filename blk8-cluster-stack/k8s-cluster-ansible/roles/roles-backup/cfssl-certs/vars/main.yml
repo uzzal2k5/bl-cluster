@@ -1,0 +1,29 @@
+# CFSSL package for OEL9
+cfssl_package:
+  - golang-cfssl
+
+# Certificate directory
+cert_dir: /etc/etcd/pki
+
+# CA Config
+ca_config_file: ca-config.json.j2
+ca_csr_file: ca-csr.json.j2
+kubernetes_csr_file: kubernetes-csr.json.j2
+
+# Generic certificate details for all namespaces
+cert_country: BD
+cert_state: Dhaka Division
+cert_locality: Dhaka
+cert_organization: Banglalink
+cert_organizational_unit: "{{ cert_cn | upper }}"
+
+
+# Set this per namespace/service
+cert_cn: blkdr
+# Subject Alternative Names (SANs) — can be extended dynamically
+cert_sans:
+  - 127.0.0.1
+  - "{{ cert_cn }}"
+  - "{{ cert_cn }}.banglalink.net"
+  - "api.{{ cert_cn }}.banglalink.net"
+  - 10.96.0.1

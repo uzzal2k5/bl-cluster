@@ -1,0 +1,12 @@
+---
+- name: Install and Configure Containerd
+  hosts: all
+  remote_user: blkadmin
+  become: yes
+
+  vars_files:
+    - ../group_vars/all.yml
+    - ../roles/chrony/vars/chrony-vars.yml
+
+  roles:
+    - role: chrony

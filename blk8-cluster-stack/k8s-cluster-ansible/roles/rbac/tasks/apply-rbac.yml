@@ -1,0 +1,52 @@
+- name: Load user Access Levels
+  ansible.builtin.include_vars:
+    file: ../vars/access_levels.yaml
+  tags:
+    - blk-cluster-setup
+
+- name: Load teams name
+  ansible.builtin.include_vars:
+    file: ../vars/teams.yaml
+  tags:
+    - blk-cluster-setup
+
+- name: Apply roles and rolebindings for all teams
+  vars:
+    access_levels: "{{ access_levels }}"
+  loop: "{{ teams }}"
+  loop_control:
+    loop_var: team
+  tasks:
+    - name: Set access level data for team {{ team.name }}
+      set_fact:
+        access_level: "{{ access_levels[team.access] }}"
+      tags:
+        - blk-cluster-setup
+
+    - name: Render Role template for {{ team.name }}
+      template:
+        src: templates/role.yaml.j2
+        dest: "/tmp/role-{{ team.name }}.yaml"
+      tags:
+        - blk-cluster-setup
+
+    - name: Render RoleBinding template for {{ team.name }}
+      template:
+        src: templates/rolebinding.yaml.j2
+        dest: "/tmp/rolebinding-{{ team.name }}.yaml"
+      tags:
+        - blk-cluster-setup
+
+    - name: Apply Role for {{ team.name }}
+      kubernetes.core.k8s:
+        state: present
+        src: "/tmp/role-{{ team.name }}.yaml"
+      tags:
+        - blk-cluster-setup
+
+    - name: Apply RoleBinding for {{ team.name }}
+      kubernetes.core.k8s:
+        state: present
+        src: "/tmp/rolebinding-{{ team.name }}.yaml"
+      tags:
+        - blk-cluster-setup

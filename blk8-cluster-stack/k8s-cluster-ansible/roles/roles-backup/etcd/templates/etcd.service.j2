@@ -1,0 +1,33 @@
+[Unit]
+Description=etcd key-value store
+After=network.target
+Documentation=https://etcd.io
+
+[Service]
+User=root
+Type=notify
+ExecStart={{ etcd_install_dir }}/etcd \
+  --name {{ etcd_node_name }} \
+  --data-dir {{ etcd_data_dir }} \
+  --listen-client-urls {{ etcd_listen_client_url }} \
+  --advertise-client-urls {{ etcd_advertise_client_urls }} \
+  --listen-peer-urls {{ etcd_listen_peer_url }} \
+  --initial-advertise-peer-urls {{ etcd_advertise_peer_urls }} \
+  --initial-cluster {% for host in groups['etcd_cluster'] %}{{ host }}=https://{{ hostvars[host].ansible_host }}:{{ etcd_peer_port }}{% if not loop.last %},{% endif %}{% endfor %} \
+  --initial-cluster-token {{ etcd_cluster_name }} \
+  --initial-cluster-state new \
+  --client-cert-auth=true \
+  --trusted-ca-file={{ etcd_peer_ca }} \
+  --cert-file={{ etcd_client_cert }} \
+  --key-file={{ etcd_client_key }} \
+  --peer-client-cert-auth=true \
+  --peer-trusted-ca-file={{ etcd_peer_ca }} \
+  --peer-cert-file={{ etcd_client_cert }} \
+  --peer-key-file={{ etcd_client_key }}
+
+Restart=always
+RestartSec=5s
+LimitNOFILE=40000
+
+[Install]
+WantedBy=multi-user.target

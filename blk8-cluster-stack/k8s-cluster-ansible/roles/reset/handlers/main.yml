@@ -1,0 +1,80 @@
+- name: Reset Kubernetes cluster
+  ansible.builtin.shell: kubeadm reset -f
+  #ignore_errors: true
+  tags:
+    - cluster-reset
+
+- name: Stop kubelet
+  ansible.builtin.systemd:
+    name: kubelet
+    state: stopped
+    enabled: no
+  #ignore_errors: true
+  tags:
+    - cluster-reset
+
+- name: Stop container runtime
+  ansible.builtin.systemd:
+    name: "{{ container_runtime }}"
+    state: stopped
+    enabled: no
+  #ignore_errors: true
+  tags:
+    - cluster-reset
+
+- name: Remove containerd package
+  ansible.builtin.dnf:
+    name: containerd
+    state: absent
+    autoremove: yes
+  ignore_errors: true
+  tags:
+    - cluster-reset
+
+- name: Remove Kubernetes packages
+  ansible.builtin.dnf:
+    name: "{{ kubernetes_pkg }}"
+    state: absent
+  ignore_errors: true
+  tags:
+    - cluster-reset
+
+- name: Remove any remaining Kubernetes binaries
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop: "{{ k8s_bin_dirs }}"
+  ignore_errors: true
+  tags:
+    - cluster-reset
+
+- name: Remove Kubernetes directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop: "{{ k8s_dirs }}"
+  ignore_errors: true
+  tags:
+    - cluster-reset
+
+- name: Remove CNI network configs
+  ansible.builtin.file:
+    path: /etc/cni/net.d
+    state: absent
+  ignore_errors: true
+  tags:
+    - cluster-reset
+
+- name: Restart kubelet
+  ansible.builtin.systemd:
+    name: kubelet
+    state: restarted
+  ignore_errors: true
+  tags:
+    - cluster-reset
+
+- name: Flush iptables
+  ansible.builtin.shell: iptables -F
+  ignore_errors: true
+  tags:
+    - cluster-reset

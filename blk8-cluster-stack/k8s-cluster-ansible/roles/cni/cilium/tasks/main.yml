@@ -1,0 +1,54 @@
+---
+- name: CNI -> Ensure download directory exists
+  ansible.builtin.file:
+    path: "{{ cni_download_dir | default('/usr/local/bin/cilium') | dirname }}"
+    state: directory
+    mode: '0755'
+
+- name: CNI -> Download Cilium CLI
+  ansible.builtin.get_url:
+    url: "{{ cilium_url }}"
+    dest: "{{ cni_download_dir | default('/usr/local/bin') }}/cilium-{{ cilium_version }}.tar.gz"
+    mode: '0644'
+
+- name: CNI -> Extract Cilium CLI
+  ansible.builtin.unarchive:
+    src: "{{ cni_download_dir | default('/usr/local/bin') }}/cilium-{{ cilium_version }}.tar.gz"
+    dest: "{{ cni_download_dir | default('/usr/local/bin') }}"
+    remote_src: true
+
+- name: CNI -> Move binary into place
+  ansible.builtin.command:
+    cmd: mv cilium /usr/local/bin/cilium
+    chdir: "{{ cni_download_dir | default('/usr/local/bin') }}"
+  args:
+    creates: /usr/local/bin/cilium
+
+- name: CNI -> Install Cilium
+  ansible.builtin.command: >
+    /usr/local/bin/cilium install
+    --version {{ cni_version }}
+    --set ipam.mode=kubernetes
+    --set ipam.operator.clusterPoolIPv4PodCIDRList={{ kube_pod_subnet }}
+    --set routingMode=native
+    --set enable-ipv4-masquerade=true
+    --set ipv4-native-routing-cidr={{ kube_pod_subnet }}
+    --set kubeProxyReplacement={{ kube_proxy_replacement }}
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  register: cilium_install
+  changed_when: >
+    (('installed' in (cilium_install.stdout | default(''))) or
+     ('installed' in (cilium_install.stderr | default(''))))
+  retries: 3
+  delay: 15
+  until: (cilium_install.rc | default(1)) == 0
+
+- name: CNI -> Verify Cilium status
+  ansible.builtin.command: /usr/local/bin/cilium status --wait
+  ignore_errors: true
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  register: cilium_status
+  changed_when: false
+

@@ -1,0 +1,31 @@
+---
+- name: Remove Kubernetes packages from all nodes
+  hosts: kube_control_plane:kube_worker_node
+  gather_facts: yes
+  become: yes
+  become_method: sudo
+
+  vars_prompt:
+    - name: sudo_pass
+      prompt: "Enter your sudo password to remove Kubernetes"
+      private: yes
+
+  vars:
+    kubernetes_pkg:
+      - kubelet
+      - kubeadm
+      - kubectl
+      - cri-tools
+      - kubernetes-cni
+    kubernetes_repo_file: /etc/yum.repos.d/kubernetes.repo
+
+  tasks:
+    - name: Include Kubernetes removal tasks
+      include_tasks: ../roles/kubernetes-pkg/tasks/remove-kubernetes-pkg.yml
+      vars:
+        sudo_pass: "{{ sudo_pass }}"
+      tags:
+        - remove-kubernetes-pkg
+
+
+

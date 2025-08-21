@@ -1,0 +1,117 @@
+#- name: Kubernetes Cluster Reset -> Ask for reset password (optional)
+#  ansible.builtin.pause:
+#    prompt: "Enter password to allow automatic cluster reset (leave blank to skip)"
+#    echo: false
+#  register: reset_password_input
+#  tags:
+#    - cluster-reset
+#
+#- name: Kubernetes Cluster Reset -> Check reset password and set fact
+#  ansible.builtin.set_fact:
+#    reset_allowed: "{{ reset_password_input.user_input == reset_password }}"
+#  tags:
+#    - cluster-reset
+#
+#- name: Kubernetes Cluster Reset -> Skip reset if password not provided or incorrect
+#  ansible.builtin.debug:
+#    msg: "Automatic cluster reset skipped. Password not provided or incorrect."
+#  when: not reset_allowed
+#  tags:
+#    - cluster-reset
+
+#- name: Kubernetes Cluster Reset -> Set cluster reset flag
+#  ansible.builtin.set_fact:
+#    do_reset: "{{ auto_reset_cluster and reset_allowed }}"
+#  tags:
+#    - cluster-reset
+
+- name: Kubernetes Cluster Reset -> Reset Kubernetes cluster on all nodes
+  ansible.builtin.shell: kubeadm reset -f
+  #when: do_reset
+  ignore_errors: true
+  tags:
+    - cluster-reset
+
+- name: Kubernetes Cluster Reset -> Stop kubelet
+  ansible.builtin.systemd:
+    name: kubelet
+    state: stopped
+    enabled: no
+  #when: do_reset
+  ignore_errors: true
+  tags:
+    - cluster-reset
+
+- name: Kubernetes Cluster Reset -> Stop container runtime
+  ansible.builtin.systemd:
+    name: "{{ container_runtime }}"
+    state: stopped
+    enabled: no
+  #when: do_reset
+  ignore_errors: true
+  tags:
+    - cluster-reset
+
+- name: Kubernetes Cluster Reset -> Remove containerd package
+  ansible.builtin.dnf:
+    name: containerd
+    state: absent
+    autoremove: yes
+  #when: do_reset
+  ignore_errors: true
+  tags:
+    - cluster-reset
+
+- name: Kubernetes Cluster Reset -> Remove Kubernetes packages
+  ansible.builtin.dnf:
+    name: "{{ kubernetes_pkg }}"
+    state: absent
+  #when: do_reset
+  ignore_errors: true
+  tags:
+    - cluster-reset
+
+- name: Kubernetes Cluster Reset -> Remove any remaining Kubernetes binaries
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop: "{{ k8s_bin_dirs }}"
+  #when: do_reset
+  ignore_errors: true
+  tags:
+    - cluster-reset
+
+- name: Kubernetes Cluster Reset -> Remove Kubernetes directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop: "{{ k8s_dirs }}"
+  #when: do_reset
+  ignore_errors: true
+  tags:
+    - cluster-reset
+
+- name: Kubernetes Cluster Reset -> Remove CNI network configs
+  ansible.builtin.file:
+    path: /etc/cni/net.d
+    state: absent
+  #when: do_reset
+  ignore_errors: true
+  tags:
+    - cluster-reset
+
+- name: Kubernetes Cluster Reset -> Restart kubelet
+  ansible.builtin.systemd:
+    name: kubelet
+    state: restarted
+  #when: do_reset
+  ignore_errors: true
+  tags:
+    - cluster-reset
+
+- name: Kubernetes Cluster Reset -> Flush iptables
+  ansible.builtin.shell: iptables -F
+  #when: do_reset
+  ignore_errors: true
+  tags:
+    - cluster-reset

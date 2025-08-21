@@ -1,0 +1,123 @@
+# ----------------------------------------
+# 7️⃣ Tokens & join commands (robust even if init was skipped)
+# ----------------------------------------
+# Prefer the init output when this host ran it; otherwise print fresh commands.
+- name: Derive worker join command from kubeadm init output
+  ansible.builtin.set_fact:
+    join_worker_cmd_from_init: >-
+      {{ (kubeadm_init.stdout | default('')) |
+         regex_search('(?ms)(kubeadm join .*?)(?:\\n|$)', '\\1') | default('') }}
+  when:
+    - inventory_hostname == groups['kube_control_plane'][0]
+    - kubeadm_init is defined
+    - kubeadm_init is changed
+  tags:
+    - kubeadm-init-control-plane-1
+    - blk-cluster-setup
+
+- name: Derive certificate key from kubeadm init output
+  ansible.builtin.set_fact:
+    certificate_key_from_init: >-
+      {{ (kubeadm_init.stdout | default('')) |
+         regex_search('(?ms)--certificate-key\\s+([0-9a-fA-F]+)', '\\1') | default('') }}
+  when:
+    - inventory_hostname == groups['kube_control_plane'][0]
+    - kubeadm_init is defined
+    - kubeadm_init is changed
+  tags:
+    - kubeadm-init-control-plane-1
+    - blk-cluster-setup
+
+# If init output not available, print new join command & upload certs to get key.
+- name: Generate fresh worker join command (single-use printable)
+  ansible.builtin.command:
+    argv:
+      - kubeadm
+      - token
+      - create
+      - --ttl
+      - 24h
+      - --print-join-command
+  register: join_worker_cmd_fresh
+  changed_when: true
+  run_once: true
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  when: join_worker_cmd_from_init | default('') == ''
+  tags:
+    - kubeadm-init-control-plane-1
+    - blk-cluster-setup
+
+- name: Upload certs to obtain certificate key (only if not parsed from init)
+  ansible.builtin.command:
+    argv:
+      - kubeadm
+      - init
+      - phase
+      - upload-certs
+      - --upload-certs
+  register: upload_certs_out
+  changed_when: false
+  run_once: true
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  when: certificate_key_from_init | default('') == ''
+  tags:
+    - kubeadm-init-control-plane-1
+    - blk-cluster-setup
+
+- name: Extract certificate key from upload-certs output
+  ansible.builtin.set_fact:
+    certificate_key_from_upload: >-
+      {{ (upload_certs_out.stdout | default('')) |
+         regex_search('(?ms)([0-9a-fA-F]{64})', '\\1') | default('') }}
+  when:
+    - upload_certs_out is defined
+    - certificate_key_from_init | default('') == ''
+  tags:
+    - kubeadm-init-control-plane-1
+    - blk-cluster-setup
+
+# Consolidate join commands & key
+- name: Finalize join command facts
+  ansible.builtin.set_fact:
+    join_worker_cmd: >-
+      {{ (join_worker_cmd_from_init | default('')) |
+         default(join_worker_cmd_fresh.stdout | default('')) }}
+    certificate_key: >-
+      {{ (certificate_key_from_init | default('')) |
+         default(certificate_key_from_upload | default('')) }}
+    join_control_plane_cmd: >-
+      {{ ((join_worker_cmd_from_init | default('')) |
+          default(join_worker_cmd_fresh.stdout | default(''))) ~
+         (certificate_key | length > 0 | ternary(' --control-plane --certificate-key ' ~ certificate_key, '')) }}
+  run_once: true
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - kubeadm-init-control-plane-1
+    - blk-cluster-setup
+
+- name: Show worker join command
+  ansible.builtin.debug:
+    msg: "{{ join_worker_cmd }}"
+  run_once: true
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - kubeadm-init-control-plane-1
+    - blk-cluster-setup
+
+- name: Show control-plane join command
+  ansible.builtin.debug:
+    msg: "{{ join_control_plane_cmd }}"
+  run_once: true
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - kubeadm-init-control-plane-1
+    - blk-cluster-setup
+
+- name: Join control-plane node
+  ansible.builtin.import_tasks: join-control-plane-node.yml
+
+- name: Join worker node
+  ansible.builtin.import_tasks: join-worker.yml
+
+#- name: Install CNI
+#  ansible.builtin.import_tasks: cni.yml

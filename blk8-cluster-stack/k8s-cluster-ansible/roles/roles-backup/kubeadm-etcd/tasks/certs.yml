@@ -1,0 +1,92 @@
+---
+# roles/etcd/tasks/certs.yml
+# Purpose: Deploy enterprise-signed TLS certs for etcd cluster nodes
+
+- name: "Ensure etcd certificate directory exists"
+  file:
+    path: "{{ etcd_cert_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0700'
+
+- name: "Check that certs exist for {{ inventory_hostname }}"
+  stat:
+    path: "{{ role_path }}/files/certs/{{ inventory_hostname }}/{{ item }}"
+  loop:
+    - ca.crt
+    - server.crt
+    - server.key
+    - peer.crt
+    - peer.key
+    - healthcheck-client.crt
+    - healthcheck-client.key
+  register: certs_check
+  failed_when: >
+    certs_check.results | selectattr('stat.exists','equalto',false) | list | length > 0
+  vars:
+    ansible_check_mode: no
+
+- name: "Copy CA certificate"
+  copy:
+    src: "certs/{{ inventory_hostname }}/ca.crt"
+    dest: "{{ etcd_cert_dir }}/ca.crt"
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: "Copy server certificate"
+  copy:
+    src: "certs/{{ inventory_hostname }}/server.crt"
+    dest: "{{ etcd_cert_dir }}/server.crt"
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: "Copy server private key"
+  copy:
+    src: "certs/{{ inventory_hostname }}/server.key"
+    dest: "{{ etcd_cert_dir }}/server.key"
+    owner: root
+    group: root
+    mode: '0600'
+
+- name: "Copy peer certificate"
+  copy:
+    src: "certs/{{ inventory_hostname }}/peer.crt"
+    dest: "{{ etcd_cert_dir }}/peer.crt"
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: "Copy peer private key"
+  copy:
+    src: "certs/{{ inventory_hostname }}/peer.key"
+    dest: "{{ etcd_cert_dir }}/peer.key"
+    owner: root
+    group: root
+    mode: '0600'
+
+- name: "Copy healthcheck client certificate"
+  copy:
+    src: "certs/{{ inventory_hostname }}/healthcheck-client.crt"
+    dest: "{{ etcd_cert_dir }}/healthcheck-client.crt"
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: "Copy healthcheck client private key"
+  copy:
+    src: "certs/{{ inventory_hostname }}/healthcheck-client.key"
+    dest: "{{ etcd_cert_dir }}/healthcheck-client.key"
+    owner: root
+    group: root
+    mode: '0600'
+
+- name: "Set strict permissions on etcd cert directory"
+  file:
+    path: "{{ etcd_cert_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0700'

@@ -1,0 +1,13 @@
+- hosts: all
+  gather_facts: yes
+  tasks:
+    - name: Check current user with become
+      command: whoami
+      become: yes
+      register: result
+
+    - name: Show user
+      debug:
+        msg: "User is {{ result.stdout }}"
+
+

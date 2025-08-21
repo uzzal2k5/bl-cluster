@@ -1,0 +1,8 @@
+---
+- name: Configure external-CA TLS etcd cluster via kubeadm static pods
+  hosts: etcd_cluster
+  become: true
+  gather_facts: true
+
+  roles:
+    - role: etcd

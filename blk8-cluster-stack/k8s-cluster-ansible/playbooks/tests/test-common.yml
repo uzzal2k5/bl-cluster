@@ -1,0 +1,14 @@
+- hosts: all
+  become: yes
+  become_method: sudo
+  strategy: free
+  tasks:
+    - name: Install Common Utility Tools on OEL9
+      yum:
+        name:
+          - netcat
+          - net-tools
+          - iputils
+          - curl
+          - wget
+        state: present

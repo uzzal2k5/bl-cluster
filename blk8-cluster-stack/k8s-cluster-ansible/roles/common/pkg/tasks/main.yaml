@@ -1,0 +1,24 @@
+---
+- name: Gather facts
+  ansible.builtin.setup:
+
+- name: Install Common Utility Tools on OEL9
+  ansible.builtin.dnf:
+    name: "{{ utility_package }}"
+    state: present
+  tags:
+    - install-common-utility-pkg
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+
+
+- name: Install Common Packages on OEL9
+  ansible.builtin.dnf:
+    name: "{{ common_packages }}"
+    state: present
+  tags:
+    - install-common-utility-pkg
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup

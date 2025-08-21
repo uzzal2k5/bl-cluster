@@ -1,0 +1,34 @@
+---
+- name: (Optional) Open firewall ports for etcd
+  when: ansible_os_family == 'RedHat' and manage_firewalld
+  block:
+    - name: Ensure firewalld is installed and running
+      ansible.builtin.package:
+        name: firewalld
+        state: present
+    - ansible.builtin.service:
+        name: firewalld
+        state: started
+        enabled: true
+    - name: Allow etcd peer and client ports
+      ansible.posix.firewalld:
+        port: "{{ item.port }}/tcp"
+        permanent: true
+        state: enabled
+        immediate: true
+      loop:
+        - { port: "{{ etcd_client_port }}" }
+        - { port: "{{ etcd_peer_port }}" }
+
+- name: Install Kubernetes packages (kubeadm, kubelet) if requested
+  when: manage_kubernetes_packages
+  block:
+    - name: Install required packages
+      ansible.builtin.package:
+        name: "{{ kube_packages }}"
+        state: present
+    - name: Enable and start kubelet
+      ansible.builtin.service:
+        name: kubelet
+        state: started
+        enabled: true

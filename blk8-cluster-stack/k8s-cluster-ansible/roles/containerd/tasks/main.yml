@@ -1,0 +1,123 @@
+---
+- name: Install prerequisites
+  ansible.builtin.dnf:
+    name: "{{ containerd_prerequisites }}"
+    state: present
+  ignore_errors: yes
+  tags:
+  - containerd-install
+  - containerd-install-and-config
+  - configure-kube-master
+  - configure-kube-worker
+  - blk-cluster-setup
+
+- name: Add Docker repository for containerd
+  ansible.builtin.command:
+    cmd: yum-config-manager --add-repo {{ containerd_repo_url }}
+  args:
+    creates: /etc/yum.repos.d/docker-ce.repo
+  tags:
+  - containerd-install
+  - containerd-install-and-config
+  - configure-kube-master
+  - configure-kube-worker
+  - blk-cluster-setup
+
+- name: Install containerd only (no Docker)
+  ansible.builtin.dnf:
+    name: "{{ containerd_pkg }}"
+    state: present
+  tags:
+  - containerd-install
+  - containerd-install-and-config
+  - configure-kube-master
+  - configure-kube-worker
+  - blk-cluster-setup
+
+- name: Update containerd config
+  template:
+    src: config.toml.j2
+    dest: /etc/containerd/config.toml
+    owner: root
+    group: root
+    mode: 0644
+  notify:
+    - Restart containerd
+  tags:
+    - containerd-config
+    - containerd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+
+- name: Ensure containerd systemd override directory exists
+  file:
+    path: /etc/systemd/system/containerd.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  tags:
+    - containerd-config
+    - containerd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+
+- name: Configure containerd to use "{{ containerd_config_toml_path }}"
+  copy:
+    dest: /etc/systemd/system/containerd.service.d/override.conf
+    content: |
+      [Service]
+      ExecStart=
+      ExecStart=/usr/bin/containerd --config "{{ containerd_config_toml_path }}"
+    owner: root
+    group: root
+    mode: '0644'
+  notify:
+    - Reload systemd
+    - Restart containerd
+    - Restart kubelet
+  tags:
+    - containerd-config
+    - containerd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+
+- name: Ensure containerd is running and enabled
+  ansible.builtin.systemd:
+    name: containerd
+    state: started
+    enabled: yes
+  tags:
+    - containerd-config
+    - containerd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+- name: Fix permissions on containerd socket
+  ansible.builtin.file:
+    path: "{{ cri_socket }}"
+    owner: root
+    group: root
+    mode: "0666"
+  tags:
+    - containerd-install
+    - containerd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+
+- name: Enable and start containerd service Again after Modification
+  ansible.builtin.systemd:
+    name: containerd
+    enabled: true
+    state: restarted
+  notify: Restart containerd
+  tags:
+    - containerd-install
+    - containerd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup

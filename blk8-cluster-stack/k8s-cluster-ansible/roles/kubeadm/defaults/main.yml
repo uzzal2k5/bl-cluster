@@ -1,0 +1,21 @@
+
+MASTER_IP: "{{ hostvars[inventory_hostname]['ansible_host'] }}"
+network_interface: "enp6s0"
+kube_cluster_interface: "{{network_interface}}"
+
+
+bootstrap_token_ttl: "24h0m0s"
+kube_cluster_ip: "{{hostvars[inventory_hostname]['ansible_facts'][kube_cluster_interface]['ipv4']['address']}}"
+node_name: "{{ groups['kube_control_plane'][0] }}"
+
+
+kube_cluster_name: kubernetes
+kubeadm_cfg_dir: "/etc/kubernetes"
+kube_cert_dir: "{{ kubeadm_cfg_dir }}/pki"
+kube_apiserver_count: "3"
+kube_timeout: 4m0s
+kube_etcd_dir: /var/lib/etcd
+kube_dns_domain: cluster.local
+
+kubelet_config: "{{ kubeadm_cfg_dir }}/kubelet.conf"
+advertiseAddress: "{{ hostvars[inventory_hostname]['ansible_' + kube_cluster_interface]['ipv4']['address'] }}"

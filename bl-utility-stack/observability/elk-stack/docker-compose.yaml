@@ -1,0 +1,169 @@
+version: '3.7'
+
+services:
+  # ELASTICSEARCH - 01
+  elastic01:
+    image: ${ES_IMG}:${ES_VERSION}
+    container_name: ${ES_NODE_NAME}-01
+    env_file:
+      - .env
+#    ports:
+#      - "${ELASTICSEARCH_PORT_EXP:-9200}:9200"
+    environment:
+      - node.name=${ES_NODE_NAME}-01
+      - cluster.name=${ES_CLUSTER}
+      - discovery.seed_hosts=${ES_NODES}
+      - cluster.initial_master_nodes=${ES_NODES}
+      - network.host=0.0.0.0
+      - bootstrap.memory_lock=${ES_MEMORY_LOCK}
+      - xpack.security.enabled=${ES_SECURITY_ENABLED}
+      - xpack.security.transport.ssl.enabled=${ES_SSL_ENABLED}
+      - ES_JAVA_OPTS=${ES_JAVA_OPTS}
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:9200" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - esvolume-01:/usr/share/elasticsearch/data
+    networks:
+      - elk-net
+
+  # ELASTICSEARCH - 02
+  elastic02:
+    image: ${ES_IMG}:${ES_VERSION}
+    container_name: ${ES_NODE_NAME}-02
+    env_file:
+      - .env
+#    ports:
+#      - "${ELASTICSEARCH_PORT_EXP:-9200}:9200"
+    environment:
+      - node.name=${ES_NODE_NAME}-02
+      - cluster.name=${ES_CLUSTER}
+      - discovery.seed_hosts=${ES_NODES}
+      - cluster.initial_master_nodes=${ES_NODES}
+      - network.host=0.0.0.0
+      - bootstrap.memory_lock=${ES_MEMORY_LOCK}
+      - xpack.security.enabled=${ES_SECURITY_ENABLED}
+      - xpack.security.transport.ssl.enabled=${ES_SSL_ENABLED}
+      - ES_JAVA_OPTS=${ES_JAVA_OPTS}
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:9200" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - esvolume-02:/usr/share/elasticsearch/data
+    networks:
+      - elk-net
+
+  # ELASTICSEARCH - 03
+  elastic03:
+    image: ${ES_IMG}:${ES_VERSION}
+    container_name: ${ES_NODE_NAME}-03
+    env_file:
+      - .env
+#    ports:
+#      - "${ELASTICSEARCH_PORT_EXP:-9200}:9200"
+    environment:
+      - node.name=${ES_NODE_NAME}-03
+      - cluster.name=${ES_CLUSTER}
+      - discovery.seed_hosts=${ES_NODES}
+      - cluster.initial_master_nodes=${ES_NODES}
+      - network.host=0.0.0.0
+      - bootstrap.memory_lock=${ES_MEMORY_LOCK}
+      - xpack.security.enabled=${ES_SECURITY_ENABLED}
+      - xpack.security.transport.ssl.enabled=${ES_SSL_ENABLED}
+      - ES_JAVA_OPTS=${ES_JAVA_OPTS}
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:9200" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - esvolume-03:/usr/share/elasticsearch/data
+    networks:
+      - elk-net
+
+  # LOGSTASH
+  logstash:
+    image: ${LOGSTASH_IMG}:${LOGSTASH_VERSION}
+    container_name: ${LOGSTASH_NODE_NAME}
+    env_file:
+      - .env
+    ports:
+      - "${BEATS_PORT_EXP:-5044}:5044"       # Beats input
+      - "${LOGSTASH_PORT_EXP:-5000}:5000/tcp"   # TCP input
+      - "${LOGSTASH_PORT_EXP:-5000}:5000/udp"   # UDP input
+    volumes:
+      - ${LOGSTASH_PIPELINE_VOL}:/usr/share/logstash/pipeline
+    depends_on:
+      elastic01:
+        condition: service_healthy
+    networks:
+      - elk-net
+
+  # KIBANA
+  kibana:
+    image: ${KIBANA_IMG}:${KIBANA_VERSION}
+    container_name: ${KIBANA_SERVER_NAME}
+    env_file:
+      - .env
+    environment:
+      - ELASTICSEARCH_HOSTS=${ELASTICSEARCH_HOSTS}
+      - SERVER_NAME=${KIBANA_SERVER_NAME}
+      - SERVER_HOST=0.0.0.0
+      - SERVER_PORT=${SERVER_PORT}
+      - XPACK_MONITORING_ENABLED=${MONITORING_ENABLED}
+      - XPACK_MONITORING_COLLECTION_ENABLED=${MONITORING_COLLECTION_ENABLED}
+    ports:
+      - "${KIBANA_PORT_EXP:-5601}:5601"
+    depends_on:
+      elastic01:
+        condition: service_healthy
+    networks:
+      - elk-net
+
+  # GRAFANA
+  grafana:
+    image: ${GRAFANA_IMG}:${GRAFANA_VERSION}
+    container_name: ${GF_NODE_NAME}
+    env_file:
+      - .env
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GF_ADMIN}
+      - GF_SECURITY_ADMIN_PASSWORD=${GF_ADMIN_PASS}
+    ports:
+      - "${GF_PORT_EXP:-3000}:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    depends_on:
+      elastic01:
+        condition: service_healthy
+    networks:
+      - elk-net
+
+# VOLUME
+volumes:
+  esvolume-01:
+  esvolume-02:
+  esvolume-03:
+  grafana-data:
+
+# NETWORK
+networks:
+  elk-net:
+    external: true

@@ -1,0 +1,25 @@
+# roles/loadbalancer/handlers/main.yml
+
+- name: Restart HAProxy
+  ansible.builtin.service:
+    name: haproxy
+    state: restarted
+    enabled: true
+
+- name: Restart Keepalived
+  ansible.builtin.service:
+    name: keepalived
+    state: restarted
+    enabled: true
+
+- name: Reload HAProxy
+  ansible.builtin.service:
+    name: haproxy
+    state: reloaded
+    enabled: true
+
+- name: Reload Keepalived
+  ansible.builtin.service:
+    name: keepalived
+    state: reloaded
+    enabled: true

@@ -1,0 +1,122 @@
+- name: Check etcd cluster status
+  command: >
+    /usr/local/bin/etcdctl
+    --endpoints={{ etcdctl_endpoints | trim }}
+    --cacert={{ etcd_cert_dir }}/ca.pem
+    --cert={{ etcd_cert_dir }}/kube.pem
+    --key={{ etcd_cert_dir }}/kube-key.pem
+    endpoint status --write-out=table
+  register: etcd_status
+  failed_when: etcd_status.rc != 0
+  become: yes
+  tags:
+    - etcd-cluster-status
+    - etcd-cluster-validate
+    - etcd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+
+#- name: Check ETCD cluster status
+#  command: >
+#    /usr/local/bin/etcdctl
+#    --endpoints={{ groups['etcd_cluster'] | map('extract', hostvars, ['ansible_host']) | map('regex_replace', '(.*)', 'https://\\1:2379') | join(',') }}
+#    --cacert={{ etcd_peer_ca }}
+#    --cert={{ etcd_client_cert }}
+#    --key={{ etcd_client_key }}
+#    endpoint status
+#    --write-out=table
+#  register: etcd_status
+#  changed_when: false
+#  failed_when: "'unhealthy' in etcd_status.stdout.lower() or etcd_status.rc != 0"
+#  tags:
+#    - etcd-cluster-status
+#    - etcd-cluster-validate
+#    - etcd-install-and-config
+#    - configure-kube-master
+#    - configure-kube-worker
+
+- name: Print ETCD cluster status
+  debug:
+    msg: "{{ etcd_status.stdout }}"
+    var: etcd_status.stdout
+
+
+- name: ETCD Cluster Validation -> Check etcd endpoint health
+  command: >
+    {{ etcdctl_cmd }}
+    --endpoints={{ etcd_listen_client_url }}
+    --cacert={{ etcd_peer_ca }}
+    --cert={{ etcd_client_cert }}
+    --key={{ etcd_client_key }}
+    endpoint health
+  register: health_output
+  failed_when: >
+     'unhealthy' in health_output.stdout.lower() or
+     'unavailable' in health_output.stdout.lower() or
+     health_output.rc != 0
+  changed_when: false
+  tags:
+    - etcd-cluster-validate
+    - etcd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+
+- name: ETCD Cluster Validation ->  Show endpoint health
+  debug:
+    var: health_output.stdout_lines
+  tags:
+    - etcd-cluster-validate
+    - etcd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+
+- name: ETCD Cluster Validation ->  Check etcd member list
+  command: >
+    {{ etcdctl_cmd }}
+    --endpoints={{ etcd_listen_client_url }}
+    --cacert={{ etcd_peer_ca }}
+    --cert={{ etcd_client_cert }}
+    --key={{ etcd_client_key }}
+    member list
+  register: member_list_output
+  changed_when: false
+  tags:
+    - etcd-cluster-validate
+    - etcd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+
+- name: ETCD Cluster Validation ->  Display etcd members
+  debug:
+    var: member_list_output.stdout_lines
+  tags:
+    - etcd-cluster-validate
+    - etcd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+
+- name: ETCD Cluster Validation ->  Save snapshot for verification (optional)
+  command: >
+    {{ etcdctl_cmd }}
+    --endpoints={{ etcd_listen_client_url }}
+    --cacert={{ etcd_peer_ca }}
+    --cert={{ etcd_client_cert }}
+    --key={{ etcd_client_key }}
+    snapshot save {{ etcd_backup_dir }}/{{ etcd_snapshot_name }}.db
+  register: snapshot_check
+  changed_when: false
+  ignore_errors: yes
+  tags:
+    - etcd-cluster-validate
+    - etcd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+
+- name: ETCD Cluster Validation ->  Show snapshot result (optional)
+  debug:
+    var: snapshot_check.stdout_lines
+  tags:
+    - etcd-cluster-validate
+    - etcd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker

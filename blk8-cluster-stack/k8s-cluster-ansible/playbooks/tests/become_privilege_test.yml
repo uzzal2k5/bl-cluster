@@ -1,0 +1,22 @@
+---
+- name: Test privilege escalation
+  hosts: all
+  gather_facts: yes
+  tasks:
+    - name: Show user before sudo
+      command: whoami
+      become: false
+      register: normal_user
+    - debug:
+        msg: "Logged in as: {{ normal_user.stdout }}"
+
+    - name: Show user after sudo
+      command: whoami
+      register: sudo_user
+    - debug:
+        msg: "After sudo: {{ sudo_user.stdout }}"
+
+    - name: Install htop
+      package:
+        name: htop
+        state: present

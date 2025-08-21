@@ -1,0 +1,9 @@
+    - Included Manifests:
+        - 01-namespace.yaml – Creates harbor namespace
+        - 02-core-secret.yaml – Secrets for Harbor Core
+        - 03-core-configmap.yaml – Basic config
+        - 04-portal-deployment.yaml – UI frontend
+        - 05-core-deployment.yaml – Core backend
+        - 06-core-service.yaml – Service for Harbor Core
+        - 07-portal-service.yaml – Service for Portal
+        - 08-ingress.yaml – Ingress to expose Harbor UI

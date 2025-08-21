@@ -1,0 +1,13 @@
+[Unit]
+Description=etcd
+After=network.target
+
+[Service]
+Type=notify
+EnvironmentFile=/etc/etcd/etcd.conf
+ExecStart=/usr/local/bin/etcd
+Restart=on-failure
+LimitNOFILE=40000
+
+[Install]
+WantedBy=multi-user.target

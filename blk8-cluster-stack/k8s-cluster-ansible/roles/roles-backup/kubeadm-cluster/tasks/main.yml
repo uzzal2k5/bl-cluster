@@ -1,0 +1,38 @@
+---
+- import_tasks: reset.yml
+  tags:
+    - cluster-reset
+
+- import_tasks: common.yml
+  tags:
+    - vip-check
+    - cp-health
+    - kubeadm
+    - kube-common
+
+- import_tasks: masters.yml
+  when: is_cp
+  tags:
+    - kubeadm
+    - kube-master
+
+- import_tasks: controlplane_join.yml
+  when: is_cp and inventory_hostname != first_cp
+  tags:
+    - kubeadm
+    - kube-master
+    - join
+
+- import_tasks: workers.yml
+  when: is_worker
+  tags:
+    - kubeadm
+    - kube-worker
+
+- import_tasks: kube-proxy.yml
+  tags:
+  - kube-proxy
+
+- import_tasks: cilium.yml
+  tags:
+    - cilium

@@ -1,0 +1,11 @@
+- name: Generate Rewuire CA Certificate
+  hosts: kube_control_plane
+  gather_facts: yes
+  strategy: free
+  vars_files:
+    - ../inventory/group_vars/all.yml
+    - ../inventory/group_vars/etcd.yml
+
+  roles:
+    - ../roles/certs
+

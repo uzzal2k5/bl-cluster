@@ -1,0 +1,6 @@
+---
+- name: restart systemd-selinux
+  ansible.builtin.systemd:
+    name: systemd-selinux
+    state: restarted
+    enabled: true

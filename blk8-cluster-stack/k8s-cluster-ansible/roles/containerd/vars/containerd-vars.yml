@@ -1,0 +1,15 @@
+containerd_dependencies:
+  - gnupg2
+  - ca-certificates
+  - dnf-plugins-core
+  - device-mapper-persistent-data
+  - lvm2
+  - yum-utils
+
+
+
+## Correct GPG key for Docker on Oracle Linux
+#containerd_gpg_url: https://download.docker.com/linux/centos/gpg
+#
+## Correct base repo for Oracle Linux 9
+#containerd_base_url: "https://download.docker.com/linux/centos/docker-ce.repo"

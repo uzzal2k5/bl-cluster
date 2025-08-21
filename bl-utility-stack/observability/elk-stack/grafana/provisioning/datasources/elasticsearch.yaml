@@ -1,0 +1,22 @@
+apiVersion: 1
+
+datasources:
+  - name: Elasticsearch
+    type: elasticsearch
+    access: proxy
+    url: https://elastic01:9200
+    basicAuth: true
+    basicAuthUser: elastic
+    secureJsonData:
+      basicAuthPassword: changeme
+      tlsSkipVerify: true
+    jsonData:
+      timeField: "@timestamp"
+      esVersion: 8
+      logLevelField: "log.level"
+      tlsAuth: false
+      tlsAuthWithCACert: true
+      tlsCACert: |
+        -----BEGIN CERTIFICATE-----
+        # Copy the content of ca.crt here if not mounted from volume
+        -----END CERTIFICATE-----

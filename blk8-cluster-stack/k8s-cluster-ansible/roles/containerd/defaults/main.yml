@@ -1,0 +1,23 @@
+---
+# Default variables for containerd role
+
+containerd_prerequisites:
+  - yum-utils
+  - device-mapper-persistent-data
+  - lvm2
+
+containerd_pkg: "containerd.io"
+containerd_version: 1.7.27
+containerd_config_toml_path: "/etc/containerd/config.toml"
+
+snapshotter: overlayfs
+runtime_name: runc
+runtime_type: "io.containerd.runc.v2"
+systemd_cgroup: true
+shim_debug: false
+no_pivot: false
+platforms:
+  - "linux/amd64"
+  - "linux/arm64"
+content_sharing_policy: "shared"
+debug_level: "info"

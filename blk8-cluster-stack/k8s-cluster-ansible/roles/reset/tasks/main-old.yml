@@ -1,0 +1,39 @@
+#- name: Kubernetes Cluster Reset -> Ask for reset password (optional)
+#  ansible.builtin.pause:
+#    prompt: "Enter password to allow automatic cluster reset (leave blank to skip)"
+#    echo: false
+#  register: reset_password_input
+#  tags:
+#    - cluster-reset
+#
+#- name: Kubernetes Cluster Reset -> Check reset password and set fact
+#  ansible.builtin.set_fact:
+#    reset_allowed: "{{ reset_password_input | default('') == reset_password }}"
+#    do_reset: "{{ auto_reset_cluster and (reset_allowed | default(false)) }}"
+#  tags:
+#    - cluster-reset
+
+#- name: Kubernetes Cluster Reset -> Skip reset if password not provided or incorrect
+#  ansible.builtin.debug:
+#    msg: "Automatic cluster reset skipped. Password not provided or incorrect."
+#  when: not (do_reset | default(false))
+#  tags:
+#    - cluster-reset
+
+- name: Kubernetes Cluster Reset -> Trigger reset handlers
+  ansible.builtin.debug:
+    msg: "Cluster reset will proceed."
+  #when: do_reset | default(false)
+  notify:
+    - Reset Kubernetes cluster
+    - Stop kubelet
+    - Stop container runtime
+    - Remove containerd package
+    - Remove Kubernetes packages
+    - Remove Kubernetes binaries
+    - Remove Kubernetes directories
+    - Remove CNI configs
+    - Restart kubelet
+    - Flush iptables
+  tags:
+    - cluster-reset

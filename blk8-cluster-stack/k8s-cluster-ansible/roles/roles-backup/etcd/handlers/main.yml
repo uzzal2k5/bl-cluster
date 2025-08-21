@@ -1,0 +1,13 @@
+---
+- name: reload and start etcd
+  ansible.builtin.systemd:
+    name: etcd
+    daemon_reload: yes
+    enabled: yes
+    state: restarted
+
+# roles/etcd/handlers/main.yml
+- name: Restart etcd
+  systemd:
+    name: etcd
+    state: restarted

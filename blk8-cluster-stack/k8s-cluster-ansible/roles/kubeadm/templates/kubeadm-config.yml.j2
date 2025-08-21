@@ -1,0 +1,83 @@
+---
+# kubeadm Init
+apiVersion: "{{ kube_apiVersion }}"
+kind: InitConfiguration
+
+localAPIEndpoint:
+  advertiseAddress: "{{ advertiseAddress }}"
+  bindPort: {{ kube_api_port }}
+
+nodeRegistration:
+  name: "{{ node_name }}"
+  criSocket: "{{ cri_socket }}"
+  kubeletExtraArgs:
+    - name: "cgroup-driver"
+      value: "systemd"
+  taints:
+    - key: "node-role.kubernetes.io/master"
+      value: ""
+      effect: "NoSchedule"
+---
+# kube-apiserver configuration
+apiVersion: "{{ kube_apiVersion }}"
+kind: ClusterConfiguration
+clusterName: "{{ kube_cluster_name }}"
+kubernetesVersion: "{{ kube_version }}"
+certificatesDir: "{{ kube_cert_dir }}"
+controlPlaneEndpoint: "{{ haproxy_vip_dns }}:{{ kube_api_port }}"
+imageRepository: "{{ kube_image_repo }}"
+
+apiServer:
+  certSANs:
+    - "{{ haproxy_vip }}"
+    - "172.19.1.141"
+    - "172.19.1.142"
+    - "172.19.1.143"
+    - "10.96.0.1"
+    - "{{ haproxy_vip_dns }}"
+    - "cmvolk8devmaster01.banglalink.net"
+    - "cmvolk8devmaster02.banglalink.net"
+    - "cmvolk8devmaster03.banglalink.net"
+    - "kubernetes"
+    - "kubernetes.default"
+    - "kubernetes.default.svc.cluster.local"
+
+  extraArgs:
+    - name: "authorization-mode"
+      value: "Node,RBAC"
+    - name: "apiserver-count"
+      value: "{{ kube_apiserver_count }}"
+
+controllerManager:
+  extraArgs: []
+
+scheduler:
+  extraArgs: []
+
+etcd:
+  local:
+    dataDir: "{{ kube_etcd_dir }}"
+
+networking:
+  dnsDomain: "{{ kube_dns_domain }}"
+  podSubnet: "{{ kube_pod_subnet }}"
+  serviceSubnet: "{{ kube_service_subnet }}"
+
+---
+# Kubelet Configuration
+apiVersion: kubelet.config.k8s.io/v1beta1
+kind: KubeletConfiguration
+cgroupDriver: systemd
+failSwapOn: true
+containerLogMaxSize: 100Mi
+containerLogMaxFiles: 5
+evictionHard:
+  memory.available: "100Mi"
+  nodefs.available: "10%"
+  nodefs.inodesFree: "5%"
+
+---
+# Diabled kube-proxy
+apiVersion: kubeproxy.config.k8s.io/v1alpha1
+kind: KubeProxyConfiguration
+mode: "disabled"

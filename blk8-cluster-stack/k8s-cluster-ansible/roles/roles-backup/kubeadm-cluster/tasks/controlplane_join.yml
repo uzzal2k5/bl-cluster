@@ -1,0 +1,31 @@
+---
+- name: Check if this control-plane is already joined
+  when: is_cp and inventory_hostname != first_cp
+  stat:
+    path: /etc/kubernetes/admin.conf
+  register: cp_admin_conf
+  tags: [kubeadm, kube-master, join]
+
+- name: Join this control-plane to the cluster
+  when: is_cp and inventory_hostname != first_cp and not cp_admin_conf.stat.exists
+  shell: >
+    {{ hostvars[first_cp].__worker_join }}
+    --control-plane
+    --certificate-key {{ hostvars[first_cp].__certificate_key }}
+    --apiserver-advertise-address {{ ansible_host | default(inventory_hostname) }}
+  args:
+    executable: /bin/bash
+  register: cp_join_out
+  changed_when: "'This node has joined the cluster' in (cp_join_out.stdout | default(''))"
+  tags: [kubeadm, kube-master, join]
+
+---
+- name: Join additional control-plane node
+  ansible.builtin.shell: "{{ hostvars[first_cp].kubeadm_join_command }} --control-plane --certificate-key {{ hostvars[first_cp].kubeadm_cert_key | default('') }}"
+  args:
+    creates: /etc/kubernetes/admin.conf
+  register: cp_join
+  retries: 10
+  delay: 30
+  until: cp_join.rc == 0
+  tags: kubeadm-join-control-plane

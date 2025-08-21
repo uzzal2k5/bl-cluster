@@ -1,0 +1,22 @@
+{
+  "CN": "etcd",
+  "hosts": [
+    "cmvolk8devmaster01.banglalink.net",
+    "cmvolk8devmaster02.banglalink.net",
+    "cmvolk8devmaster03.banglalink.net",
+    "127.0.0.1"
+  ],
+  "key": {
+    "algo": "rsa",
+    "size": 2048
+  },
+  "names": [
+    {
+      "C": "BD",
+      "ST": "Dhaka",
+      "L": "Dhaka",
+      "O": "banglalink",
+      "OU": "etcd"
+    }
+  ]
+}

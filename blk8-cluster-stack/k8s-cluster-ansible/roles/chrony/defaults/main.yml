@@ -1,0 +1,12 @@
+chrony_servers:
+  - "172.16.6.197"
+  - "172.16.1.197"
+  - "172.16.200.197"
+  - "0.pool.ntp.org"
+  - "1.pool.ntp.org"
+  - "2.pool.ntp.org"
+  - "3.pool.ntp.org"
+
+
+#chrony_allow_network: "172.19.1.0/24"
+

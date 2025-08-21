@@ -1,0 +1,4 @@
+- --oidc-issuer-url=http://<keycloak-host>:8080/realms/k8s-auth
+- --oidc-client-id=k8s
+- --oidc-username-claim=preferred_username
+- --oidc-groups-claim=groups

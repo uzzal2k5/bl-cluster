@@ -1,0 +1,50 @@
+- name: JOIN CONTROL PLANE ->  Upload certificates and get cert key
+  command: kubeadm init phase upload-certs --upload-certs
+  register: cert_key_output
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  run_once: true
+  become: yes
+  tags:
+    - join-control-plane
+    - blk-cluster-setup
+
+- name: JOIN CONTROL PLANE ->  Extract certificate key
+  set_fact:
+    certificate_key: "{{ (cert_key_output.stdout | regex_search('Using certificate key:\\n(\\S+)', '\\1'))[0] }}"
+  run_once: true
+  tags:
+    - join-control-plane
+    - blk-cluster-setup
+
+- name: JOIN CONTROL PLANE -> Generate join command for control planes
+  command: kubeadm token create --print-join-command
+  register: cp_join_cmd
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  run_once: true
+  become: no
+
+- name: CONTROL PLANE -> Save full control-plane join command as fact
+  set_fact:
+    kubeadm_cp_join_cmd: "{{ cp_join_cmd.stdout }} --control-plane --certificate-key {{ certificate_key }}"
+  run_once: true
+  tags:
+    - join-control-plane
+    - blk-cluster-setup
+
+- name: JOIN CONTROL PLANE -> Join other control plane nodes
+  command: "{{ hostvars[groups['kube_control_plane'][0]]['kubeadm_cp_join_cmd'] | default('') }} --ignore-preflight-errors=all"
+  become: yes
+  when: >
+    inventory_hostname != groups['kube_control_plane'][0]
+    and inventory_hostname in groups['kube_control_plane'][1:]
+  register: cp_join_result
+  retries: 1
+  delay: 15
+  changed_when: >
+    ('This node has joined the cluster' in (cp_join_result.stdout | default(''))) or
+    ((cp_join_result.rc | default(1)) == 0)
+  until: (cp_join_result.rc | default(1)) == 0
+  tags:
+    - join-control-plane
+    - blk-cluster-setup
+    

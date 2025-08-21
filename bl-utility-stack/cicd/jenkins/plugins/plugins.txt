@@ -1,0 +1,10 @@
+configuration-as-code
+credentials
+git
+workflow-aggregator
+blueocean
+role-strategy
+openid-connect
+credentials-binding
+docker-plugin
+email-ext

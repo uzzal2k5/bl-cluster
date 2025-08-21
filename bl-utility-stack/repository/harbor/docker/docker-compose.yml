@@ -1,0 +1,101 @@
+version: '3.7'
+
+services:
+  log:
+    image: ${LOG_IMG}:${HARBOR_VERSION}
+    container_name: harbor-log
+    restart: always
+    ports:
+      - 127.0.0.1:1514:10514
+    volumes:
+      - ./data/harbor/log:/var/log/docker/
+    networks:
+      - harbor
+
+  registry:
+    image: ${REGISTRY_IMG}:${HARBOR_VERSION}
+    container_name: registry
+    restart: always
+    volumes:
+      - ./data/harbor/registry:/storage
+      - ./common/config/registry/:/etc/registry/
+    environment:
+      - REGISTRY_STORAGE_FILESYSTEM_ROOTDIRECTORY=/storage
+    networks:
+      - harbor
+
+  core:
+    image: ${CORE_IMG}:${HARBOR_VERSION}
+    container_name: ${CORE_CONTAINER}
+    restart: always
+    depends_on:
+      - registry
+    environment:
+      - CORE_SECRET=${CORE_SECRET}
+      - JOBSERVICE_SECRET=${JOBSERVICE_SECRET}
+      - REGISTRY_CONTROLLER_URL=http://registry:5000
+    volumes:
+      - ${CORE_DATA_DIR}:/data
+      - ${APP_CONFIG_DIR}/app.conf:/etc/core/app.conf
+    networks:
+      - harbor
+
+  portal:
+    image: ${PORTAL_IMG}:${HARBOR_VERSION}
+    container_name: harbor-portal
+    restart: always
+    networks:
+      - harbor
+
+  jobservice:
+    image: ${JOBSERVICE_IMG}:${HARBOR_VERSION}
+    container_name: ${JOBSERVICE_CONTAINER}
+    restart: always
+    depends_on:
+      - core
+    environment:
+      - JOBSERVICE_SECRET=${JOBSERVICE_SECRET}
+    volumes:
+      - ./data/harbor/job_logs:/var/log/jobs
+    networks:
+      - harbor
+
+  redis:
+    image: ${REGIS_IMG}:${HARBOR_VERSION}
+    container_name: redis
+    restart: always
+    networks:
+      - harbor
+
+  database:
+    image: ${DATABASE_IMG}:${HARBOR_VERSION}
+    container_name: ${DATABASE_CONTAINER}
+    restart: always
+    volumes:
+      - ${DB_DATA_DIR}:/var/lib/postgresql/data
+    environment:
+      - POSTGRESQL_PASSWORD=${POSTGRESQL_PASSWORD}
+    networks:
+      - harbor
+
+  nginx:
+    image: ${NGINX_IMG}:${HARBOR_VERSION}
+    container_name: ${NGINX_CONTAINER}
+    restart: always
+    depends_on:
+      - portal
+      - core
+      - jobservice
+      - registry
+    ports:
+      - "${NGINX_HTTP_PORT:-8080}:8080"
+      - "${NGINX_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./common/config/nginx:/etc/nginx/
+      - ./data/harbor/cert:/etc/cert/
+    networks:
+      - harbor
+
+networks:
+  harbor:
+    driver: bridge

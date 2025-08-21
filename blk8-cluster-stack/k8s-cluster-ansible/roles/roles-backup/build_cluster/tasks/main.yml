@@ -1,0 +1,169 @@
+---
+- name: 1. PREPARE all hosts (containerd prerequisites, disable swap, modules, sysctl)
+  hosts: all
+  become: yes
+  roles:
+    - kubernetes_install   # this role performs swap off, modules, sysctl + kube repo + packages
+    - containerd           # if separate role to install and enable containerd
+    - firewall             # open required ports (auto-detect cni)
+
+- name: 2. Deploy load balancer (HAProxy + Keepalived)
+  hosts: lb
+  become: yes
+  roles:
+    - loadbalancer
+
+- name: 3. Initialize first control-plane (bootstrap)
+  hosts: "{{ groups['masters'][0] }}"
+  become: yes
+  vars:
+    kubeadm_cfg_remote: /tmp/kubeadm-config.yaml
+  tasks:
+    - name: Render kubeadm config file
+      template:
+        src: templates/kubeadm-config.yaml.j2
+        dest: "{{ kubeadm_cfg_remote }}"
+        mode: '0644'
+      vars:
+        kube_api_vip: "{{ kube_api_vip }}"          # set in inventory/group_vars
+        pod_network_cidr: "{{ pod_network_cidr | default('10.244.0.0/16') }}"
+        kube_version: "{{ kube_version | default('v1.30.0') }}"
+
+    - name: Initialize control plane and upload certs
+      ansible.builtin.shell: |
+        kubeadm init --config {{ kubeadm_cfg_remote }} --upload-certs 2>&1 | tee /tmp/kubeadm_init.out
+      register: kubeadm_init
+      args:
+        executable: /bin/bash
+      changed_when: "'Your Kubernetes control-plane has initialized' in kubeadm_init.stdout or 'kubeadm join' in kubeadm_init.stdout"
+
+    - name: Save kubeadm init output to file (debug/record)
+      copy:
+        content: "{{ kubeadm_init.stdout }}"
+        dest: /tmp/kubeadm_init.stdout
+
+    - name: Extract certificate key from init output
+      ansible.builtin.shell: |
+        grep -oP '(?<=certificate key:\\s)[0-9a-fA-F\\-]+' /tmp/kubeadm_init.stdout || true
+      register: cert_key
+      changed_when: false
+
+    - name: Create worker join command (no-certs)
+      ansible.builtin.command: kubeadm token create --print-join-command
+      register: join_worker_cmd
+      changed_when: false
+
+    - name: Create control-plane join command with cert key (if available)
+      ansible.builtin.command: >
+        kubeadm token create --print-join-command --certificate-key {{ cert_key.stdout | default('') }}
+      register: join_control_cmd
+      failed_when: false
+      changed_when: false
+
+    - name: Save join commands to files for other hosts to fetch
+      copy:
+        content: |
+          {{ join_worker_cmd.stdout | default('') }}
+          {{ join_control_cmd.stdout | default('') }}
+        dest: /tmp/kubeadm_join_cmds.txt
+        mode: '0644'
+
+    - name: Setup kubeconfig for root (so kubectl works)
+      ansible.builtin.shell: |
+        mkdir -p $HOME/.kube
+        cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+        chown $(id -u):$(id -g) $HOME/.kube/config
+      args:
+        executable: /bin/bash
+
+    - name: Wait for api server to be healthy
+      uri:
+        url: "https://{{ kube_api_vip }}:6443/healthz"
+        method: GET
+        validate_certs: no
+      register: apiserver_health
+      retries: 10
+      delay: 6
+      until: apiserver_health.status == 200
+
+- name: 4. Join other control-plane nodes
+  hosts: "{{ groups['masters'][1:] | default([]) }}"
+  become: yes
+  vars:
+    join_cmd_file: /tmp/kubeadm_join_cmds.txt
+  tasks:
+    - name: Fetch join command file from bootstrap master
+      fetch:
+        src: "{{ join_cmd_file }}"
+        dest: "/tmp/kubeadm_join_cmds-{{ inventory_hostname }}"
+        flat: yes
+      delegate_to: "{{ groups['masters'][0] }}"
+      run_once: true
+
+    - name: Read join file contents
+      slurp:
+        src: /tmp/kubeadm_join_cmds-{{ inventory_hostname }}
+      register: join_file_slurp
+
+    - name: Set join variables
+      set_fact:
+        join_cmds_raw: "{{ (join_file_slurp.content | b64decode).splitlines() }}"
+
+    - name: Pick control-plane join command (line with --control-plane)
+      set_fact:
+        join_control_cmd_local: "{{ join_cmds_raw | select('search','--control-plane') | list | first | default('') }}"
+
+    - name: Run kubeadm join for control-plane
+      ansible.builtin.shell: "{{ join_control_cmd_local }} --ignore-preflight-errors=all"
+      args:
+        executable: /bin/bash
+      when: join_control_cmd_local != ''
+      register: join_cp_result
+      failed_when: join_cp_result.rc != 0 and 'already a member' not in join_cp_result.stderr
+
+    - name: Enable kubelet service after join
+      systemd:
+        name: kubelet
+        enabled: yes
+        state: started
+
+- name: 5. Join worker nodes
+  hosts: workers
+  become: yes
+  vars:
+    join_cmd_file: /tmp/kubeadm_join_cmds.txt
+  tasks:
+    - name: Fetch join command file from bootstrap master
+      fetch:
+        src: "{{ join_cmd_file }}"
+        dest: "/tmp/kubeadm_join_cmds-{{ inventory_hostname }}"
+        flat: yes
+      delegate_to: "{{ groups['masters'][0] }}"
+      run_once: true
+
+    - name: Read join file contents
+      slurp:
+        src: /tmp/kubeadm_join_cmds-{{ inventory_hostname }}
+      register: join_file_slurp
+
+    - name: Set join variables for worker
+      set_fact:
+        join_cmds_raw: "{{ (join_file_slurp.content | b64decode).splitlines() }}"
+
+    - name: Pick worker join command (line without --control-plane)
+      set_fact:
+        join_worker_cmd_local: "{{ join_cmds_raw | reject('search','--control-plane') | list | first | default('') }}"
+
+    - name: Run kubeadm join for worker
+      ansible.builtin.shell: "{{ join_worker_cmd_local }} --ignore-preflight-errors=all"
+      args:
+        executable: /bin/bash
+      when: join_worker_cmd_local != ''
+      register: join_worker_result
+      failed_when: join_worker_result.rc != 0 and 'already a member' not in join_worker_result.stderr
+
+    - name: Enable kubelet service after join
+      systemd:
+        name: kubelet
+        enabled: yes
+        state: started

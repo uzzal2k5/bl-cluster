@@ -1,0 +1,115 @@
+- name: Kuberenetes PKG Install -> Configure Kubernetes repository
+  ansible.builtin.copy:
+    dest: /etc/yum.repos.d/kubernetes.repo
+    content: |
+      [kubernetes]
+      name=Kubernetes
+      baseurl={{ k8s_repo_baseurl }}
+      enabled=1
+      gpgcheck=1
+      gpgkey={{ k8s_repo_gpgkey }}
+      exclude={{ kubernetes_pkg | join(' ') }}
+    owner: root
+    group: root
+    mode: '0644'
+    force: yes
+  tags:
+    - install-kubernetes-pkg
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+
+- name: Kuberenetes PKG Install -> Import Kubernetes GPG key
+  ansible.builtin.rpm_key:
+    state: present
+    key: https://prod-cdn.packages.k8s.io/repositories/isv:/kubernetes:/core:/stable:/{{ k8s_version }}/rpm/repodata/repomd.xml.key
+  tags:
+    - install-kubernetes-pkg
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+
+- name: Kuberenetes PKG Install -> Import Kubernetes GPG key
+  ansible.builtin.rpm_key:
+    state: present
+    key: "{{ item }}"
+  loop:
+    - https://packages.cloud.google.com/yum/doc/yum-key.gpg
+    - https://packages.cloud.google.com/yum/doc/rpm-package-key.gpg
+  tags:
+    - install-kubernetes-pkg
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+
+- name: Kuberenetes PKG Install -> Clean dnf metadata
+  ansible.builtin.command: dnf clean all
+  tags:
+    - install-kubernetes-pkg
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+
+- name: Kuberenetes PKG Install -> Clean and refresh DNF metadata
+  ansible.builtin.command: dnf makecache --refresh
+  tags:
+    - install-kubernetes-pkg
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+
+- name: Kuberenetes PKG Install -> Install Kubernetes packages
+  ansible.builtin.dnf:
+    name: "{{ kubernetes_pkg }}"
+    state: present
+    disable_excludes: kubernetes
+  notify: restart kubelet
+  tags:
+    - install-kubernetes-pkg
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+
+- name: Kuberenetes PKG Install -> Validate Kubernetes packages installation
+  ansible.builtin.shell: "rpm -q {{ item }}"
+  loop: "{{ kubernetes_pkg }}"
+  register: kube_packages
+  ignore_errors: yes
+  tags:
+    - install-kubernetes-pkg
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+
+- name: Kuberenetes PKG Install -> Show Kubernetes packages status
+  ansible.builtin.debug:
+    var: kube_packages.results
+  tags:
+    - install-kubernetes-pkg
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+
+- name: Kuberenetes PKG Install -> Fail if any Kubernetes package is missing
+  ansible.builtin.fail:
+    msg: "Kubernetes package {{ item.item }} is not installed!"
+  loop: "{{ kube_packages.results }}"
+  when: item.rc != 0
+  tags:
+    - install-kubernetes-pkg
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+
+- name: Kuberenetes PKG Install -> Enable and start kubelet service
+  ansible.builtin.systemd:
+    name: kubelet
+    enabled: true
+    state: started
+  notify: restart kubelet
+  tags:
+    - install-kubernetes-pkg
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+

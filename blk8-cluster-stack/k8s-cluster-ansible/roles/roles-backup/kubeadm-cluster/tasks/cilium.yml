@@ -1,0 +1,48 @@
+---
+- name: Ensure Cilium CLI is installed
+  ansible.builtin.command: >
+    which cilium
+  register: cilium_cli
+  ignore_errors: true
+  changed_when: false
+  tags: cilium
+
+- name: Download Cilium CLI if not present
+  ansible.builtin.get_url:
+    url: https://github.com/cilium/cilium-cli/releases/latest/download/cilium-linux-amd64.tar.gz
+    dest: /tmp/cilium.tar.gz
+    mode: '0755'
+  when: cilium_cli.rc != 0
+  tags: cilium
+
+- name: Extract Cilium CLI
+  ansible.builtin.unarchive:
+    src: /tmp/cilium.tar.gz
+    dest: /usr/local/bin/
+    remote_src: yes
+    mode: '0755'
+  when: cilium_cli.rc != 0
+  tags: cilium
+
+- name: Install Cilium on cluster
+  ansible.builtin.command: >
+    cilium install --config cluster.name={{ cluster_name }} --config kube-proxy-replacement=disabled
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  register: cilium_install
+  changed_when: "'Cilium successfully installed' in (cilium_install.stdout | default(''))"
+  when: inventory_hostname == first_cp
+  tags: cilium
+
+- name: Wait for all Cilium pods to be ready
+  community.kubernetes.k8s_info:
+    kind: Pod
+    namespace: kube-system
+    label_selectors:
+      - k8s-app=cilium
+  register: cilium_pods
+  until: cilium_pods.resources | selectattr('status.phase','equalto','Running') | list | length == groups['kube_control_plane'] | int + groups['kube_worker_node'] | int
+  retries: 20
+  delay: 15
+  when: inventory_hostname == first_cp
+  tags: cilium

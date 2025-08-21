@@ -1,0 +1,4 @@
+# Inventory-derived flags
+first_cp: "{{ groups['kube_control_plane'][0] }}"
+is_cp: "{{ inventory_hostname in groups.get('kube_control_plane', []) }}"
+is_worker: "{{ inventory_hostname in groups.get('kube_worker_node', []) }}"

@@ -1,0 +1,124 @@
+- name: Etcd Install from Binary -> Create necessary etcd directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - "{{ etcd_data_dir }}"
+    - "{ { etcd_cert_dir } }"
+  tags:
+    - etcd-install
+    - etcd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+
+- name: Etcd Install from Binary  -> Download etcd binary archive
+  ansible.builtin.get_url:
+    url: "{{ etcd_download_url }}"
+    dest: "/tmp/etcd-{{ etcd_version }}-linux-amd64.tar.gz"
+    mode: '0644'
+  tags:
+    - etcd-install
+    - etcd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+
+- name: Etcd Install from Binary  -> Extract etcd binaries
+  ansible.builtin.unarchive:
+    src: "/tmp/etcd-{{ etcd_version }}-linux-amd64.tar.gz"
+    dest: /tmp/
+    remote_src: yes
+  tags:
+    - etcd-install
+    - etcd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+
+- name: Etcd Install from Binary  -> Copy etcd and etcdctl to bin
+  ansible.builtin.copy:
+    src: "/tmp/etcd-{{ etcd_version }}-linux-amd64/{{ item }}"
+    dest: "{{ etcd_install_dir }}/{{ item }}"
+    mode: '0755'
+    remote_src: true
+  loop:
+    - etcd
+    - etcdctl
+  tags:
+    - etcd-install
+    - etcd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+
+- name: Etcd Install from Binary  -> Create etcd system user
+  user:
+    name: etcd
+    system: yes
+    shell: /sbin/nologin
+    home: /var/lib/etcd
+  tags:
+    - etcd-install
+    - etcd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+
+
+- name: Etcd Install from Binary -> Set fact for etcd initial cluster string
+  set_fact:
+    initial_cluster_string: >-
+      {{
+        groups['etcd_cluster']
+        | map('regex_replace', '^(.*)$', etcd_cluster_name ~ groups['etcd_cluster'].index(item) + 1 ~ '=https://\1:' ~ etcd_peer_port)
+        | join(',')
+      }}
+  loop: "{{ groups['etcd_cluster'] }}"
+  loop_control:
+    loop_var: item
+  tags:
+    - etcd-install
+    - etcd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+
+#- name: Etcd Configure from Binary -> Generate SSL Certificate
+#  include_tasks: cfssl-certs.yml
+#  tags:
+#    - etcd-config
+#    - generate-etcd-ssl-certificate
+#    - etcd-install-and-config
+#    - configure-kube-master
+#    - configure-kube-worker
+- name: Etcd Configure from Binary  -> Copy systemd unit file
+  template:
+    src: etcd.service.j2
+    dest: /etc/systemd/system/etcd.service
+    mode: '0755'
+  tags:
+    - etcd-config
+    - etcd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+
+- name: Etcd Configure from Binary -> Reload and start etcd
+  systemd:
+    name: etcd
+    daemon_reload: yes
+    enabled: yes
+    state: started
+  tags:
+    - etcd-configure
+    - etcd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+
+- name: Etcd Configure from Binary -> Validate etcd cluster
+  include_tasks: etcd-validate.yml
+  tags:
+    - etcd-cluster-validate
+    - etcd-configure
+    - etcd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+
+- name: Etcd Configure from Binary -> Setup etcd snapshot cron backup
+  include_tasks: backup.yml
+

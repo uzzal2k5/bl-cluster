@@ -1,0 +1,11 @@
+- name: Configure Kubelet -> containerd-cgroup-driver ,CRI Socket
+  hosts: kube_control_plane:kube_worker_node
+  gather_facts: yes
+  strategy: free
+  vars_files:
+    - ../group_vars/all.yml
+    - ../roles/kubelet-config/pkg/vars/common-vars.yml
+
+  roles:
+    - role: kubelet-config
+

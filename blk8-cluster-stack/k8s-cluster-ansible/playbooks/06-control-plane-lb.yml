@@ -1,0 +1,7 @@
+- name: Configure Control Plane LB -> HAProxy
+  hosts: control_plane_lb
+  become: yes
+  strategy: free
+  roles:
+    - role: loadbalancer/control-plane-lb/haproxy
+

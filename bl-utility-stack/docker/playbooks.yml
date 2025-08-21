@@ -1,0 +1,1 @@
+- import_playbook: playbooks/00-setup-haproxy.yaml

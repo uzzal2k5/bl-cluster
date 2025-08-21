@@ -1,0 +1,57 @@
+---
+- name: Ensure source directory exists
+  file:
+    path: "{{ src_dir }}"
+    state: directory
+    owner: "{{ kube_user }}"
+    mode: '0755'
+
+- name: Clone Kubernetes source
+  git:
+    repo: "https://github.com/kubernetes/kubernetes.git"
+    dest: "{{ src_dir }}"
+    version: "{{ k8s_version }}"
+    force: yes
+
+- name: Build Kubernetes binaries
+  shell: |
+    make all
+  args:
+    chdir: "{{ src_dir }}"
+  environment:
+    GOPATH: "{{ src_dir }}"
+
+- name: Copy Kubernetes binaries
+  copy:
+    src: "{{ src_dir }}/_output/bin/{{ item }}"
+    dest: "{{ bin_dir }}/{{ item }}"
+    mode: '0755'
+  loop:
+    - kube-apiserver
+    - kube-controller-manager
+    - kube-scheduler
+
+- name: Ensure kube manifest directory exists
+  file:
+    path: "{{ kube_manifest_dir }}"
+    state: directory
+    owner: root
+    mode: '0755'
+
+- name: Deploy kube-apiserver manifest
+  template:
+    src: "kube-apiserver.yaml.j2"
+    dest: "{{ kube_manifest_dir }}/kube-apiserver.yaml"
+
+- name: Deploy kube-controller-manager manifest
+  template:
+    src: "kube-controller-manager.yaml.j2"
+    dest: "{{ kube_manifest_dir }}/kube-controller-manager.yaml"
+
+- name: Deploy kube-scheduler manifest
+  template:
+    src: "kube-scheduler.yaml.j2"
+    dest: "{{ kube_manifest_dir }}/kube-scheduler.yaml"
+
+- name: Generate kubeconfigs
+  include_tasks: kubeconfigs.yml

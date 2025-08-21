@@ -1,0 +1,22 @@
+- name: Patch kube-apiserver with Keycloak OIDC flags
+  hosts: kube_control_plane
+  become: yes
+  tasks:
+    - name: Ensure kube-apiserver manifest contains Keycloak OIDC flags
+      blockinfile:
+        path: /etc/kubernetes/manifests/kube-apiserver.yaml
+        marker: "# {mark} ANSIBLE OIDC BLOCK"
+        block: |
+          - --oidc-issuer-url=http://<keycloak-host>:8080/realms/k8s-auth
+          - --oidc-client-id=k8s
+          - --oidc-username-claim=preferred_username
+          - --oidc-groups-claim=groups
+        insertafter: '^- kube-apiserver'  # ensures it is added under the command section
+      notify:
+        - restart kubelet
+
+  handlers:
+    - name: restart kubelet
+      systemd:
+        name: kubelet
+        state: restarted

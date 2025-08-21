@@ -1,0 +1,22 @@
+- name: Temporarily disable SELinux enforcement
+  ansible.builtin.command:
+    cmd: setenforce 0
+  when: ansible_selinux.status == "enabled"
+  tags:
+    - selinux-set-permissive
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+
+
+- name: Permanently set SELinux to permissive mode
+  ansible.builtin.replace:
+    path: /etc/selinux/config
+    regexp: '^SELINUX=enforcing'
+    replace: "SELINUX={{ k8s_selinux_state }}"
+  notify: restart systemd-selinux
+  tags:
+    - selinux-set-permissive
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup

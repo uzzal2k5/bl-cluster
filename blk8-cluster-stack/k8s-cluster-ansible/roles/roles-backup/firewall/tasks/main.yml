@@ -1,0 +1,57 @@
+---
+- name: Install firewalld
+  ansible.builtin.dnf:
+    name: firewalld
+    state: present
+
+- name: Ensure firewalld is running and enabled
+  ansible.builtin.systemd:
+    name: firewalld
+    state: started
+    enabled: yes
+
+# Control Plane (Master) Ports
+- name: Open Kubernetes master ports
+  ansible.posix.firewalld:
+    port: "{{ item }}/tcp"
+    permanent: yes
+    state: enabled
+  loop:
+    - 6443            # kube-apiserver
+    - 2379-2380       # etcd server client API
+    - 10250           # kubelet API
+    - 10257           # kube-controller-manager
+    - 10259           # kube-scheduler
+    - 30000-32767     # NodePort Services (optional)
+  when: "'master' in group_names"
+
+# Worker Node Ports
+- name: Open Kubernetes worker ports
+  ansible.posix.firewalld:
+    port: "{{ item }}/tcp"
+    permanent: yes
+    state: enabled
+  loop:
+    - 10250           # kubelet API
+    - 30000-32767     # NodePort Services
+  when: "'worker' in group_names"
+
+# CNI-specific ports (optional — adjust based on your plugin)
+- name: Open VXLAN port for Flannel
+  ansible.posix.firewalld:
+    port: 8472/udp
+    permanent: yes
+    state: enabled
+  when: cni_plugin | default('') == "flannel"
+
+- name: Open BGP port for Calico
+  ansible.posix.firewalld:
+    port: 179/tcp
+    permanent: yes
+    state: enabled
+  when: cni_plugin | default('') == "calico"
+
+# Reload firewalld to apply changes
+- name: Reload firewalld
+  ansible.builtin.command: firewall-cmd --reload
+  changed_when: false

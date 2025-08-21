@@ -1,0 +1,138 @@
+- name: Include cert generation
+  include_role:
+    name: certs
+
+- name: Install build dependencies
+  apt:
+    name: "{{ item }}"
+    update_cache: yes
+  loop:
+    - git
+    - golang
+    - make
+    - gcc
+    - curl
+    - tar
+    - openssl
+
+- name: Clone etcd source
+  git:
+    repo: https://github.com/etcd-io/etcd.git
+    dest: "{{ etcd_src_dir }}"
+    version: "{{ etcd_version }}"
+
+- name: Build etcd
+  shell: ./build.sh
+  args:
+    chdir: "{{ etcd_src_dir }}"
+
+- name: Install etcd binaries
+  copy:
+    src: "{{ etcd_src_dir }}/bin/{{ item }}"
+    dest: "{{ etcd_bin_dir }}/{{ item }}"
+    mode: '0755'
+  loop:
+    - etcd
+    - etcdctl
+
+- name: Create etcd data directory
+  file:
+    path: "{{ etcd_data_dir }}"
+    state: directory
+    mode: '0700'
+
+- name: Generate initial cluster string
+  set_fact:
+    initial_cluster_string: "{{ etcd_initial_cluster | map(attribute='name') | zip(etcd_initial_cluster | map(attribute='ip')) | map('join', '=https://') | join(',') }}"
+
+- name: Deploy systemd unit
+  template:
+    src: ../../../etcd/templates/etcd.service.j2
+    dest: /etc/systemd/system/etcd.service
+
+- name: Reload systemd and start etcd
+  systemd:
+    name: etcd
+    daemon_reload: yes
+    enabled: yes
+    state: started
+
+- name: Wait for etcd to be ready
+  wait_for:
+    host: "{{ ansible_host }}"
+    port: 2379
+    delay: 5
+    timeout: 60
+
+- name: Check etcd cluster health
+  command: >
+    {{ etcd_bin_dir }}/etcdctl
+    --endpoints={{ etcd_client_url }}
+    --cacert={{ etcd_peer_ca }}
+    --cert={{ etcd_client_cert }}
+    --key={{ etcd_client_key }}
+    endpoint health
+  register: etcd_health
+  failed_when: "'healthy' not in etcd_health.stdout"
+  changed_when: false
+
+- name: Show etcd health status
+  debug:
+    var: etcd_health.stdout
+
+# Wait for etcd to be available on HTTPS port
+- name: Wait for etcd to be available
+  wait_for:
+    host: "{{ ansible_host }}"
+    port: 2379
+    delay: 5
+    timeout: 60
+
+# Check etcd cluster health
+- name: Check etcd endpoint health
+  command: >
+    {{ etcd_bin_dir }}/etcdctl
+    --endpoints={{ etcd_client_url }}
+    --cacert={{ etcd_peer_ca }}
+    --cert={{ etcd_client_cert }}
+    --key={{ etcd_client_key }}
+    endpoint health
+  register: etcd_health
+  failed_when: "'healthy' not in etcd_health.stdout"
+  changed_when: false
+
+- name: Display health check result
+  debug:
+    var: etcd_health.stdout
+
+# List etcd members
+- name: List etcd cluster members
+  command: >
+    {{ etcd_bin_dir }}/etcdctl
+    --endpoints={{ etcd_client_url }}
+    --cacert={{ etcd_peer_ca }}
+    --cert={{ etcd_client_cert }}
+    --key={{ etcd_client_key }}
+    member list
+  register: etcd_members
+  changed_when: false
+
+- name: Display etcd members
+  debug:
+    var: etcd_members.stdout_lines
+
+# Backup etcd snapshot
+- name: Create etcd snapshot backup
+  command: >
+    {{ etcd_bin_dir }}/etcdctl
+    --endpoints={{ etcd_client_url }}
+    --cacert={{ etcd_peer_ca }}
+    --cert={{ etcd_client_cert }}
+    --key={{ etcd_client_key }}
+    snapshot save /var/lib/etcd/etcd-backup.db
+  register: etcd_snapshot
+  changed_when: "'Snapshot saved' in etcd_snapshot.stdout"
+
+- name: Show snapshot save output
+  debug:
+    var: etcd_snapshot.stdout

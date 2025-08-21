@@ -1,0 +1,9 @@
+- name: System Preparation
+  hosts: kube_control_plane:kube_worker_node
+  become: yes
+  vars_files:
+    - ../group_vars/all.yml
+    - ../roles/common/preparation/vars/preparation-vars.yml
+  roles:
+    - ../roles/common/preparation
+

@@ -1,0 +1,304 @@
+- name: Stop, disable, and mask firewalld
+  ansible.builtin.systemd:
+    name: firewalld
+    state: stopped
+    enabled: no
+    masked: yes
+  tags:
+    - blk-cluster-setup
+    - kubelet-config
+    - kubelet-cri-config
+    - configure-kube-master
+    - configure-kube-worker
+
+- name: Ensure kubelet knows the containerd CRI socket
+  ansible.builtin.file:
+    path: /etc/default/kubelet
+    state: touch
+    owner: root
+    group: root
+    mode: '0644'
+  tags:
+    - blk-cluster-setup
+    - kubelet-config
+    - kubelet-cri-config
+    - configure-kube-master
+    - configure-kube-worker
+
+- name: Set containerd CRI socket in kubelet defaults
+  ansible.builtin.lineinfile:
+    path: /etc/default/kubelet
+    regexp: '^KUBELET_EXTRA_ARGS='
+    line: "KUBELET_EXTRA_ARGS=--container-runtime=remote --container-runtime-endpoint=unix://{{ cri_socket }} --cgroup-driver=systemd"
+    create: yes
+  notify: Reload systemd and restart kubelet
+  tags:
+    - blk-cluster-setup
+    - kubelet-config
+    - kubelet-cri-config
+    - configure-kube-master
+    - configure-kube-worker
+- name: Ensure kubelet drop-in directory exists
+  file:
+    path: "{{ kubelet_service_dir }}"
+    state: directory
+    mode: '0755'
+  tags:
+    - blk-cluster-setup
+    - kubelet-config
+    - kubelet-cri-config
+    - configure-kube-master
+    - configure-kube-worker
+
+- name: Configure kubelet to use containerd and systemd cgroup driver
+  copy:
+    dest: "{{ kubelet_service_dir }}/0-containerd.conf"
+    content: |
+      [Service]
+      Environment="KUBELET_EXTRA_ARGS=--container-runtime=remote --container-runtime-endpoint=unix://{{ cri_socket }} --cgroup-driver=systemd"
+    owner: root
+    group: root
+    mode: '0644'
+  notify:
+    - Reload systemd and restart kubelet
+  tags:
+    - blk-cluster-setup
+    - kubelet-config
+    - kubelet-cri-config
+    - configure-kube-master
+    - configure-kube-worker
+
+#auto-configures kubelet’s cgroup driver in /var/lib/kubelet/config.yaml to match containerd.
+- name: Ensure kubelet config directory exists
+  ansible.builtin.file:
+    path: /var/lib/kubelet
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  tags:
+    - blk-cluster-setup
+    - kubelet-config
+    - kubelet-cri-config
+    - configure-kube-master
+    - configure-kube-worker
+
+- name: Ensure kubelet config file exists
+  ansible.builtin.copy:
+    dest: "{{ kubelet_config_file }}"
+    content: |
+      apiVersion: kubelet.config.k8s.io/v1beta1
+      kind: KubeletConfiguration
+      cgroupDriver: "{{ containerd_cgroup_driver | lower }}"
+    owner: root
+    group: root
+    mode: '0644'
+    force: no
+  tags:
+    - blk-cluster-setup
+    - kubelet-config
+    - kubelet-cgroup-driver-config
+    - configure-kube-master
+    - configure-kube-worker
+
+- name: Update cgroup driver in kubelet config if needed
+  ansible.builtin.lineinfile:
+    path: "{{ kubelet_config_file }}"
+    regexp: '^cgroupDriver:'
+    line: "cgroupDriver: {{ containerd_cgroup_driver | lower }}"
+  notify: Restart kubelet
+  tags:
+    - blk-cluster-setup
+    - kubelet-config
+    - kubelet-cgroup-driver-config
+    - configure-kube-master
+    - configure-kube-worker
+
+#- name: Generate containerd default config if not exists
+#  command: containerd config default
+#  register: containerd_default
+#  changed_when: false
+#  tags:
+#    - blk-cluster-setup
+#    - kubelet-config
+#    - kubelet-cgroup-driver-config
+#    - configure-kube-master
+#    - configure-kube-worker
+
+#- name: Deploy containerd config.toml with pause:3.9 [ config.toml patch ]
+#  copy:
+#    dest: /etc/containerd/config.toml
+#    content: "{{ containerd_default.stdout | regex_replace('sandbox_image = .*', 'sandbox_image = \"{{ pause_image_repo }}\"') }}"
+#    mode: '0644'
+#  notify:
+#    - Restart containerd
+#    - Restart kubelet
+#  tags:
+#    - blk-cluster-setup
+#    - kubelet-config
+#    - kubelet-cgroup-driver-config
+#    - configure-kube-master
+#    - configure-kube-worker
+#
+## Update some recommended values into default config.toml file
+#- name: Check if containerd has disabled_plugins
+#  ansible.builtin.command: grep 'disabled_plugins' "{{ containerd_config_toml_path }}"
+#  register: containerd_plugins
+#  failed_when: false
+#  changed_when: false
+#  tags:
+#    - containerd-config
+#    - containerd-install-and-config
+#    - configure-kube-master
+#    - configure-kube-worker
+#    - blk-cluster-setup
+#- name: Ensure SystemdCgroup is true for runc runtime
+#  ansible.builtin.replace:
+#    path: /etc/containerd/config.toml
+#    regexp: '^(SystemdCgroup\s*=\s*)false'
+#    replace: 'SystemdCgroup = true'
+#    backup: yes
+#
+#- name: Enable systemd cgroup [ systemd_cgroup ]  in containerd config
+#  ansible.builtin.lineinfile:
+#    path: "{{ containerd_config_toml_path }}"
+#    regexp: '^(\s*systemd_cgroup\s*=\s*)false'
+#    line: 'systemd_cgroup = true'
+#    backup: yes
+#  notify:
+#    - Restart containerd
+#  tags:
+#    - containerd-config
+#    - containerd-install-and-config
+#    - configure-kube-master
+#    - configure-kube-worker
+#    - blk-cluster-setup
+#
+#- name: Enable CRI plugin in containerd if disabled
+#  ansible.builtin.replace:
+#    path: "{{ containerd_config_toml_path }}"
+#    regexp: 'disabled_plugins\s*=\s*\[.*cri.*\]'
+#    replace: 'disabled_plugins = []'
+#  when: containerd_plugins.stdout is search("cri")
+#  tags:
+#    - containerd-config
+#    - containerd-install-and-config
+#    - configure-kube-master
+#    - configure-kube-worker
+#    - blk-cluster-setup
+#
+#- name: Update containerd CRI sandbox image
+#  ansible.builtin.replace:
+#    path: "{{ containerd_config_toml_path }}"
+#    regexp: '^(sandbox_image\s*=\s*).*'
+#    replace: '\1"{{ pause_image_repo | default("registry.k8s.io/pause:3.10") }}"'
+#    backup: yes
+#  tags:
+#    - containerd-config
+#    - containerd-install-and-config
+#    - configure-kube-master
+#    - configure-kube-worker
+#    - blk-cluster-setup
+#
+#- name: Update containerd socket path in config.toml
+#  ansible.builtin.lineinfile:
+#    path: "{{ containerd_config_toml_path }}"
+#    regexp: '^\s*address\s*='
+#    insertafter: '^\[grpc\]'
+#    line: 'address = "{{ cri_socket }}"'
+#    backup: yes
+#    create: yes
+#  notify:
+#    - Restart containerd
+#  tags:
+#    - containerd-config
+#    - containerd-install-and-config
+#    - configure-kube-master
+#    - configure-kube-worker
+#    - blk-cluster-setup
+#
+#- name: Update containerd platforms using variable
+#  ansible.builtin.lineinfile:
+#    path: "{{ containerd_config_toml_path }}"
+#    regexp: '^\s*platforms\s*='
+#    line: 'platforms = {{ platforms | default(["linux/amd64","linux/arm64"]) | to_json }}'
+#    backup: yes
+#  notify:
+#    - Restart containerd
+#  tags:
+#    - containerd-config
+#    - containerd-install-and-config
+#    - configure-kube-master
+#    - configure-kube-worker
+#    - blk-cluster-setup
+
+
+- name: Deploy crictl.yaml for containerd
+  copy:
+    dest: /etc/crictl.yaml
+    content: |
+      runtime-endpoint: "unix://{{ cri_socket }}"
+      image-endpoint: "unix://{{ cri_socket }}"
+      timeout: 10
+      debug: false
+    owner: root
+    group: root
+    mode: '0644'
+  tags:
+    - containerd-config
+    - containerd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+
+- name: Reload systemd daemon
+  command: systemctl daemon-reexec
+  notify:
+    - Reload systemd
+    - Restart containerd
+    - Restart kubelet
+  tags:
+    - blk-cluster-setup
+    - kubelet-config
+    - kubelet-cgroup-driver-config
+    - configure-kube-master
+    - configure-kube-worker
+- name: Ensure containerd is running and enabled
+  ansible.builtin.systemd:
+    name: containerd
+    state: started
+    enabled: yes
+  tags:
+    - containerd-config
+    - containerd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+- name: Fix permissions on containerd socket
+  ansible.builtin.file:
+    path: "{{ cri_socket }}"
+    owner: root
+    group: root
+    mode: "0666"
+  tags:
+    - containerd-install
+    - containerd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+- name: Verify containerd is running
+  command: crictl --runtime-endpoint unix://{{ cri_socket }} info
+  register: crictl_info
+  failed_when: "'RuntimeName' not in crictl_info.stdout"
+  changed_when: false
+  tags:
+    - blk-cluster-setup
+    - kubelet-config
+    - kubelet-cgroup-driver-config
+    - configure-kube-master
+    - configure-kube-worker
+
+- name: Print containerd runtime info
+  debug:
+    msg: "{{ crictl_info.stdout }}"
+

@@ -1,0 +1,51 @@
+- name: Etcd Configure from Binary -> Ensure backup directory exists
+  file:
+    path: "{{ etcd_backup_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  tags:
+    - etcd-cluster-backup-cron
+    - etcd-install-and-configure
+    - configure-kube-master
+    - configure-kube-worker
+
+- name: Etcd Configure from Binary -> Deploy etcd backup script
+  copy:
+    dest: /usr/local/bin/etcd-backup.sh
+    mode: '0755'
+    content: |
+      #!/bin/bash
+      DATE=$(date +%F)
+      SNAPSHOT="{{ etcd_backup_dir }}/etcd-${DATE}.db"
+      {{ etcd_bin_dir }}/etcdctl \
+        --endpoints={{ etcd_client_url }} \
+        --cacert={{ etcd_peer_ca }} \
+        --cert={{ etcd_client_cert }} \
+        --key={{ etcd_client_key }} \
+        snapshot save $SNAPSHOT
+
+      # Retain only last {{ etcd_backup_retention_days }} snapshots
+      ls -1t {{ etcd_backup_dir }}/etcd-*.db | tail -n +{{ etcd_backup_retention_days + 1 }} | xargs -r rm -f
+  tags:
+    - etcd-cluster-backup-cron
+    - etcd-install-and-configure
+    - configure-kube-master
+    - configure-kube-worker
+
+- name: Etcd Configure from Binary -> Create cron job for daily etcd backup
+  cron:
+    name: "Daily etcd snapshot backup"
+    user: root
+    minute: "{{ etcd_backup_time.split(' ')[0] }}"
+    hour: "{{ etcd_backup_time.split(' ')[1] }}"
+    day: "{{ etcd_backup_time.split(' ')[2] }}"
+    month: "{{ etcd_backup_time.split(' ')[3] }}"
+    weekday: "{{ etcd_backup_time.split(' ')[4] }}"
+    job: "/usr/local/bin/etcd-backup.sh >> /var/log/etcd-backup.log 2>&1"
+  tags:
+    - etcd-cluster-backup-cron
+    - etcd-install-and-configure
+    - configure-kube-master
+    - configure-kube-worker

@@ -1,0 +1,32 @@
+## Handler to wait for all Cilium pods to be ready
+#- name: Wait for all Cilium pods to be ready
+#  community.kubernetes.k8s_info:
+#    kind: Pod
+#    namespace: kube-system
+#    label_selectors:
+#      - k8s-app=cilium
+#  register: cilium_pods
+#  until: >
+#    (cilium_pods.resources
+#     | selectattr('status.phase', 'equalto', 'Running')
+#     | list
+#     | length) == ((groups['kube_control_plane'] | length) + (groups['kube_worker_node'] | length))
+#  retries: 20
+#  delay: 15
+#  when: inventory_hostname == groups['kube_control_plane'][0]
+#  tags:
+#    - cilium
+#    - blk-cluster-setup
+#
+#- name: Debug Cilium pod status
+#  ansible.builtin.debug:
+#    msg: >
+#      "Cilium pods running: {{
+#        cilium_pods.resources
+#        | map(attribute='metadata.name')
+#        | list
+#      }}"
+#  when: inventory_hostname == groups['kube_control_plane'][0]
+#  tags:
+#    - cilium
+#    - blk-cluster-setup

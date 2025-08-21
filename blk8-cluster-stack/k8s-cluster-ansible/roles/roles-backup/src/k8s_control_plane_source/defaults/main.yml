@@ -1,0 +1,8 @@
+k8s_version: v1.29.0
+k8s_git_repo: https://github.com/kubernetes/kubernetes.git
+k8s_src_dir: /usr/local/src/kubernetes
+k8s_bin_dir: /usr/local/bin
+
+control_plane_ip: "{{ ansible_host }}"
+kube_cert_dir: "/etc/kubernetes/pki"
+kube_config_dir: "/etc/kubernetes"

@@ -1,0 +1,7 @@
+---
+- name: Update python alternatives
+  ansible.builtin.alternatives:
+    name: python3
+    link: /usr/bin/python3
+    path: "{{ python_bin_path }}"
+    priority: 60

@@ -1,0 +1,65 @@
+- name: Download CFSSL binaries
+  get_url:
+    url: "https://github.com/cloudflare/cfssl/releases/download/v1.6.2/{{ item }}"
+    dest: "/usr/local/bin/{{ item | regex_replace('.*/','') }}"
+    mode: '0755'
+  loop:
+    - cfssl_1.6.2_linux_amd64
+    - cfssljson_1.6.2_linux_amd64
+  become: yes
+
+- name: Rename cfssl binary
+  command: mv /usr/local/bin/cfssl_1.6.2_linux_amd64 /usr/local/bin/cfssl
+  args:
+    creates: /usr/local/bin/cfssl
+  become: yes
+
+- name: Rename cfssljson binary
+  command: mv /usr/local/bin/cfssljson_1.6.2_linux_amd64 /usr/local/bin/cfssljson
+  args:
+    creates: /usr/local/bin/cfssljson
+  become: yes
+
+- name: Create certificate directory
+  file:
+    path: "{{ cert_dir }}"
+    state: directory
+    owner: root
+    group: etcd
+    mode: "0750"
+  become: yes
+
+- name: Deploy CA and CSR templates
+  template:
+    src: "{{ item.src }}"
+    dest: "{{ cert_dir }}/{{ item.dest }}"
+    mode: "0644"
+  loop:
+    - { src: "ca-config.json.j2", dest: "ca-config.json" }
+    - { src: "ca-csr.json.j2", dest: "ca-csr.json" }
+    - { src: "blkdr-csr.json.j2", dest: "kube-csr.json" }
+  become: yes
+- name: Generate CA certificate
+  shell: "/usr/local/bin/cfssl gencert -initca ca-csr.json | /usr/local/bin/cfssljson -bare ca"
+  args:
+    chdir: "{{ cert_dir }}"
+    creates: "{{ cert_dir }}/ca.pem"
+  become: yes
+
+- name: Generate Kubernetes certificate
+  shell: >
+    /usr/local/bin/cfssl gencert -ca=ca.pem -ca-key=ca-key.pem -config=ca-config.json
+    -profile=blkdr kube-csr.json | /usr/local/bin/cfssljson -bare kube
+  args:
+    chdir: "{{ cert_dir }}"
+    creates: "{{ cert_dir }}/kube.pem"
+  become: yes
+
+- name: Set permissions for certificate files
+  file:
+    path: "{{ cert_dir }}"
+    owner: root
+    group: etcd
+    recurse: yes
+    mode: "0640"
+  become: yes

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: harbor-portal
+  namespace: harbor
+  labels:
+    app: harbor-portal
+spec:
+  selector:
+    app: harbor-portal
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+  type: ClusterIP

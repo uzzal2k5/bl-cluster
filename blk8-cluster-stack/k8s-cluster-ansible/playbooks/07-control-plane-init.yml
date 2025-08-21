@@ -1,0 +1,43 @@
+---
+#First Master Node
+- name: Kubeadm CLuster Config -> Initialize Kubernetes Control Plane Cluster
+  hosts: kube_control_plane[0]
+  become: yes
+  gather_facts: yes
+  vars_files:
+    - ../group_vars/all.yml
+  roles:
+    - ../roles/kubeadm
+
+##Remaining Master Nodes
+#- name: Kubeadm CLuster Config ->  Join other control plane nodes
+#  hosts: kube_control_plane[1:]
+#  become: yes
+#  gather_facts: yes
+#  strategy: free
+#  vars_files:
+#    - ../group_vars/all.yml
+#  roles:
+#    - ../roles/kubeadm
+#
+##Worker Nodes
+#- name: Kubeadm CLuster Config ->  Join other control plane nodes
+#  hosts: kube_worker_node
+#  become: yes
+#  gather_facts: yes
+#  strategy: free
+#  vars_files:
+#    - ../group_vars/all.yml
+#  roles:
+#    - ../roles/kubeadm
+#
+##Network Plugins
+#- name: Network Plugins -> Deploy Cilium CNI
+#  hosts: kube_control_plane[0]
+#  become: yes
+#  gather_facts: yes
+#  vars_files:
+#    - ../group_vars/all.yml
+#  roles:
+#    - ../roles/kubeadm
+

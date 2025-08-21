@@ -1,0 +1,10 @@
+#Create a System User Playbook
+- name: Create System User
+  hosts: etcd_cluster
+  remote_user: shafiq
+  become: yes
+  gather_facts: true
+  vars_files:
+    - ../../roles/cluster-user/vars/cluster-user-vars.yml
+  roles:
+    - ../roles/cluster-user

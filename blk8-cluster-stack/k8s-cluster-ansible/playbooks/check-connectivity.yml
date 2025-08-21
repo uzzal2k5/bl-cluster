@@ -1,0 +1,27 @@
+- hosts: all
+  gather_facts: yes
+  tasks:
+    - name: Check current user with become
+      command: whoami
+      become: yes
+      register: result
+
+    - name: Show user
+      debug:
+        msg: "User is {{ result.stdout }}"
+
+
+- name: Verify connectivity to all hosts
+  hosts: all
+  gather_facts: yes
+  tasks:
+    - name: Ping all hosts
+      ansible.builtin.ping:
+
+    - name: Check SSH connectivity
+      ansible.builtin.command: whoami
+      register: ssh_result
+
+    - name: Show SSH result
+      ansible.builtin.debug:
+        msg: "SSH to {{ inventory_hostname }} successful, logged in as {{ ssh_result.stdout }}"

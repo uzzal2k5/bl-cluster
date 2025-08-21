@@ -1,0 +1,4 @@
+---
+# Set CNI plugin name here if you want CNI-specific rules applied
+# Options: flannel, calico, cilium
+cni_plugin: cilium

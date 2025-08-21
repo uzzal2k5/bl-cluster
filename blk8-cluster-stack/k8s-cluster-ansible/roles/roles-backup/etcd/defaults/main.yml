@@ -1,0 +1,72 @@
+
+# etcd_initial_cluster:
+# etcd cluster
+etcd_cluster_name: "bldr-etcd"
+
+#etcd download
+etcd_version: v3.6.4
+etcd_download_url: "https://github.com/etcd-io/etcd/releases/download/{{ etcd_version }}/etcd-{{ etcd_version }}-linux-amd64.tar.gz"
+#etcd_download_url: "https://github.com/etcd-io/etcd/archive/{{ etcd_version }}.zip"
+#https://github.com/etcd-io/etcd/releases/download/v{{ etcd_version }}/etcd-v{{ etcd_version }}-linux-amd64.tar.gz
+#"https://github.com/etcd-io/etcd/releases/download/v3.6.4/etcd-v3.6.4-linux-amd64.tar.gz"
+# Path or command to run etcdctl
+etcdctl_cmd: "/usr/local/bin/etcdctl"
+
+etcd_user: etcd
+etcd_group: etcd
+
+# etcd directory
+etcd_src_dir: /usr/local/src/etcd
+etcd_install_dir: /usr/local/bin
+etcd_bin_dir: "{{ etcd_install_dir }}"
+etcd_data_dir: /var/lib/etcd
+
+
+# Cert paths
+etcd_cert_dir: /etc/etcd/pki
+etcd_peer_cert: "{{ etcd_cert_dir }}/peer.crt"
+etcd_peer_key: "{{ etcd_cert_dir }}/peer.key"
+etcd_ca_key: "{{ etcd_cert_dir }}/ca-key.pem"
+etcd_peer_ca: "{{ etcd_cert_dir }}/ca.pem"
+etcd_server_cert: "{{ etcd_cert_dir }}/kube.pem"
+etcd_server_key: "{{ etcd_cert_dir }}/kube-key.pem"
+etcd_client_cert: "{{ etcd_cert_dir }}/kube.pem"
+etcd_client_key: "{{ etcd_cert_dir }}/kube-key.pem"
+
+openssl_config_template: openssl.cnf.j2
+
+etcd_cluster_hosts: "{{ groups['etcd_cluster'] }}"
+#etcd_cluster_hosts: {{ groups['etcd_cluster'] | map('extract', hostvars, ['ansible_host']) | join(' ') }}
+
+# Cluster nodes
+etcd_cluster:
+  - { name: bldretcd1, ip: 192.168.100.10 }
+  - { name: bldretcd2, ip: 192.168.100.11 }
+  - { name: bldretcd3, ip: 192.168.100.12 }
+
+
+etcd_client_port: 2379
+etcd_peer_port: 2380
+etcd_node_name: "{{ inventory_hostname }}"
+etcd_listen_client_url: "https://0.0.0.0:{{ etcd_client_port }}"
+etcd_listen_peer_url: "https://0.0.0.0:{{ etcd_peer_port }}"
+etcd_advertise_client_urls: "https://{{ ansible_host }}:{{ etcd_client_port }}"
+etcd_advertise_peer_urls: "https://{{ ansible_host }}:{{ etcd_peer_port }}"
+
+
+
+
+
+
+#Backup cron
+etcd_snapshot_name: "etcd-{{ '%Y%m%d%H%M%S' | strftime }}"
+etcd_backup_dir: /tmp/backups
+etcd_backup_time: "0 2 * * *"
+etcd_backup_retention_days: 7
+  
+  
+etcdctl_endpoints: |
+  {% set comma = joiner(",") %}
+  {% for node in etcd_cluster %}
+  {{ comma() }}https://{{ node.host }}:{{ etcd_client_port }}
+  {% endfor %}

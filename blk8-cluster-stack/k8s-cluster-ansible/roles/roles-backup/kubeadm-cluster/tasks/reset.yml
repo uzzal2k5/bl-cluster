@@ -1,0 +1,56 @@
+- name: Kubernetes Cluster Reset -> Ask for reset password (optional)
+  ansible.builtin.pause:
+    prompt: "Enter password to allow automatic cluster reset (leave blank to skip)"
+    echo: false
+  register: reset_password_input
+  tags:
+    - cluster-reset
+
+- name: Kubernetes Cluster Reset -> Check reset password and set fact
+  ansible.builtin.set_fact:
+    reset_allowed: "{{ reset_password_input.user_input == reset_password }}"
+  tags:
+    - cluster-reset
+
+- name: Kubernetes Cluster Reset -> Skip reset if password not provided or incorrect
+  ansible.builtin.debug:
+    msg: "Automatic cluster reset skipped. Password not provided or incorrect."
+  when: not reset_allowed
+  tags:
+    - cluster-reset
+
+- name: Kubernetes Cluster Reset -> Reset Kubernetes cluster on all nodes (optional)
+  ansible.builtin.shell: kubeadm reset -f
+  when: auto_reset_cluster and reset_allowed
+  ignore_errors: true
+  tags:
+    - cluster-reset
+
+- name: Kubernetes Cluster Reset -> Remove /etc/kubernetes directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/kubernetes/manifests
+    - /etc/kubernetes/pki
+    - /etc/kubernetes/admin.conf
+    - /etc/kubernetes/kubelet.conf
+  when: auto_reset_cluster and reset_allowed
+  tags:
+    - cluster-reset
+
+- name: Kubernetes Cluster Reset -> Remove CNI network configs
+  ansible.builtin.file:
+    path: /etc/cni/net.d
+    state: absent
+  when: auto_reset_cluster and reset_allowed
+  tags:
+    - cluster-reset
+
+- name: Kubernetes Cluster Reset -> Restart kubelet
+  ansible.builtin.systemd:
+    name: kubelet
+    state: restarted
+  when: auto_reset_cluster and reset_allowed
+  tags:
+    - cluster-reset

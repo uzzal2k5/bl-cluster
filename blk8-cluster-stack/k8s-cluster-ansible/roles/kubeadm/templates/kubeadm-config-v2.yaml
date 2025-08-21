@@ -1,0 +1,70 @@
+---
+# Init Configuration
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: InitConfiguration
+localAPIEndpoint:
+  advertiseAddress: "172.19.1.141"
+  bindPort: 6443
+nodeRegistration:
+  name: "172.19.1.141"
+  criSocket: "unix:///var/run/containerd/containerd.sock"
+  kubeletExtraArgs:
+    - name: "cgroup-driver"
+      value: "systemd"
+  taints:
+    - key: "node-role.kubernetes.io/master"
+      value: ""
+      effect: "NoSchedule"
+---
+# Cluster Configuration
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: ClusterConfiguration
+clusterName: "kubernetes"
+kubernetesVersion: "1.33.0"
+certificatesDir: "/etc/kubernetes/pki"
+#controlPlaneEndpoint: "172.19.1.141:6443"
+imageRepository: "registry.k8s.io"
+
+apiServer:
+  certSANs:
+    - "172.19.1.141"
+    - "172.19.1.142"
+    - "172.19.1.143"
+    - "cmvolk8devmaster01.banglalink.net"
+    - "cmvolk8devmaster02.banglalink.net"
+    - "cmvolk8devmaster03.banglalink.net"
+  extraArgs:
+    - name: "authorization-mode"
+      value: "Node,RBAC"
+    - name: "apiserver-count"
+      value: "3"
+    - name: "cri-socket"
+      value: "unix:///var/run/containerd/containerd.sock"
+    - name: "sandbox-image"
+      value: "registry.k8s.io/pause:3.10"
+controllerManager:
+  extraArgs: {}
+scheduler:
+  extraArgs: {}
+
+etcd:
+  local:
+    dataDir: "/var/lib/etcd"
+
+networking:
+  dnsDomain: "cluster.local"
+  podSubnet: "10.244.0.0/16"
+  serviceSubnet: "10.96.0.0/12"
+
+---
+# Kubelet Configuration
+apiVersion: kubelet.config.k8s.io/v1beta1
+kind: KubeletConfiguration
+cgroupDriver: systemd
+failSwapOn: true
+containerLogMaxSize: 100Mi
+containerLogMaxFiles: 5
+evictionHard:
+  memory.available: "100Mi"
+  nodefs.available: "10%"
+  nodefs.inodesFree: "5%"

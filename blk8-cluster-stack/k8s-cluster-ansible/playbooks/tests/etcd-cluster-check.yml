@@ -1,0 +1,8 @@
+- name: Run etcd cluster health checks
+  hosts: etcd
+  become: true
+  vars:
+    etcdctl_cmd: "{{ etcd_install_dir }}/etcdctl"
+  roles:
+    - role: etcd
+      tasks_from: test_cluster

@@ -1,0 +1,16 @@
+# Expose Node Exporter (Optional if Prometheus is in-cluster)
+apiVersion: v1
+kind: Service
+metadata:
+  name: node-exporter
+  namespace: monitoring
+  labels:
+    app: node-exporter
+spec:
+  ports:
+    - name: metrics
+      port: 9100
+      targetPort: 9100
+  selector:
+    app: node-exporter
+  clusterIP: None  # Headless service for Prometheus discovery
