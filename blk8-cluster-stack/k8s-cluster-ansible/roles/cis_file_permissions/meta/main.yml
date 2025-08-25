@@ -1,0 +1,8 @@
+---
+galaxy_info:
+  author: your_name
+  description: Apply CIS Benchmark file and directory permissions for Kubernetes control-plane and worker nodes
+  company: your_org
+  license: MIT
+  min_ansible_version: 2.9
+dependencies: []

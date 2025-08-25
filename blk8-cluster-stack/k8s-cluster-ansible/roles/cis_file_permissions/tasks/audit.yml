@@ -1,0 +1,157 @@
+---
+# Audit-only: Check CIS file and directory permissions
+
+- name: Audit control plane PKI files
+  ansible.builtin.stat:
+    path: "{{ item.path }}"
+  loop: "{{ cis_pki_files }}"
+  when: ansible_hostname in groups['kube_control_plane'] | default([])
+  register: pki_audit
+
+- name: Report non-compliant PKI files
+  ansible.builtin.debug:
+    msg: "Non-compliant PKI file: {{ item.stat.path }} | Mode: {{ item.stat.mode }} (expected: {{ expected.mode }}) | Owner: {{ item.stat.pw_name }}:{{ item.stat.gr_name }}"
+  loop: "{{ pki_audit.results | zip(cis_pki_files) | list }}"
+  loop_control:
+    loop_var: item
+  vars:
+    expected: "{{ item.1 }}"
+  when: item.0.stat.exists and (
+    (item.0.stat.mode|int(base=8)) != (expected.mode|int(base=8)) or
+    item.0.stat.pw_name != (expected.owner|default('root')) or
+    item.0.stat.gr_name != (expected.group|default('root'))
+    )
+
+- name: Audit worker node files
+  ansible.builtin.stat:
+    path: "{{ item.path }}"
+  loop: "{{ cis_worker_files }}"
+  when: ansible_hostname in groups['kube_worker_node'] | default([])
+  register: worker_audit
+
+- name: Report non-compliant worker node files
+  ansible.builtin.debug:
+    msg: "Non-compliant Worker file: {{ item.stat.path }} | Mode: {{ item.stat.mode }} (expected: {{ expected.mode }})"
+  loop: "{{ worker_audit.results | zip(cis_worker_files) | list }}"
+  loop_control:
+    loop_var: item
+  vars:
+    expected: "{{ item.1 }}"
+  when: item.0.stat.exists and (item.0.stat.mode|int(base=8)) != (expected.mode|int(base=8))
+
+- name: Audit CNI plugin files
+  ansible.builtin.find:
+    paths: "{{ item }}"
+    recurse: no
+    file_type: file
+  loop: "{{ cis_cni_files }}"
+  when: cis_manage_cni | bool
+  register: cni_audit
+
+- name: Report non-compliant CNI files
+  ansible.builtin.debug:
+    msg: "Non-compliant CNI file: {{ item.path }} | Mode: {{ item.mode }}"
+  loop: "{{ cni_audit.results | map(attribute='files') | list | flatten }}"
+  when: item.mode != "0600"
+
+---
+# Audit-only: Check CIS file and directory permissions
+
+- name: Audit control plane PKI files
+  ansible.builtin.stat:
+    path: "{{ item.path }}"
+  loop: "{{ cis_pki_files }}"
+  when: ansible_hostname in groups['kube_control_plane'] | default([])
+  register: pki_audit
+
+- name: Audit worker node files
+  ansible.builtin.stat:
+    path: "{{ item.path }}"
+  loop: "{{ cis_worker_files }}"
+  when: ansible_hostname in groups['kube_worker_node'] | default([])
+  register: worker_audit
+
+- name: Audit CNI plugin files
+  ansible.builtin.find:
+    paths: "{{ item }}"
+    recurse: no
+    file_type: file
+  loop: "{{ cis_cni_files }}"
+  when: cis_manage_cni | bool
+  register: cni_audit
+
+# -----------------------
+# Calculate compliance
+# -----------------------
+- name: Build list of expected files
+  ansible.builtin.set_fact:
+    cis_expected_files: "{{ cis_pki_files + cis_worker_files }}"
+
+- name: Build actual results
+  ansible.builtin.set_fact:
+    cis_actual_results: "{{ (pki_audit.results | default([])) + (worker_audit.results | default([])) }}"
+
+- name: Count compliance
+  ansible.builtin.set_fact:
+    cis_non_compliant: >-
+      {{
+        cis_actual_results
+        | selectattr('stat.exists', 'defined')
+        | selectattr('stat.exists')
+        | selectattr('stat.mode', 'defined')
+        | rejectattr('stat.mode', 'equalto', item.mode)
+        | list
+      }}
+  loop: "{{ cis_expected_files }}"
+  loop_control:
+    loop_var: item
+  register: compliance_check
+
+- name: Compute summary numbers
+  ansible.builtin.set_fact:
+    total_checked: "{{ cis_expected_files | length }}"
+    non_compliant_count: "{{ compliance_check.results | selectattr('skipped','undefined') | map(attribute='ansible_facts.cis_non_compliant') | list | flatten | length }}"
+    compliant_count: "{{ (cis_expected_files | length) - (compliance_check.results | selectattr('skipped','undefined') | map(attribute='ansible_facts.cis_non_compliant') | list | flatten | length) }}"
+    compliance_rate: "{{ (( (cis_expected_files | length) - (compliance_check.results | selectattr('skipped','undefined') | map(attribute='ansible_facts.cis_non_compliant') | list | flatten | length)) / (cis_expected_files | length | float)) * 100 }}"
+
+# -----------------------
+# Build structured report
+# -----------------------
+- name: Build compliance report
+  ansible.builtin.set_fact:
+    cis_compliance_report:
+      host: "{{ inventory_hostname }}"
+      timestamp: "{{ ansible_date_time.iso8601 }}"
+      summary:
+        total_files: "{{ total_checked }}"
+        compliant: "{{ compliant_count }}"
+        non_compliant: "{{ non_compliant_count }}"
+        compliance_rate: "{{ '%0.2f' | format(compliance_rate) }}%"
+      control_plane_pki: "{{ pki_audit.results | default([]) | map(attribute='stat') | list }}"
+      worker_files: "{{ worker_audit.results | default([]) | map(attribute='stat') | list }}"
+      cni_files: "{{ cni_audit.results | default([]) | map(attribute='files') | list | flatten }}"
+
+# -----------------------
+# Save report locally on the controller
+# -----------------------
+- name: Save CIS compliance report (JSON)
+  ansible.builtin.copy:
+    content: "{{ cis_compliance_report | to_nice_json }}"
+    dest: "{{ cis_audit_report_dir }}/{{ inventory_hostname }}-cis-audit.json"
+  delegate_to: localhost
+  run_once: false
+
+- name: Save CIS compliance report (YAML)
+  ansible.builtin.copy:
+    content: "{{ cis_compliance_report | to_nice_yaml }}"
+    dest: "{{ cis_audit_report_dir }}/{{ inventory_hostname }}-cis-audit.yaml"
+  delegate_to: localhost
+  run_once: false
+
+# -----------------------
+# Optionally fail if not 100%
+# -----------------------
+- name: Fail if compliance is not 100%
+  ansible.builtin.fail:
+    msg: "CIS compliance check failed on {{ inventory_hostname }}: {{ non_compliant_count }} of {{ total_checked }} files are non-compliant"
+  when: cis_fail_on_noncompliance | bool and non_compliant_count > 0

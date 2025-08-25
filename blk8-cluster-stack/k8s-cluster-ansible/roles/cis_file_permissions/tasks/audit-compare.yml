@@ -1,0 +1,119 @@
+---
+# Audit-only: Check CIS file and directory permissions
+
+- name: Audit control plane PKI files
+  ansible.builtin.stat:
+    path: "{{ item.path }}"
+  loop: "{{ cis_pki_files }}"
+  when: ansible_hostname in groups['kube_control_plane'] | default([])
+  register: pki_audit
+
+- name: Audit worker node files
+  ansible.builtin.stat:
+    path: "{{ item.path }}"
+  loop: "{{ cis_worker_files }}"
+  when: ansible_hostname in groups['kube_worker_node'] | default([])
+  register: worker_audit
+
+- name: Audit CNI plugin files
+  ansible.builtin.find:
+    paths: "{{ item }}"
+    recurse: no
+    file_type: file
+  loop: "{{ cis_cni_files }}"
+  when: cis_manage_cni | bool
+  register: cni_audit
+
+# -----------------------
+# Build compliance check per file
+# -----------------------
+- name: Merge expected vs actual for PKI/worker files
+  ansible.builtin.set_fact:
+    file_compliance_details: >-
+      {{
+        (cis_pki_files + cis_worker_files)
+        | map('combine', {'actual': {}})
+        | list
+      }}
+
+- name: Populate compliance results
+  ansible.builtin.set_fact:
+    file_compliance_details: >-
+      {{
+        file_compliance_details
+        | zip(pki_audit.results + worker_audit.results)
+        | map('community.general.dict_kv', 'expected_actual')
+        | list
+      }}
+  vars:
+    expected_actual: "{{ {'expected': item.0, 'actual': item.1.stat} }}"
+  loop: "{{ file_compliance_details | zip(pki_audit.results + worker_audit.results) | list }}"
+  loop_control:
+    loop_var: item
+
+- name: Add compliance flags
+  ansible.builtin.set_fact:
+    file_compliance_details: >-
+      {{
+        file_compliance_details
+        | map('combine', {
+            'compliant': (
+              item.expected.mode == item.actual.mode and
+              (item.expected.owner|default('root')) == item.actual.pw_name and
+              (item.expected.group|default('root')) == item.actual.gr_name
+            )
+          })
+        | list
+      }}
+  loop: "{{ file_compliance_details }}"
+  loop_control:
+    loop_var: item
+
+# -----------------------
+# Compute summary
+# -----------------------
+- name: Compute compliance summary
+  ansible.builtin.set_fact:
+    total_checked: "{{ file_compliance_details | length }}"
+    compliant_count: "{{ file_compliance_details | selectattr('compliant','equalto',true) | list | length }}"
+    non_compliant_count: "{{ file_compliance_details | selectattr('compliant','equalto',false) | list | length }}"
+    compliance_rate: "{{ ((file_compliance_details | selectattr('compliant','equalto',true) | list | length) / (file_compliance_details | length | float)) * 100 }}"
+
+# -----------------------
+# Build final report
+# -----------------------
+- name: Build compliance report
+  ansible.builtin.set_fact:
+    cis_compliance_report:
+      host: "{{ inventory_hostname }}"
+      timestamp: "{{ ansible_date_time.iso8601 }}"
+      summary:
+        total_files: "{{ total_checked }}"
+        compliant: "{{ compliant_count }}"
+        non_compliant: "{{ non_compliant_count }}"
+        compliance_rate: "{{ '%0.2f' | format(compliance_rate) }}%"
+      files: "{{ file_compliance_details }}"
+      cni_files: "{{ cni_audit.results | default([]) | map(attribute='files') | list | flatten }}"
+
+# -----------------------
+# Save report
+# -----------------------
+- name: Save CIS compliance report (JSON)
+  ansible.builtin.copy:
+    content: "{{ cis_compliance_report | to_nice_json }}"
+    dest: "{{ cis_audit_report_dir }}/{{ inventory_hostname }}-cis-audit.json"
+  delegate_to: localhost
+
+- name: Save CIS compliance report (YAML)
+  ansible.builtin.copy:
+    content: "{{ cis_compliance_report | to_nice_yaml }}"
+    dest: "{{ cis_audit_report_dir }}/{{ inventory_hostname }}-cis-audit.yaml"
+  delegate_to: localhost
+
+# -----------------------
+# Optionally fail if not 100%
+# -----------------------
+- name: Fail if compliance is not 100%
+  ansible.builtin.fail:
+    msg: "CIS compliance check failed on {{ inventory_hostname }}: {{ non_compliant_count }} of {{ total_checked }} files are non-compliant"
+  when: cis_fail_on_noncompliance | bool and non_compliant_count > 0

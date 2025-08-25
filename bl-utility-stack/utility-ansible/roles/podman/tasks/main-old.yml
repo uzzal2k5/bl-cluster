@@ -1,0 +1,78 @@
+---
+- name: Prepare Podman environment on OEL9
+  hosts: all
+  become: yes
+  tasks:
+
+    - name: Ensure latest packages are installed
+      ansible.builtin.dnf:
+        name: "*"
+        state: latest
+        update_cache: yes
+
+    - name: Install Podman and related tools
+      ansible.builtin.dnf:
+        name:
+          - podman
+          - buildah
+          - skopeo
+          - containers-common
+        state: present
+
+    - name: Enable IP forwarding
+      ansible.builtin.sysctl:
+        name: net.ipv4.ip_forward
+        value: '1'
+        state: present
+        sysctl_set: yes
+        reload: yes
+
+    - name: Enable bridge netfilter for iptables
+      ansible.builtin.copy:
+        dest: /etc/modules-load.d/br_netfilter.conf
+        content: "br_netfilter\n"
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Load br_netfilter kernel module
+      ansible.builtin.modprobe:
+        name: br_netfilter
+        state: present
+
+    - name: Ensure bridge-nf-call-iptables is enabled
+      ansible.builtin.sysctl:
+        name: net.bridge.bridge-nf-call-iptables
+        value: '1'
+        state: present
+        sysctl_set: yes
+        reload: yes
+
+    - name: Create Podman registries config directory
+      ansible.builtin.file:
+        path: /etc/containers
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Configure Podman registries
+      ansible.builtin.copy:
+        dest: /etc/containers/registries.conf
+        content: |
+          unqualified-search-registries = ["registry.access.redhat.com", "docker.io"]
+          [[registry]]
+          prefix = "docker.io"
+          location = "docker.io"
+          insecure = false
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Enable and start Podman socket for rootless containers
+      ansible.builtin.systemd:
+        name: podman.socket
+        state: started
+        enabled: yes
+        scope: user
+      become: false

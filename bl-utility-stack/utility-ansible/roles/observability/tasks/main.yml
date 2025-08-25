@@ -1,0 +1,48 @@
+#--- Run docker-compose
+- name: Ensure vm.max_map_count is set for Elasticsearch
+  ansible.posix.sysctl:
+    name: vm.max_map_count
+    value: 262144
+    state: present
+    sysctl_set: yes
+    reload: yes
+
+- name: Ensure destination folder exists
+  ansible.builtin.file:
+    path: /opt/utility-container
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Synchronize folder to remote host
+  ansible.builtin.synchronize:
+    src: elk-stack
+    dest: /opt/utility-container/
+    recursive: yes
+    delete: no
+
+- name: Set ownership and permissions recursively
+  ansible.builtin.file:
+    path: /opt/utility-container/
+    owner: root
+    group: root
+    mode: '0755'
+    recurse: yes
+
+
+- name: Pull images for elk-stack Compose
+  ansible.builtin.command: podman-compose pull
+  args:
+    chdir: /opt/utility-container/elk-stack
+
+#- name: Ensure podman network elk-net exists
+#  containers.podman.podman_network:
+#    name: elk-net
+#    state: present
+
+- name: Run elk-stack Compose in the project directory
+  ansible.builtin.command: podman-compose up -d
+  args:
+    chdir: /opt/utility-container/elk-stack
+

@@ -1,0 +1,73 @@
+- name: Ensure Prometheus data directory exists
+  ansible.builtin.file:
+    path: "{{ prometheus_host_data_dir }}"
+    state: directory
+    owner: 65534
+    group: 65534
+    mode: '0755'
+
+#- name: Pull Prometheus image
+#  containers.podman.podman_image:
+#    name: prom/prometheus:{{ prometheus_version }}
+#    state: present
+
+- name: Stop existing Prometheus container if running
+  containers.podman.podman_container:
+    name: "{{ prometheus_container_name }}"
+    state: stopped
+  ignore_errors: yes
+
+- name: Remove existing Prometheus container
+  containers.podman.podman_container:
+    name: "{{ prometheus_container_name }}"
+    state: absent
+  ignore_errors: yes
+
+#- name: Run Prometheus container
+#  containers.podman.podman_container:
+#    name: "{{ prometheus_container_name }}"
+#    image: "prom/prometheus:{{ prometheus_version }}"
+#    state: started
+#    restart_policy: unless-stopped
+#    ports:
+#      - "{{ prometheus_port }}:9090"
+#    volume_mounts:
+#      - "{{ prometheus_host_data_dir }}:/prometheus:Z"
+#--- Run docker-compose
+
+- name: Ensure destination folder exists
+  ansible.builtin.file:
+    path: /opt/utility-container
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Synchronize folder to remote host
+  ansible.builtin.synchronize:
+    src: prometheus
+    dest: /opt/utility-container/
+    recursive: yes
+    delete: no
+
+- name: Set ownership and permissions recursively
+  ansible.builtin.file:
+    path: /opt/utility-container/
+    owner: root
+    group: root
+    mode: '0755'
+    recurse: yes
+
+
+- name: Pull images for prometheus Compose
+  ansible.builtin.command: podman-compose pull
+  args:
+    chdir: /opt/utility-container/prometheus
+
+
+
+- name: Run Podman Compose in the project directory
+  ansible.builtin.command: podman-compose up -d
+  args:
+    chdir: /opt/utility-container/prometheus
+

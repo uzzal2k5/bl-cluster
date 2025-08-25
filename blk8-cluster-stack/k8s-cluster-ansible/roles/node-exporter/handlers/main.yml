@@ -1,0 +1,7 @@
+---
+# Handlers can be used if you want to trigger DaemonSet redeploy or restart
+# Currently empty, but you can add:
+# - name: restart node-exporter DaemonSet
+#   kubernetes.core.k8s:
+#     state: present
+#     definition: <updated daemonset yaml>

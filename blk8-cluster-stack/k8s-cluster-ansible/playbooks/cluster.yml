@@ -32,8 +32,8 @@
 - name: Kubernetes Worker Join (kube Worker  join)
   import_playbook: 08-kube-worker-join.yml
 
-- name: Configure CNI ( CNI -> Cilium )
-  import_playbook: 09-cni-configure.yml
+#- name: Configure CNI ( CNI -> Cilium )
+#  import_playbook: 09-cni-configure.yml
 
 #- name: Configure RBAC ( RBAC Role )
 #  import_playbook: 10-rbac-configure.yml

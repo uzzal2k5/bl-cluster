@@ -77,6 +77,7 @@ ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/check-connectivity.ym
 ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/00-common-pkg.yml -t blk-cluster-setup
 # ------------------------------------- Common Preparation--------------------------------------------------------------
 ansible-playbook   -i inventory/bldr-dev/hosts.yml   playbooks/01-common-preparation.yml -t blk-cluster-setup
+
 # ------------------------------------- Chrony (NTP) -------------------------------------------------------------------
 ansible-playbook   -i inventory/bldr-dev/hosts.yml   playbooks/02-chrony-config.yml -t blk-cluster-setup
 
@@ -106,7 +107,9 @@ ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/07-control-plane-init
 
 # -------------------------------------CNI ( cilium)-----------------------------------------------------------------
 ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/09-cni-configure.yml -t blk-cluster-setup
-ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/09-cni-configure.yml -t cni-deploy
+ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/09-cni-configure.yml -t cni-cilium-deploy
+ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/09-cni-configure.yml -t cni-cilium-hosts-config
+ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/00-common-pkg.yml -t cni-cilium-packages
 
 # -------------------------------------Control Plane Join ( )-----------------------------------------------------------
 ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/control-plane-join.yml -t blk-cluster-setup
@@ -122,3 +125,9 @@ ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/cluster.yml -t blk-cl
 
 # -------------------------------------RESET (kubeadm )-----------------------------------------------------------------
 ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/99-cleanup.yml
+
+
+
+
+# -------------------------------------NODE Exporter ( )-----------------------------------------------------------------
+ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/00-node-exporter.yml

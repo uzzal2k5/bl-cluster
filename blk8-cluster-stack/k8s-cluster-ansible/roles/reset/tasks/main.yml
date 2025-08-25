@@ -25,6 +25,34 @@
 #  tags:
 #    - cluster-reset
 
+- name: Copy reset.sh to target nodes
+  ansible.builtin.copy:
+    src: reset.sh
+    dest: "{{ cleanup_script }}"
+    mode: '0755'
+  tags:
+    - cleanup
+    - reset-cluster
+- name: Execute reset.sh
+  ansible.builtin.shell: "{{ cleanup_script }}"
+  become: yes
+  args:
+    executable: /bin/bash
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  tags:
+    - cleanup
+    - reset-cluster
+  register: cleanup_result
+  ignore_errors: yes
+
+- name: Show cleanup output
+  ansible.builtin.debug:
+    var: cleanup_result.stdout_lines
+  tags:
+    - cleanup
+    - reset-cluster
+
 - name: Kubernetes Cluster Reset -> Reset Kubernetes cluster on all nodes
   ansible.builtin.shell: kubeadm reset -f
   #when: do_reset

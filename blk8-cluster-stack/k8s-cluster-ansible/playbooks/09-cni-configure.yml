@@ -1,8 +1,8 @@
 ---
 - name: Deploy CNI [ Cilium ] in Kubernetes
-  hosts: kube_control_plane[0]
+  hosts: kube_control_plane:kube_worker_node
   become: yes
-  strategy: free
+  strategy: linear
   gather_facts: true
   collections:
     - community.kubernetes

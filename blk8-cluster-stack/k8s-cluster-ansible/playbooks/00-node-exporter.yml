@@ -1,0 +1,11 @@
+- name: Install & Configure Node Exporter
+  hosts: localhost
+  become: no
+  gather_facts: no
+  strategy: free
+  vars_files:
+    - ../group_vars/all/main.yml
+
+  roles:
+    - ../roles/node-exporter
+

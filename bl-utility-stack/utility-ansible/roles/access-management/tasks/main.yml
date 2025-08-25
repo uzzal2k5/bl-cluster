@@ -1,0 +1,70 @@
+- name: Ensure rsync is installed on remote hosts
+  ansible.builtin.yum:
+    name: rsync
+    state: present
+
+- name: Install podman-compose via DNF
+  ansible.builtin.dnf:
+    name:
+      - podman-compose
+
+    state: present
+    update_cache: yes
+  become: yes
+
+- name: Ensure destination folder exists
+  ansible.builtin.file:
+    path: /opt/utility-container
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Synchronize folder to remote host
+  ansible.builtin.synchronize:
+    src: keyclock
+    dest: /opt/utility-container/
+    recursive: yes
+    delete: no
+
+- name: Set ownership and permissions recursively
+  ansible.builtin.file:
+    path: /opt/utility-container/
+    owner: root
+    group: root
+    mode: '0755'
+    recurse: yes
+
+
+- name: Pull images for Podman Compose
+  ansible.builtin.command: podman-compose pull
+  args:
+    chdir: /opt/utility-container/keyclock
+
+
+
+- name: Run Podman Compose in the project directory
+  ansible.builtin.command: podman-compose up -d
+  args:
+    chdir: /opt/utility-container/keyclock
+
+
+#- name: Run docker-compose in a specific directory
+#  community.docker.docker_compose_v2:
+#    project_src: /opt/utility-container/keyclock
+#    state: present
+#    pull: missing
+
+#- name: Run docker-compose up -d in specific directory
+#  ansible.builtin.command: docker-compose up -d
+#  args:
+#    chdir: /opt/utility-container/keyclock
+
+#- name: Fix ownership and permissions for Keycloak/Postgres data directory
+#  become: yes
+#  ansible.builtin.file:
+#    path: /opt/utility-container/keycloak/data
+#    owner: 999
+#    group: 999
+#    recurse: yes
+#    mode: '0700'

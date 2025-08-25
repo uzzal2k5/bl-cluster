@@ -1,0 +1,10 @@
+---
+galaxy_info:
+  author: YourName
+  description: Install and configure Podman on OEL9
+  license: MIT
+  platforms:
+    - name: EL
+      versions:
+        - 9
+dependencies: []

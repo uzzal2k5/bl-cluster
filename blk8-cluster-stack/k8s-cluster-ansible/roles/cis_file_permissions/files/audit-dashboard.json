@@ -1,0 +1,100 @@
+{
+  "id": null,
+  "title": "Kubernetes CIS Compliance Dashboard",
+  "tags": ["CIS", "Kubernetes", "Compliance"],
+  "timezone": "browser",
+  "schemaVersion": 36,
+  "version": 1,
+  "refresh": "1m",
+  "panels": [
+    {
+      "type": "gauge",
+      "title": "Cluster Compliance %",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 6 },
+      "targets": [
+        {
+          "expr": "cis_cluster_compliance_percent",
+          "interval": "",
+          "legendFormat": "Cluster"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": 0 },
+              { "color": "yellow", "value": 80 },
+              { "color": "green", "value": 100 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "table",
+      "title": "Per-Host CIS Compliance",
+      "gridPos": { "x": 6, "y": 0, "w": 18, "h": 8 },
+      "targets": [
+        {
+          "expr": "cis_host_compliance_percent",
+          "legendFormat": "{{host}}"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "columns": [
+          { "text": "Host", "value": "metric.host" },
+          { "text": "Compliance %", "value": "value" }
+        ]
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Cluster Compliance Over Time",
+      "gridPos": { "x": 0, "y": 6, "w": 12, "h": 6 },
+      "targets": [
+        {
+          "expr": "cis_cluster_compliance_percent",
+          "legendFormat": "Cluster Compliance"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Per-Host Compliance Over Time",
+      "gridPos": { "x": 12, "y": 6, "w": 12, "h": 6 },
+      "targets": [
+        {
+          "expr": "cis_host_compliance_percent",
+          "legendFormat": "{{host}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        }
+      }
+    }
+  ],
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "time": { "from": "now-6h", "to": "now" },
+  "timepicker": { "refresh_intervals": ["30s","1m","5m","15m"] }
+}

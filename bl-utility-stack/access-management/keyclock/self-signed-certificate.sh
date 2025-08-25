@@ -2,7 +2,7 @@
 set -e
 
 CERT_DIR="certs"
-DOMAIN="auth.shafiq.local"
+DOMAIN="cmvolharbor01.banglalink.net"
 
 mkdir -p "$CERT_DIR"
 
@@ -12,7 +12,7 @@ openssl req -x509 -nodes -newkey rsa:4096 \
   -keyout "$CERT_DIR/privkey.pem" \
   -out "$CERT_DIR/fullchain.pem" \
   -days 365 \
-  -subj "/C=US/ST=State/L=City/O=Shafiq Org/OU=IT Department/CN=$DOMAIN"
+  -subj "/C=US/ST=State/L=City/O=Banglalink Org/OU=IT Department/CN=$DOMAIN"
 
 echo "✅ Certificate and key generated:"
 echo "   - $CERT_DIR/fullchain.pem"

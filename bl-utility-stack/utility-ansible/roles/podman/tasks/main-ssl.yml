@@ -1,0 +1,126 @@
+---
+# -------------------------
+# Install Podman
+# -------------------------
+- name: Ensure required packages are installed
+  ansible.builtin.yum:
+    name: "{{ podman_packages }}"
+    state: present
+
+# Create Podman configuration directory
+- name: Create Podman config directory
+  ansible.builtin.file:
+    path: "{{ podman_config_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+# Configure Podman registries
+- name: Deploy registry configuration
+  ansible.builtin.template:
+    src: registries.conf.j2
+    dest: "{{ podman_config_dir }}/registries.conf"
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart Podman
+
+# Configure Podman storage
+- name: Deploy storage configuration
+  ansible.builtin.copy:
+    src: podman-storage.conf
+    dest: "{{ podman_storage_file }}"
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart Podman
+
+# Enable IP forwarding
+- name: Enable IP forwarding
+  ansible.builtin.sysctl:
+    name: net.ipv4.ip_forward
+    value: '1'
+    state: present
+    sysctl_set: yes
+    reload: yes
+
+# Enable bridge netfilter
+- name: Enable bridge netfilter for iptables
+  ansible.builtin.copy:
+    dest: /etc/modules-load.d/br_netfilter.conf
+    content: "br_netfilter\n"
+    mode: '0644'
+
+- name: Load br_netfilter kernel module
+  ansible.builtin.modprobe:
+    name: br_netfilter
+    state: present
+
+- name: Ensure bridge-nf-call-iptables is enabled
+  ansible.builtin.sysctl:
+    name: net.bridge.bridge-nf-call-iptables
+    value: '1'
+    state: present
+    sysctl_set: yes
+    reload: yes
+
+# -------------------------
+# Deploy Portainer with SSL
+# -------------------------
+- name: Create Portainer data directory
+  ansible.builtin.file:
+    path: "{{ portainer_data_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Create SSL certificate directory
+  ansible.builtin.file:
+    path: "{{ portainer_ssl_cert_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Copy SSL certificate
+  ansible.builtin.copy:
+    src: portainer.crt
+    dest: "{{ portainer_ssl_cert_file }}"
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Copy SSL private key
+  ansible.builtin.copy:
+    src: portainer.key
+    dest: "{{ portainer_ssl_key_file }}"
+    owner: root
+    group: root
+    mode: '0600'
+
+- name: Pull Portainer image
+  community.general.podman_image:
+    name: "{{ portainer_image }}"
+    state: present
+
+- name: Run Portainer container with HTTP + HTTPS and redirect
+  community.general.podman_container:
+    name: portainer
+    image: "{{ portainer_image }}"
+    state: started
+    restart: always
+    ports:
+      - "9000:9000"   # HTTP
+      - "9443:9443"   # HTTPS
+    volume:
+      - "/var/run/podman/podman.sock:/var/run/docker.sock:Z"
+      - "{{ portainer_data_dir }}:/data:Z"
+      - "{{ portainer_ssl_cert_file }}:/certs/portainer.crt:Z"
+      - "{{ portainer_ssl_key_file }}:/certs/portainer.key:Z"
+    command: >
+      --ssl
+      --sslcert /certs/portainer.crt
+      --sslkey /certs/portainer.key
+      --redirect-http

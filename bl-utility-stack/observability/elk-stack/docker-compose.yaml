@@ -118,12 +118,12 @@ services:
   # KIBANA
   kibana:
     image: ${KIBANA_IMG}:${KIBANA_VERSION}
-    container_name: ${KIBANA_SERVER_NAME}
+    container_name: ${SERVER_NAME}
     env_file:
       - .env
     environment:
       - ELASTICSEARCH_HOSTS=${ELASTICSEARCH_HOSTS}
-      - SERVER_NAME=${KIBANA_SERVER_NAME}
+      - SERVER_NAME=${SERVER_NAME}
       - SERVER_HOST=0.0.0.0
       - SERVER_PORT=${SERVER_PORT}
       - XPACK_MONITORING_ENABLED=${MONITORING_ENABLED}

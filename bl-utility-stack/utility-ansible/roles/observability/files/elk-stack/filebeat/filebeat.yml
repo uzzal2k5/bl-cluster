@@ -1,0 +1,11 @@
+filebeat.inputs:
+  - type: log
+    enabled: true
+    paths:
+      - /host/var/log/*.log
+
+output.logstash:
+  hosts: ["172.19.1.148:5044"]
+
+setup.kibana:
+  host: "172.19.1.148:5601"

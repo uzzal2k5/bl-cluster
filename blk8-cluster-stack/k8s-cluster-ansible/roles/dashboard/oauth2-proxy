@@ -1,0 +1,10 @@
+- name: OAUTH2_PROXY_CLIENT_ID
+  value: k8s-dashboard
+- name: OAUTH2_PROXY_CLIENT_SECRET
+  value: <client-secret>
+- name: OAUTH2_PROXY_PROVIDER
+  value: keycloak
+- name: OAUTH2_PROXY_REDIRECT_URL
+  value: https://<dashboard-url>/oauth2/callback
+- name: OAUTH2_PROXY_COOKIE_SECRET
+  value: <random-secret>

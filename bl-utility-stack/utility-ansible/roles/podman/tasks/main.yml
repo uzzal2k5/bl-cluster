@@ -1,0 +1,113 @@
+---
+# roles/podman/tasks/portainer.yml
+
+# -------------------------
+# Install Podman
+# -------------------------
+- name: Ensure required packages are installed
+  ansible.builtin.yum:
+    name: "{{ podman_packages }}"
+    state: present
+
+# Create Podman configuration directory
+- name: Create Podman config directory
+  ansible.builtin.file:
+    path: "{{ podman_config_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+# Configure Podman registries
+- name: Deploy registry configuration
+  ansible.builtin.template:
+    src: registries.conf.j2
+    dest: "{{ podman_config_dir }}/registries.conf"
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart Podman
+
+# Configure Podman storage
+- name: Deploy storage configuration
+  ansible.builtin.copy:
+    src: podman-storage.conf
+    dest: "{{ podman_storage_file }}"
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart Podman
+
+# Enable IP forwarding
+- name: Enable IP forwarding
+  ansible.builtin.sysctl:
+    name: net.ipv4.ip_forward
+    value: '1'
+    state: present
+    sysctl_set: yes
+    reload: yes
+
+# Enable bridge netfilter
+- name: Enable bridge netfilter for iptables
+  ansible.builtin.copy:
+    dest: /etc/modules-load.d/br_netfilter.conf
+    content: "br_netfilter\n"
+    mode: '0644'
+
+- name: Load br_netfilter kernel module
+  ansible.builtin.modprobe:
+    name: br_netfilter
+    state: present
+
+- name: Ensure bridge-nf-call-iptables is enabled
+  ansible.builtin.sysctl:
+    name: net.bridge.bridge-nf-call-iptables
+    value: '1'
+    state: present
+    sysctl_set: yes
+    reload: yes
+
+# -------------------------
+# Enable Podman socket (rootful)
+# -------------------------
+- name: Ensure podman socket service is enabled and running
+  ansible.builtin.systemd:
+    name: podman.socket
+    enabled: yes
+    state: started
+
+# -------------------------
+# Deploy Portainer (HTTP only)
+# -------------------------
+- name: Create Portainer data directory
+  ansible.builtin.file:
+    path: "{{ portainer_data_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Pull Portainer image
+  containers.podman.podman_image:
+    name: "{{ portainer_image }}"
+    state: present
+
+- name: Run Portainer container (initial start)
+  containers.podman.podman_container:
+    name: portainer
+    image: "{{ portainer_image }}"
+    state: started
+    ports:
+      - "9000:9000"
+    volume:
+      - "/run/podman/podman.sock:/var/run/docker.sock:Z"
+      - "{{ portainer_data_dir }}:/data:Z"
+
+- name: Generate systemd service for Portainer
+  containers.podman.podman_generate_systemd:
+    name: portainer
+    restart_policy: always
+  notify:
+    - Reload systemd
+    - Enable & start Portainer service
+

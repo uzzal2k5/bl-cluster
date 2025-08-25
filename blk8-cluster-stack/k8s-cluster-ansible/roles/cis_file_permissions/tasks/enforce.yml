@@ -1,0 +1,47 @@
+---
+# Enforce (fix) CIS permissions
+
+- name: Set PKI file permissions
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    owner: "{{ item.owner | default('root') }}"
+    group: "{{ item.group | default('root') }}"
+    mode: "{{ item.mode }}"
+  loop: "{{ cis_pki_files }}"
+  when: ansible_hostname in groups['kube_control_plane'] | default([])
+
+- name: Set kubeconfig file permissions
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    owner: root
+    group: root
+    mode: "{{ item.mode }}"
+  loop: "{{ cis_kubeconfig_files }}"
+  when: ansible_hostname in groups['kube_control_plane'] | default([])
+
+- name: Set etcd data directory permissions
+  ansible.builtin.file:
+    path: "{{ cis_etcd_data_dir }}"
+    owner: etcd
+    group: etcd
+    mode: "0700"
+    state: directory
+  when: ansible_hostname in groups['kube_control_plane'] | default([])
+
+- name: Set worker node kubelet file permissions
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    owner: root
+    group: root
+    mode: "{{ item.mode }}"
+  loop: "{{ cis_worker_files }}"
+  when: ansible_hostname in groups['kube_worker_node'] | default([])
+
+- name: Set CNI plugin file permissions
+  ansible.builtin.file:
+    path: "{{ item }}"
+    owner: root
+    group: root
+    mode: "0600"
+  loop: "{{ cis_cni_files }}"
+  when: cis_manage_cni | bool

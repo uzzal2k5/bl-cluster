@@ -1,0 +1,27 @@
+---
+podman_user: "devops"
+# Podman packages to install
+podman_packages:
+  - podman
+  - podman-docker
+  - slirp4netns
+  - fuse-overlayfs
+  - buildah
+  - skopeo
+  - containers-common
+
+# Container registries
+podman_registries:
+  - "docker.io"
+  - "quay.io"
+  - "registry.access.redhat.com"
+  - "registry.fedoraproject.org"
+
+# Portainer settings
+portainer_data_dir: "/opt/portainer/data"
+portainer_image: "portainer/portainer-ce:latest"
+
+# SSL settings
+portainer_ssl_cert_dir: "/opt/portainer/certs"
+portainer_ssl_cert_file: "{{ portainer_ssl_cert_dir }}/portainer.crt"
+portainer_ssl_key_file: "{{ portainer_ssl_cert_dir }}/portainer.key"

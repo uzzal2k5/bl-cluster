@@ -7,8 +7,23 @@ utility_package:
   - python3-pyyaml
   - tar
 
+
 common_packages:
+  - jq
   - ca-certificates
   - ebtables
+  - iptables
+
+
+cni_cilium_packages:
+  - bpftool
+  - bcc-tools
+  - conntrack-tools
+  - iproute
   - ethtool
+  - clang
+  - llvm
+  - libbpf
+
+
 

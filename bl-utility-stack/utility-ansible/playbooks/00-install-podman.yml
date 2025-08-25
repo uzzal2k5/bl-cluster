@@ -1,0 +1,11 @@
+- name: Install & Configure Podman
+  hosts: all
+  become: yes
+  gather_facts: yes
+  strategy: free
+  vars_files:
+    - ../group_vars/all/main.yml
+
+  roles:
+    - ../roles/podman
+

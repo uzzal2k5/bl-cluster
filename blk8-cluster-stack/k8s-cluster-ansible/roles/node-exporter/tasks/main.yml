@@ -1,0 +1,9 @@
+---
+- name: Include namespace setup
+  include_tasks: namespace.yml
+
+- name: Include RBAC setup
+  include_tasks: rbac.yml
+
+- name: Include DaemonSet deployment
+  include_tasks: daemonset.yml

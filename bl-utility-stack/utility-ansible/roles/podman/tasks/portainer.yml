@@ -1,0 +1,26 @@
+---
+- name: Create Portainer data directory
+  ansible.builtin.file:
+    path: /opt/portainer/data
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Pull Portainer image
+  community.general.podman_image:
+    name: portainer/portainer-ce:latest
+    state: present
+
+- name: Run Portainer container
+  community.general.podman_container:
+    name: portainer
+    image: portainer/portainer-ce:latest
+    state: started
+    restart: always
+    ports:
+      - "9000:9000"
+      - "9443:9443"
+    volume:
+      - "/var/run/podman/podman.sock:/var/run/docker.sock"
+      - "/opt/portainer/data:/data"

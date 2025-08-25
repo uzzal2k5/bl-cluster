@@ -1,21 +1,69 @@
----
+# Server Prep for CNI [ Cilium ] Start from here
+- name: CNI Preparation -> Copy cni-cilium-hosts-prep.sh script to all nodes
+  ansible.builtin.copy:
+    src: files/cni-cilium-hosts-prep.sh
+    dest: /usr/local/bin/cni-cilium-hosts-prep.sh
+    mode: '0755'
+  when: inventory_hostname in groups['kube_control_plane'] or
+        inventory_hostname in groups['kube_worker_node']
+  tags:
+    - cni-cilium-hosts-config
+    - cni-cilium-deploy
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+
+
+- name: CNI Preparation -> Execute cni-cilium-hosts-prep.sh script on all nodes
+  ansible.builtin.command: /usr/local/bin/cni-cilium-hosts-prep.sh
+  become: yes
+  when: inventory_hostname in groups['kube_control_plane'] or
+        inventory_hostname in groups['kube_worker_node']
+  register: bpf_script_result
+  changed_when: "'SUCCESS' in bpf_script_result.stdout"
+  tags:
+    - cni-cilium-hosts-config
+    - cni-cilium-deploy
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+
+# Deploy CNI [ Cilium ] Start from here
 - name: CNI -> Ensure download directory exists
   ansible.builtin.file:
     path: "{{ cni_download_dir | default('/usr/local/bin/cilium') | dirname }}"
     state: directory
     mode: '0755'
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - cni-cilium-deploy
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
 
 - name: CNI -> Download Cilium CLI
   ansible.builtin.get_url:
     url: "{{ cilium_url }}"
     dest: "{{ cni_download_dir | default('/usr/local/bin') }}/cilium-{{ cilium_version }}.tar.gz"
     mode: '0644'
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - cni-cilium-deploy
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
 
 - name: CNI -> Extract Cilium CLI
   ansible.builtin.unarchive:
     src: "{{ cni_download_dir | default('/usr/local/bin') }}/cilium-{{ cilium_version }}.tar.gz"
     dest: "{{ cni_download_dir | default('/usr/local/bin') }}"
     remote_src: true
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - cni-cilium-deploy
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
 
 - name: CNI -> Move binary into place
   ansible.builtin.command:
@@ -23,16 +71,105 @@
     chdir: "{{ cni_download_dir | default('/usr/local/bin') }}"
   args:
     creates: /usr/local/bin/cilium
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - cni-cilium-deploy
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
 
+# Check if Cilium is already installed
+- name: Check if Cilium is installed
+  ansible.builtin.command: kubectl get ds cilium -n kube-system
+  register: cilium_check
+  ignore_errors: true
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - cni-cilium-deploy
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+
+# Uninstall Cilium if it exists
+- name: Uninstall existing Cilium
+  ansible.builtin.command: /usr/local/bin/cilium uninstall --kubeconfig /etc/kubernetes/admin.conf
+  when: cilium_check.rc == 0
+  ignore_errors: yes
+  register: cilium_uninstall
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  changed_when: "'Uninstalled' in (cilium_uninstall.stdout | default(''))"
+  retries: 3
+  delay: 15
+  until: (cilium_uninstall.rc | default(1)) == 0
+  tags:
+    - cni-cilium-deploy
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+
+# Remove Cilium Leftover
+- name: Remove leftover Cilium directories and socket safely
+  ansible.builtin.shell: |
+    rm -rf /var/lib/cilium 2>/dev/null
+    rm -rf /var/run/cilium 2>/dev/null || true
+    rm -f /var/run/cilium/cilium.sock 2>/dev/null || true
+  become: yes
+  tags:
+    - cni-cilium-deploy
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+
+- name: Restart kubelet service
+  ansible.builtin.systemd:
+    name: kubelet
+    state: restarted
+    enabled: yes
+  tags:
+    - cni-cilium-deploy
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+## Install Cilium
+#- name: CNI -> Install Cilium
+#  ansible.builtin.command: >
+#    /usr/local/bin/cilium install
+#    --version {{ cni_version }}
+#    --set ipam.mode=kubernetes
+#    --set ipam.operator.clusterPoolIPv4PodCIDRList={{ kube_pod_subnet }}
+#    --set routingMode=native
+#    --set ip-masq-agent=false
+#    --set enable-ipv4-masquerade=true
+#    --set ipv4-native-routing-cidr={{ kube_pod_subnet }}
+#    --set kubeProxyReplacement={{ kube_proxy_replacement }}
+#  environment:
+#    KUBECONFIG: /etc/kubernetes/admin.conf
+#  register: cilium_install
+#  changed_when: >
+#    (('installed' in (cilium_install.stdout | default(''))) or
+#     ('installed' in (cilium_install.stderr | default(''))))
+#  retries: 3
+#  delay: 15
+#  until: (cilium_install.rc | default(1)) == 0
+#  run_once: true
+#  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+#  tags:
+#    - cni-cilium-deploy
+#    - configure-kube-master
+#    - configure-kube-worker
+#    - blk-cluster-setup
+
+# Install Cilium
 - name: CNI -> Install Cilium
   ansible.builtin.command: >
-    /usr/local/bin/cilium install
-    --version {{ cni_version }}
-    --set ipam.mode=kubernetes
-    --set ipam.operator.clusterPoolIPv4PodCIDRList={{ kube_pod_subnet }}
-    --set routingMode=native
-    --set enable-ipv4-masquerade=true
-    --set ipv4-native-routing-cidr={{ kube_pod_subnet }}
+    /usr/local/bin/cilium install \
+    --version {{ cni_version }} \
+    --set ipam.mode=kubernetes \
+    --set hubble.relay.enabled=true  \
+    --set hubble.ui.enabled=true \
+    --set serviceMesh.enabled=true \
+    --set clustermesh.useAPIServer=true \
+    --set clustermesh.apiserver.enabled=true \
     --set kubeProxyReplacement={{ kube_proxy_replacement }}
   environment:
     KUBECONFIG: /etc/kubernetes/admin.conf
@@ -43,6 +180,13 @@
   retries: 3
   delay: 15
   until: (cilium_install.rc | default(1)) == 0
+  run_once: true
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - cni-cilium-deploy
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
 
 - name: CNI -> Verify Cilium status
   ansible.builtin.command: /usr/local/bin/cilium status --wait
@@ -51,4 +195,10 @@
     KUBECONFIG: /etc/kubernetes/admin.conf
   register: cilium_status
   changed_when: false
-
+  run_once: true
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - cni-cilium-deploy
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup

@@ -56,3 +56,8 @@ Then you can join any number of worker nodes by running the following on each as
 kubeadm join 172.19.1.141:6443 --token q0y0mx.jslfdotze0i9sojh \
 	--discovery-token-ca-cert-hash sha256:57dd52f8a081b981ea5e4068e5a3c180aab421f3f861f664f17f7c4b2fcbf352
 [blkadmin@cmvolk8devmaster01 ~]$
+
+
+
+kubectl taint nodes cmvolk8devmaster01.banglalink.net node-role.kubernetes.io/control-plane:NoSchedule-
+kubectl taint nodes cmvolk8devmaster01.banglalink.net node-role.kubernetes.io/control-plane:NoSchedule

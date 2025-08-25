@@ -1,0 +1,4 @@
+prometheus_version: "v3.5.0"
+prometheus_host_data_dir: "/opt/prometheus/data/prometheus_data"
+prometheus_port: 9090
+prometheus_container_name: prometheus

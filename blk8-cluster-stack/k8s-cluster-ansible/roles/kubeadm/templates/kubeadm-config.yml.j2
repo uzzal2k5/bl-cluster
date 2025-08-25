@@ -14,6 +14,9 @@ nodeRegistration:
     - name: "cgroup-driver"
       value: "systemd"
   taints:
+    - key: "node-role.kubernetes.io/control-plane"
+      value: ""
+      effect: "NoSchedule"
     - key: "node-role.kubernetes.io/master"
       value: ""
       effect: "NoSchedule"
@@ -80,4 +83,4 @@ evictionHard:
 # Diabled kube-proxy
 apiVersion: kubeproxy.config.k8s.io/v1alpha1
 kind: KubeProxyConfiguration
-mode: "disabled"
+mode: "None"
