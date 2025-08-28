@@ -1,0 +1,64 @@
+---
+# Apply CIS Benchmark file and directory permissions
+
+# Control Plane PKI files
+- name: Set PKI file permissions
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    owner: "{{ item.owner | default('root') }}"
+    group: "{{ item.group | default('root') }}"
+    mode: "{{ item.mode }}"
+  loop: "{{ cis_pki_files }}"
+  when: ansible_hostname in groups['kube_control_plane'] | default([])
+
+# Control Plane kubeconfig files
+- name: Set kubeconfig file permissions
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    owner: root
+    group: root
+    mode: "{{ item.mode }}"
+  loop: "{{ cis_kubeconfig_files }}"
+  when: ansible_hostname in groups['kube_control_plane'] | default([])
+
+# Control Plane etcd data directory
+- name: Set etcd data directory permissions
+  ansible.builtin.file:
+    path: "{{ cis_etcd_data_dir }}"
+    owner: etcd
+    group: etcd
+    mode: "0700"
+    state: directory
+  when: ansible_hostname in groups['kube_control_plane'] | default([])
+
+# Worker Node kubelet files
+- name: Set worker node kubelet file permissions
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    owner: root
+    group: root
+    mode: "{{ item.mode }}"
+  loop: "{{ cis_worker_files }}"
+  when: ansible_hostname in groups['kube_worker_node'] | default([])
+
+# CNI plugin files (applies to all nodes)
+- name: Set CNI plugin file permissions
+  ansible.builtin.file:
+    path: "{{ item }}"
+    owner: root
+    group: root
+    mode: "0600"
+  loop: "{{ cis_cni_files }}"
+  when: cis_manage_cni | bool
+
+
+---
+# Main entry point for CIS file permissions role
+
+- name: "Run in audit-only mode"
+  import_tasks: audit.yaml
+  when: cis_audit_only | bool
+
+- name: "Run in enforce (fix) mode"
+  import_tasks: enforce.yaml
+  when: not cis_audit_only | bool

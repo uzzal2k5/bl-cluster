@@ -1,0 +1,15 @@
+---
+- name: Ensure containerd certs directory exists
+  file:
+    path: "/etc/containerd/certs.d/{{ registry_host }}"
+    state: directory
+    mode: '0755'
+  become: true
+
+- name: Configure containerd registry auth
+  template:
+    src: hosts.toml.j2
+    dest: "/etc/containerd/certs.d/{{ registry_host }}/hosts.toml"
+    mode: '0640'
+  notify: Restart containerd
+  become: true

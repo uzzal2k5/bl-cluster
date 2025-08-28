@@ -25,9 +25,7 @@
   file:
     path: /run/haproxy
     state: directory
-    owner: haproxy
-    group: haproxy
-    mode: '0755'
+    mode: '0750'
   tags:
     - blk-cluster-setup
 

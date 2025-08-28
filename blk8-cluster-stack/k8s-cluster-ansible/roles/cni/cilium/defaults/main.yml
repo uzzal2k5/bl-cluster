@@ -3,6 +3,8 @@ cni_version: "1.17.0"
 cilium_version: "0.18.1"
 cilium_url: "https://github.com/cilium/cilium-cli/releases/download/v{{ cilium_version }}/cilium-linux-amd64.tar.gz"
 
+private_registry: "registry.local:5000"
+
 # kube-proxy replacement option :  true [ to disable kube-proxy ], false [ keep kube-proxy ]
 kube_proxy_replacement: "true"
 cni_download_dir: "/usr/local/bin"

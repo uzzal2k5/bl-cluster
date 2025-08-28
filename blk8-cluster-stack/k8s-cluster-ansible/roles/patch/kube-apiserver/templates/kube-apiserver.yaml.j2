@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: kube-apiserver
+  namespace: kube-system
+spec:
+  containers:
+  - name: kube-apiserver
+    image: k8s.gcr.io/kube-apiserver:v1.30.0
+    command:
+      - kube-apiserver
+      - --advertise-address={{ ansible_host }}
+      - --allow-privileged=true
+      - --authorization-mode=Node,RBAC
+      {% for arg in kube_apiserver_extra_args %}
+      - {{ arg }}
+      {% endfor %}
+    ports:
+      - containerPort: 6443
+        name: https

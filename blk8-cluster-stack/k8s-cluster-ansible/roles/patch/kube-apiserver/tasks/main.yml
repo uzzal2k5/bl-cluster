@@ -1,0 +1,9 @@
+---
+- name: Deploy kube-apiserver manifest
+  template:
+    src: "{{ kube_apiserver_template }}"
+    dest: "{{ kube_apiserver_manifest_path }}"
+    owner: "{{ kube_apiserver_owner }}"
+    group: "{{ kube_apiserver_group }}"
+    mode: "{{ kube_apiserver_mode }}"
+  notify: restart kubelet

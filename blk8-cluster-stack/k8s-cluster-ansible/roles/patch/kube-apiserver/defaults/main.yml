@@ -1,0 +1,11 @@
+---
+kube_apiserver_manifest_path: "/etc/kubernetes/manifests/kube-apiserver.yaml"
+kube_apiserver_template: "kube-apiserver.yaml.j2"
+kube_apiserver_owner: "root"
+kube_apiserver_group: "root"
+kube_apiserver_mode: "0600"
+
+# Example flags (you can customize)
+kube_apiserver_extra_args:
+  - "--audit-log-path=/var/log/kubernetes/audit.log"
+  - "--enable-admission-plugins=NodeRestriction"

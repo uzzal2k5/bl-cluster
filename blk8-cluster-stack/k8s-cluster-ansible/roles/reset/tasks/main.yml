@@ -143,3 +143,63 @@
   ignore_errors: true
   tags:
     - cluster-reset
+
+
+# Reset Firewalld
+- name: Reload firewalld to flush runtime config
+  ansible.builtin.command: firewall-cmd --reload
+
+- name: Set default zone to public
+  ansible.builtin.command: firewall-cmd --set-default-zone=public
+
+- name: Remove all rich rules from public zone
+  ansible.builtin.shell: |
+    for rule in $(firewall-cmd --permanent --zone=public --list-rich-rules); do
+      firewall-cmd --permanent --zone=public --remove-rich-rule "$rule"
+    done
+  args:
+    executable: /bin/bash
+
+- name: Remove all direct rules
+  ansible.builtin.shell: |
+    for rule in $(firewall-cmd --permanent --direct --get-all-rules); do
+      firewall-cmd --permanent --direct --remove-rule $rule
+    done
+  args:
+    executable: /bin/bash
+
+- name: Ensure SSH is allowed in public zone
+  ansible.builtin.command: firewall-cmd --permanent --zone=public --add-service=ssh
+
+- name: Reload firewalld after cleanup
+  ansible.builtin.command: firewall-cmd --reload
+
+
+- name: Flush all firewalld ports, services, and rules
+  ansible.builtin.shell: |
+    # Delete all ports in all zones
+    for zone in $(firewall-cmd --get-zones); do
+      for port in $(firewall-cmd --zone=$zone --list-ports); do
+        firewall-cmd --permanent --zone=$zone --remove-port=$port || true
+      done
+      for svc in $(firewall-cmd --zone=$zone --list-services); do
+        firewall-cmd --permanent --zone=$zone --remove-service=$svc || true
+      done
+      firewall-cmd --permanent --zone=$zone --remove-rich-rule=all || true
+    done
+    firewall-cmd --reload || true
+  args:
+    executable: /bin/bash
+  become: true
+
+- name: Stop firewalld
+  ansible.builtin.service:
+    name: firewalld
+    state: stopped
+  become: true
+
+- name: Disable firewalld on boot
+  ansible.builtin.service:
+    name: firewalld
+    enabled: no
+  become: true

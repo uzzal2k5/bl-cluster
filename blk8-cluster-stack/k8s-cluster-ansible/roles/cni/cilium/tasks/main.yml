@@ -170,7 +170,12 @@
     --set serviceMesh.enabled=true \
     --set clustermesh.useAPIServer=true \
     --set clustermesh.apiserver.enabled=true \
-    --set kubeProxyReplacement={{ kube_proxy_replacement }}
+    --set namespace=kube-system \
+    --set operator-image={{ private_registry }}/cilium/operator-generic:{{ cni_version }} \
+    --set hubble-relay-image={{ private_registry }}/cilium/hubble-relay:{{ cni_version }} \
+    --set cilium-image={{ private_registry }}/cilium/cilium:{{ cni_version }} \
+    --set kubeProxyReplacement={{ kube_proxy_replacement }} 
+
   environment:
     KUBECONFIG: /etc/kubernetes/admin.conf
   register: cilium_install

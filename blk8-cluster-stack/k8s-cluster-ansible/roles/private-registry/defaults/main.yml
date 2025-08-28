@@ -1,0 +1,4 @@
+---
+registry_host: "registry.local:5000"
+registry_username: "user"
+registry_password: "pass"

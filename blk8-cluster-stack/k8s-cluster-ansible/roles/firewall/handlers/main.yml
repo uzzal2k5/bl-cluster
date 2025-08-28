@@ -1,0 +1,6 @@
+---
+- name: reload firewalld
+  command: firewall-cmd --reload
+
+- name: reload nftables
+  command: nft -f /etc/nftables.conf

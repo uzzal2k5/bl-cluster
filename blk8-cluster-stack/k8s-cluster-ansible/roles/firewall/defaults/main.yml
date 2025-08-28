@@ -1,0 +1,87 @@
+# SSH, DNS, NTP
+server_common_ports:
+  - name: ssh
+    value: 22
+  - name: dns
+    value: 53
+  - name: ntp
+    value: 123
+
+# Control plane ports
+control_plane_ports:
+  - name: kube-apiserver
+    value: 6443
+  - name: kube-scheduler-healthz
+    value: 10249
+  - name: kubelet-api
+    value: 10250
+  - name: kube-scheduler-metrics
+    value: 10251
+  - name: kube-controller-metrics
+    value: 10252
+  - name: kube-controller-manager
+    value: 10257
+  - name: kube-scheduler
+    value: 10259
+
+# Worker node ports
+kube_worker_ports:
+  - name: kube-scheduler-healthz
+    value: 10249
+  - name: kubelet-api
+    value: 10250
+  - name: kube-scheduler-metrics
+    value: 10251
+  - name: kube-controller-metrics
+    value: 10252
+  - name: node-port-service
+    value: 30000-32767
+
+# Cilium TCP ports
+cni_cilium_tcp_ports:
+  - name: cilium-envoy
+    value: 9964
+  - name: cilium-api
+    value: 4240
+  - name: hubble
+    value: 4244
+  - name: hubble-ui
+    value: 8080
+  - name: cilium-health-checks
+    value: 9099
+
+# Cilium UDP ports
+cni_cilium_udp_ports:
+  - name: WireGuard
+    value: 51820-51821
+
+# etcd ports
+etcd_cluster_ports:
+  - name: etcd-server-client
+    value: 2379
+  - name: etcd-peer
+    value: 2380
+
+# Load balancer
+control_plane_lb_ports:
+  - name: kube-apiserver
+    value: 6443
+
+# Prometheus
+prometheus_node_exporters_ports:
+  - name: prometheus-metrics
+    value: 9962
+
+# External ingress
+ingress_external_cluster_ports:
+  - name: http
+    value: 80
+  - name: https
+    value: 443
+  - name: https-secondary
+    value: 8443
+
+# Monitoring
+monitoring_ports:
+  - name: zabbix-agent
+    value: 10050

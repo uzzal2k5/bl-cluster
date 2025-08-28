@@ -121,7 +121,7 @@ ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/08-kube-worker-join.y
 ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/10-rbac-configure.yml -t blk-cluster-setup
 
 # -------------------------------------CLuster Setup ( )-----------------------------------------------------------------
-ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/cluster.yml -t blk-cluster-setup
+ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/cluster-build.yml -t blk-cluster-setup
 
 # -------------------------------------RESET (kubeadm )-----------------------------------------------------------------
 ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/99-cleanup.yml
@@ -131,3 +131,12 @@ ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/99-cleanup.yml
 
 # -------------------------------------NODE Exporter ( )-----------------------------------------------------------------
 ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/00-node-exporter.yml
+
+
+# -------------------------------------CIS Permission ( )--------------------------------------------------------------
+ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/cis_file_permissions.yml
+
+
+# -------------------------------------Firewalld ( )--------------------------------------------------------------
+ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/00-firewall-configure.yml
+

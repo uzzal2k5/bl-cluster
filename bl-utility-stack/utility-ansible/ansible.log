@@ -35767,3 +35767,109 @@ in version 12.0.0. Deprecation warnings can be disabled by setting deprecation_w
 2025-08-25 17:29:12,997 p=10681 u=uzzal n=ansible INFO| changed: [cmvolharbor01.banglalink.net]
 2025-08-25 17:29:23,258 p=10681 u=uzzal n=ansible INFO| TASK [../roles/observability : Pull images for elk-stack Compose] ********************************************************************************************************************************************************************************************************
 2025-08-25 17:29:23,258 p=10681 u=uzzal n=ansible INFO| changed: [cmvolharbor01.banglalink.net]
+2025-08-25 18:26:59,632 p=10681 u=uzzal n=ansible ERROR|  [ERROR]: User interrupted execution
+
+2025-08-26 12:19:44,367 p=3817 u=uzzal n=ansible INFO| [DEPRECATION WARNING]: community.general.yaml has been deprecated. The plugin has been superseded by the the option `result_format=yaml` in callback plugin ansible.builtin.default from ansible-core 2.13 onwards.
+ This feature will be removed from community.general in version 12.0.0. Deprecation warnings can be disabled by setting deprecation_warnings=False in ansible.cfg.
+2025-08-26 12:19:44,374 p=3817 u=uzzal n=ansible INFO| PLAY [all] *********************************************************************************************************************************************************************************************************
+2025-08-26 12:19:44,379 p=3817 u=uzzal n=ansible INFO| TASK [Gathering Facts] *********************************************************************************************************************************************************************************************
+2025-08-26 12:19:46,252 p=3817 u=uzzal n=ansible INFO| ok: [cmvolharbor01.banglalink.net]
+2025-08-26 12:19:46,259 p=3817 u=uzzal n=ansible INFO| TASK [Check current user with become] ******************************************************************************************************************************************************************************
+2025-08-26 12:19:46,971 p=3817 u=uzzal n=ansible INFO| changed: [cmvolharbor01.banglalink.net]
+2025-08-26 12:19:46,982 p=3817 u=uzzal n=ansible INFO| TASK [Show user] ***************************************************************************************************************************************************************************************************
+2025-08-26 12:19:46,998 p=3817 u=uzzal n=ansible INFO| ok: [cmvolharbor01.banglalink.net] => 
+  msg: User is root
+2025-08-26 12:19:46,999 p=3817 u=uzzal n=ansible INFO| PLAY [Verify connectivity to all hosts] ****************************************************************************************************************************************************************************
+2025-08-26 12:19:47,004 p=3817 u=uzzal n=ansible INFO| TASK [Gathering Facts] *********************************************************************************************************************************************************************************************
+2025-08-26 12:19:48,236 p=3817 u=uzzal n=ansible INFO| ok: [cmvolharbor01.banglalink.net]
+2025-08-26 12:19:48,241 p=3817 u=uzzal n=ansible INFO| TASK [Ping all hosts] **********************************************************************************************************************************************************************************************
+2025-08-26 12:19:48,778 p=3817 u=uzzal n=ansible INFO| ok: [cmvolharbor01.banglalink.net]
+2025-08-26 12:19:48,788 p=3817 u=uzzal n=ansible INFO| TASK [Check SSH connectivity] **************************************************************************************************************************************************************************************
+2025-08-26 12:19:49,382 p=3817 u=uzzal n=ansible INFO| changed: [cmvolharbor01.banglalink.net]
+2025-08-26 12:19:49,390 p=3817 u=uzzal n=ansible INFO| TASK [Show SSH result] *********************************************************************************************************************************************************************************************
+2025-08-26 12:19:49,405 p=3817 u=uzzal n=ansible INFO| ok: [cmvolharbor01.banglalink.net] => 
+  msg: SSH to cmvolharbor01.banglalink.net successful, logged in as root
+2025-08-26 12:19:49,406 p=3817 u=uzzal n=ansible INFO| PLAY RECAP *********************************************************************************************************************************************************************************************************
+2025-08-26 12:19:49,407 p=3817 u=uzzal n=ansible INFO| cmvolharbor01.banglalink.net : ok=7    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-08-26 12:31:20,198 p=4101 u=uzzal n=ansible INFO| [DEPRECATION WARNING]: community.general.yaml has been deprecated. The plugin has been superseded by the the option `result_format=yaml` in callback plugin ansible.builtin.default from ansible-core 2.13 onwards.
+ This feature will be removed from community.general in version 12.0.0. Deprecation warnings can be disabled by setting deprecation_warnings=False in ansible.cfg.
+2025-08-26 12:31:20,205 p=4101 u=uzzal n=ansible INFO| PLAY [all] *********************************************************************************************************************************************************************************************************
+2025-08-26 12:31:20,209 p=4101 u=uzzal n=ansible INFO| TASK [Gathering Facts] *********************************************************************************************************************************************************************************************
+2025-08-26 12:31:21,789 p=4101 u=uzzal n=ansible INFO| ok: [cmvolharbor01.banglalink.net]
+2025-08-26 12:31:21,795 p=4101 u=uzzal n=ansible INFO| TASK [Check current user with become] ******************************************************************************************************************************************************************************
+2025-08-26 12:31:22,375 p=4101 u=uzzal n=ansible INFO| changed: [cmvolharbor01.banglalink.net]
+2025-08-26 12:31:22,387 p=4101 u=uzzal n=ansible INFO| TASK [Show user] ***************************************************************************************************************************************************************************************************
+2025-08-26 12:31:22,403 p=4101 u=uzzal n=ansible INFO| ok: [cmvolharbor01.banglalink.net] => 
+  msg: User is root
+2025-08-26 12:31:22,404 p=4101 u=uzzal n=ansible INFO| PLAY [Verify connectivity to all hosts] ****************************************************************************************************************************************************************************
+2025-08-26 12:31:22,410 p=4101 u=uzzal n=ansible INFO| TASK [Gathering Facts] *********************************************************************************************************************************************************************************************
+2025-08-26 12:31:23,635 p=4101 u=uzzal n=ansible INFO| ok: [cmvolharbor01.banglalink.net]
+2025-08-26 12:31:23,641 p=4101 u=uzzal n=ansible INFO| TASK [Ping all hosts] **********************************************************************************************************************************************************************************************
+2025-08-26 12:31:24,241 p=4101 u=uzzal n=ansible INFO| ok: [cmvolharbor01.banglalink.net]
+2025-08-26 12:31:24,252 p=4101 u=uzzal n=ansible INFO| TASK [Check SSH connectivity] **************************************************************************************************************************************************************************************
+2025-08-26 12:31:24,842 p=4101 u=uzzal n=ansible INFO| changed: [cmvolharbor01.banglalink.net]
+2025-08-26 12:31:24,856 p=4101 u=uzzal n=ansible INFO| TASK [Show SSH result] *********************************************************************************************************************************************************************************************
+2025-08-26 12:31:24,874 p=4101 u=uzzal n=ansible INFO| ok: [cmvolharbor01.banglalink.net] => 
+  msg: SSH to cmvolharbor01.banglalink.net successful, logged in as root
+2025-08-26 12:31:24,875 p=4101 u=uzzal n=ansible INFO| PLAY RECAP *********************************************************************************************************************************************************************************************************
+2025-08-26 12:31:24,875 p=4101 u=uzzal n=ansible INFO| cmvolharbor01.banglalink.net : ok=7    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-08-26 12:31:40,655 p=4150 u=uzzal n=ansible INFO| [DEPRECATION WARNING]: community.general.yaml has been deprecated. The plugin has been superseded by the the option `result_format=yaml` in callback plugin ansible.builtin.default from ansible-core 2.13 onwards.
+ This feature will be removed from community.general in version 12.0.0. Deprecation warnings can be disabled by setting deprecation_warnings=False in ansible.cfg.
+2025-08-26 12:31:40,661 p=4150 u=uzzal n=ansible INFO| PLAY [Install & Configure Keyclock] ********************************************************************************************************************************************************************************
+2025-08-26 12:31:42,759 p=4150 u=uzzal n=ansible INFO| TASK [../roles/access-management : Ensure rsync is installed on remote hosts] **************************************************************************************************************************************
+2025-08-26 12:31:42,759 p=4150 u=uzzal n=ansible INFO| ok: [cmvolharbor01.banglalink.net]
+2025-08-26 12:31:44,543 p=4150 u=uzzal n=ansible INFO| TASK [../roles/access-management : Install podman-compose via DNF] *************************************************************************************************************************************************
+2025-08-26 12:31:44,543 p=4150 u=uzzal n=ansible INFO| ok: [cmvolharbor01.banglalink.net]
+2025-08-26 12:31:45,272 p=4150 u=uzzal n=ansible INFO| TASK [../roles/access-management : Ensure destination folder exists] ***********************************************************************************************************************************************
+2025-08-26 12:31:45,273 p=4150 u=uzzal n=ansible INFO| ok: [cmvolharbor01.banglalink.net]
+2025-08-26 12:31:45,827 p=4150 u=uzzal n=ansible INFO| TASK [../roles/access-management : Synchronize folder to remote host] **********************************************************************************************************************************************
+2025-08-26 12:31:45,827 p=4150 u=uzzal n=ansible INFO| changed: [cmvolharbor01.banglalink.net]
+2025-08-26 12:31:46,454 p=4150 u=uzzal n=ansible INFO| TASK [../roles/access-management : Set ownership and permissions recursively] **************************************************************************************************************************************
+2025-08-26 12:31:46,455 p=4150 u=uzzal n=ansible INFO| changed: [cmvolharbor01.banglalink.net]
+2025-08-26 12:31:51,369 p=4150 u=uzzal n=ansible INFO| TASK [../roles/access-management : Pull images for Podman Compose] *************************************************************************************************************************************************
+2025-08-26 12:31:51,370 p=4150 u=uzzal n=ansible INFO| changed: [cmvolharbor01.banglalink.net]
+2025-08-26 12:32:03,680 p=4150 u=uzzal n=ansible INFO| TASK [../roles/access-management : Run Podman Compose in the project directory] ************************************************************************************************************************************
+2025-08-26 12:32:03,681 p=4150 u=uzzal n=ansible INFO| changed: [cmvolharbor01.banglalink.net]
+2025-08-26 12:32:03,690 p=4150 u=uzzal n=ansible INFO| PLAY RECAP *********************************************************************************************************************************************************************************************************
+2025-08-26 12:32:03,690 p=4150 u=uzzal n=ansible INFO| cmvolharbor01.banglalink.net : ok=7    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-08-27 16:17:07,005 p=10109 u=uzzal n=ansible INFO| [DEPRECATION WARNING]: community.general.yaml has been deprecated. The plugin has been superseded by the the option `result_format=yaml` in callback plugin ansible.builtin.default from ansible-core 2.13 onwards. This feature will be removed from community.general in 
+version 12.0.0. Deprecation warnings can be disabled by setting deprecation_warnings=False in ansible.cfg.
+2025-08-27 16:17:07,012 p=10109 u=uzzal n=ansible INFO| PLAY [all] *****************************************************************************************************************************************************************************************************************************************************************
+2025-08-27 16:17:07,017 p=10109 u=uzzal n=ansible INFO| TASK [Gathering Facts] *****************************************************************************************************************************************************************************************************************************************************
+2025-08-27 16:17:09,719 p=10109 u=uzzal n=ansible INFO| ok: [cmvolharbor01.banglalink.net]
+2025-08-27 16:17:09,727 p=10109 u=uzzal n=ansible INFO| TASK [Check current user with become] **************************************************************************************************************************************************************************************************************************************
+2025-08-27 16:17:10,592 p=10109 u=uzzal n=ansible INFO| changed: [cmvolharbor01.banglalink.net]
+2025-08-27 16:17:10,609 p=10109 u=uzzal n=ansible INFO| TASK [Show user] ***********************************************************************************************************************************************************************************************************************************************************
+2025-08-27 16:17:10,627 p=10109 u=uzzal n=ansible INFO| ok: [cmvolharbor01.banglalink.net] => 
+  msg: User is root
+2025-08-27 16:17:10,628 p=10109 u=uzzal n=ansible INFO| PLAY [Verify connectivity to all hosts] ************************************************************************************************************************************************************************************************************************************
+2025-08-27 16:17:10,635 p=10109 u=uzzal n=ansible INFO| TASK [Gathering Facts] *****************************************************************************************************************************************************************************************************************************************************
+2025-08-27 16:17:12,366 p=10109 u=uzzal n=ansible INFO| ok: [cmvolharbor01.banglalink.net]
+2025-08-27 16:17:12,372 p=10109 u=uzzal n=ansible INFO| TASK [Ping all hosts] ******************************************************************************************************************************************************************************************************************************************************
+2025-08-27 16:17:13,457 p=10109 u=uzzal n=ansible INFO| ok: [cmvolharbor01.banglalink.net]
+2025-08-27 16:17:13,470 p=10109 u=uzzal n=ansible INFO| TASK [Check SSH connectivity] **********************************************************************************************************************************************************************************************************************************************
+2025-08-27 16:17:14,509 p=10109 u=uzzal n=ansible INFO| changed: [cmvolharbor01.banglalink.net]
+2025-08-27 16:17:14,521 p=10109 u=uzzal n=ansible INFO| TASK [Show SSH result] *****************************************************************************************************************************************************************************************************************************************************
+2025-08-27 16:17:14,539 p=10109 u=uzzal n=ansible INFO| ok: [cmvolharbor01.banglalink.net] => 
+  msg: SSH to cmvolharbor01.banglalink.net successful, logged in as root
+2025-08-27 16:17:14,540 p=10109 u=uzzal n=ansible INFO| PLAY RECAP *****************************************************************************************************************************************************************************************************************************************************************
+2025-08-27 16:17:14,540 p=10109 u=uzzal n=ansible INFO| cmvolharbor01.banglalink.net : ok=7    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-08-27 16:17:18,654 p=10157 u=uzzal n=ansible INFO| [DEPRECATION WARNING]: community.general.yaml has been deprecated. The plugin has been superseded by the the option `result_format=yaml` in callback plugin ansible.builtin.default from ansible-core 2.13 onwards. This feature will be removed from community.general in 
+version 12.0.0. Deprecation warnings can be disabled by setting deprecation_warnings=False in ansible.cfg.
+2025-08-27 16:17:18,660 p=10157 u=uzzal n=ansible INFO| PLAY [Install & Configure Keyclock] ****************************************************************************************************************************************************************************************************************************************
+2025-08-27 16:17:21,329 p=10157 u=uzzal n=ansible INFO| TASK [../roles/access-management : Ensure rsync is installed on remote hosts] **********************************************************************************************************************************************************************************************
+2025-08-27 16:17:21,330 p=10157 u=uzzal n=ansible INFO| ok: [cmvolharbor01.banglalink.net]
+2025-08-27 16:17:23,912 p=10157 u=uzzal n=ansible INFO| TASK [../roles/access-management : Install podman-compose via DNF] *********************************************************************************************************************************************************************************************************
+2025-08-27 16:17:23,913 p=10157 u=uzzal n=ansible INFO| ok: [cmvolharbor01.banglalink.net]
+2025-08-27 16:17:25,080 p=10157 u=uzzal n=ansible INFO| TASK [../roles/access-management : Ensure destination folder exists] *******************************************************************************************************************************************************************************************************
+2025-08-27 16:17:25,080 p=10157 u=uzzal n=ansible INFO| ok: [cmvolharbor01.banglalink.net]
+2025-08-27 16:17:25,779 p=10157 u=uzzal n=ansible INFO| TASK [../roles/access-management : Synchronize folder to remote host] ******************************************************************************************************************************************************************************************************
+2025-08-27 16:17:25,779 p=10157 u=uzzal n=ansible INFO| changed: [cmvolharbor01.banglalink.net]
+2025-08-27 16:17:26,788 p=10157 u=uzzal n=ansible INFO| TASK [../roles/access-management : Set ownership and permissions recursively] **********************************************************************************************************************************************************************************************
+2025-08-27 16:17:26,789 p=10157 u=uzzal n=ansible INFO| changed: [cmvolharbor01.banglalink.net]
+2025-08-27 16:19:30,950 p=10157 u=uzzal n=ansible INFO| TASK [../roles/access-management : Pull images for Podman Compose] *********************************************************************************************************************************************************************************************************
+2025-08-27 16:19:30,952 p=10157 u=uzzal n=ansible INFO| changed: [cmvolharbor01.banglalink.net]
+2025-08-27 16:19:43,839 p=10157 u=uzzal n=ansible INFO| TASK [../roles/access-management : Run Podman Compose in the project directory] ********************************************************************************************************************************************************************************************
+2025-08-27 16:19:43,839 p=10157 u=uzzal n=ansible INFO| changed: [cmvolharbor01.banglalink.net]
+2025-08-27 16:19:43,853 p=10157 u=uzzal n=ansible INFO| PLAY RECAP *****************************************************************************************************************************************************************************************************************************************************************
+2025-08-27 16:19:43,854 p=10157 u=uzzal n=ansible INFO| cmvolharbor01.banglalink.net : ok=7    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   

@@ -1,0 +1,49 @@
+---
+- name: Check SSH Connectivity
+  import_playbook: check-connectivity.yml
+
+- name: Run Common Setup - PKG
+  import_playbook: 00-common-pkg.yml
+
+- name: Run Common Preparation
+  import_playbook: 01-common-preparation.yml
+
+- name: Run Chrony Configuration
+  import_playbook: 02-chrony-config.yml
+
+#- name: Configure Private Registry
+#  import_playbook: 00-private-registry.yml
+
+- name: Install Containerd PKG
+  import_playbook: 03-containerd.yml
+
+- name: Install Kubernetes PKG
+  import_playbook: 04-kubernetes-pkg.yml
+
+- name: Configure kubelet
+  import_playbook: 05-kubelet-config.yml
+
+- name: Configure Load Balancer (HAProxy)
+  import_playbook: 06-control-plane-lb.yml
+
+- name: Control Plane Init (kubeadm init)
+  import_playbook: 07-control-plane-init.yml
+
+- name: Control Plane Join (kubeadm CP join)
+  import_playbook: control-plane-join.yml
+
+- name: Kubernetes Worker Join (kube Worker  join)
+  import_playbook: 08-kube-worker-join.yml
+
+- name: Configure CNI ( CNI -> Cilium )
+  import_playbook: 09-cni-configure.yml
+
+- name: CIS Benchmark Check
+  import_playbook: cis_file_permissions.yml
+
+- name: Install Firewalld nftables
+  import_playbook: 00-firewall-configure.yml
+
+
+#- name: Configure RBAC ( RBAC Role )
+#  import_playbook: 10-rbac-configure.yml

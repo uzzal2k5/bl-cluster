@@ -15,5 +15,5 @@ openssl req -x509 -nodes -newkey rsa:4096 \
   -subj "/C=US/ST=State/L=City/O=Shafiq Org/OU=IT Department/CN=$DOMAIN"
 
 echo "✅ Certificate and key generated:"
-echo "   - $CERT_DIR/fullchain.pem"
-echo "   - $CERT_DIR/privkey.pem"
+echo "   - $CERT_DIR/kc_fullchain.pem"
+echo "   - $CERT_DIR/kc_privkey.pem"
