@@ -22,7 +22,7 @@
 
 - name: Synchronize folder to remote host
   ansible.builtin.synchronize:
-    src: keyclock
+    src: keycloak
     dest: /opt/utility-container/
     recursive: yes
     delete: no
@@ -39,26 +39,26 @@
 - name: Pull images for Podman Compose
   ansible.builtin.command: podman-compose pull
   args:
-    chdir: /opt/utility-container/keyclock
+    chdir: /opt/utility-container/keycloak
 
 
 
 - name: Run Podman Compose in the project directory
   ansible.builtin.command: podman-compose up -d
   args:
-    chdir: /opt/utility-container/keyclock
+    chdir: /opt/utility-container/keycloak
 
 
 #- name: Run docker-compose in a specific directory
 #  community.docker.docker_compose_v2:
-#    project_src: /opt/utility-container/keyclock
+#    project_src: /opt/utility-container/keycloak
 #    state: present
 #    pull: missing
 
 #- name: Run docker-compose up -d in specific directory
 #  ansible.builtin.command: docker-compose up -d
 #  args:
-#    chdir: /opt/utility-container/keyclock
+#    chdir: /opt/utility-container/keycloak
 
 #- name: Fix ownership and permissions for Keycloak/Postgres data directory
 #  become: yes

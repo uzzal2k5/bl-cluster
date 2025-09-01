@@ -10,6 +10,6 @@ ansible-playbook -i inventory/utility/hosts.yml playbooks/check-connectivity.yml
 ansible-playbook -i inventory/utility/hosts.yml playbooks/00-install-podman.yml
 
 
-ansible-playbook -i inventory/utility/hosts.yml playbooks/00-deploy-keyclock.yml
+ansible-playbook -i inventory/utility/hosts.yml playbooks/00-deploy-keycloak.yml
 ansible-playbook -i inventory/utility/hosts.yml playbooks/00-deploy-prometheus.yml
 ansible-playbook -i inventory/utility/hosts.yml playbooks/00-deploy-elk-stack.yml

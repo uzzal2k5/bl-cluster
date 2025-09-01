@@ -76,33 +76,34 @@
     enabled: yes
     state: started
 
-# -------------------------
-# Deploy Portainer (HTTP only)
-# -------------------------
-- name: Create Portainer data directory
-  ansible.builtin.file:
-    path: "{{ portainer_data_dir }}"
-    state: directory
-    owner: root
-    group: root
-    mode: '0755'
-
+## -------------------------
+## Deploy Portainer (HTTP only)
+## -------------------------
+#- name: Create Portainer data directory
+#  ansible.builtin.file:
+#    path: "{{ portainer_data_dir }}"
+#    state: directory
+#    owner: root
+#    group: root
+#    mode: '0755'
+#
 - name: Pull Portainer image
   containers.podman.podman_image:
     name: "{{ portainer_image }}"
     state: present
 
-- name: Run Portainer container (initial start)
-  containers.podman.podman_container:
-    name: portainer
-    image: "{{ portainer_image }}"
-    state: started
-    ports:
-      - "9000:9000"
-    volume:
-      - "/run/podman/podman.sock:/var/run/docker.sock:Z"
-      - "{{ portainer_data_dir }}:/data:Z"
-
+#- name: Run Portainer container (initial start)
+#  containers.podman.podman_container:
+#    name: portainer
+#    image: "{{ portainer_image }}"
+#    state: started
+#    ports:
+#      - "9000:9000"
+#    volume:
+#      - "/run/podman/podman.sock:/var/run/docker.sock:Z"
+#      - "{{ portainer_data_dir }}:/data:Z"
+#  tags:
+#    - deploy-portainer
 - name: Generate systemd service for Portainer
   containers.podman.podman_generate_systemd:
     name: portainer
@@ -111,3 +112,72 @@
     - Reload systemd
     - Enable & start Portainer service
 
+# -------------------------
+# Deploy Portainer with SSL
+# -------------------------
+#- name: Create Portainer data directory
+#  ansible.builtin.file:
+#    path: "{{ portainer_data_dir }}"
+#    state: directory
+#    owner: root
+#    group: root
+#    mode: '0755'
+#  tags:
+#    - deploy-portainer
+#
+#- name: Create SSL certificate directory
+#  ansible.builtin.file:
+#    path: "{{ portainer_ssl_cert_dir }}"
+#    state: directory
+#    owner: root
+#    group: root
+#    mode: '0755'
+#  tags:
+#    - deploy-portainer
+#
+#- name: Copy SSL certificate
+#  ansible.builtin.copy:
+#    src: portainer.crt
+#    dest: "{{ portainer_ssl_cert_file }}"
+#    owner: root
+#    group: root
+#    mode: '0644'
+#  tags:
+#    - deploy-portainer
+#
+#- name: Copy SSL private key
+#  ansible.builtin.copy:
+#    src: portainer.key
+#    dest: "{{ portainer_ssl_key_file }}"
+#    owner: root
+#    group: root
+#    mode: '0600'
+#  tags:
+#    - deploy-portainer
+#
+##- name: Pull Portainer image
+##  community.general.podman_image:
+##    name: "{{ portainer_image }}"
+##    state: present
+##  tags:
+##    - deploy-portainer
+#
+- name: Run Portainer container with HTTP  HTTPS and redirect
+  containers.podman.podman_container:
+    name: portainer
+    image: "{{ portainer_image }}"
+    state: started
+    hostname: portainer.dev.banglalink.net
+    ports:
+      - "9000:9000"   # HTTP
+      - "9443:9443"   # HTTPS
+    volumes:
+      - "/run/podman/podman.sock:/var/run/docker.sock:Z"
+      - "{{ portainer_data_dir }}:/data:Z"
+      - "{{ portainer_ssl_cert_file }}:/certs/portainer.crt:Z"
+      - "{{ portainer_ssl_key_file }}:/certs/portainer.key:Z"
+    command: >
+      --sslcert /certs/portainer.crt
+      --sslkey /certs/portainer.key
+  tags:
+    - deploy-portainer

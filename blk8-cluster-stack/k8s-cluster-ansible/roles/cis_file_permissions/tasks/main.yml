@@ -18,6 +18,7 @@
   file:
     path: /usr/local/bin/cis_kubeconfig_files_done
     state: touch
+    become: yes
   when: "inventory_hostname in  groups['kube_worker_node'] and (cis_kubeconfig_files_result.rc | default(0)) == 0"
 
 
@@ -56,14 +57,23 @@
 
 
 # CNI plugin files (applies to all nodes)
+#- name: Set CNI plugin file permissions
+#  ansible.builtin.file:
+#    path: "{{ item }}"
+#    owner: root
+#    group: root
+#    mode: "0600"
+#  loop: "{{ cis_cni_files }}"
+#  when: cis_manage_cni | bool
+
 - name: Set CNI plugin file permissions
   ansible.builtin.file:
     path: "{{ item }}"
     owner: root
     group: root
-    mode: "0600"
-  loop: "{{ cis_cni_files }}"
-  when: cis_manage_cni | bool
+    mode: '0644'
+  loop: "{{ lookup('fileglob', 'cis_cni_files', wantlist=True) }}"
+  when: lookup('fileglob', '"{{ cis_cni_files }}"', wantlist=True) | length > 0
 
 # Worker Node
 

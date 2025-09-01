@@ -6,7 +6,7 @@ metadata:
 spec:
   containers:
   - name: kube-apiserver
-    image: k8s.gcr.io/kube-apiserver:v1.30.0
+    image: k8s.gcr.io/kube-apiserver:v1.33.4
     command:
       - kube-apiserver
       - --advertise-address={{ ansible_host }}

@@ -2,8 +2,8 @@
 - name: JOIN WORKERS ->  Generate join command for workers
   command: kubeadm token create --print-join-command
   become: no
+  ignore_errors: yes
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
-
   register: worker_join_cmd
   run_once: true
   tags:
@@ -14,10 +14,10 @@
   set_fact:
     kubeadm_worker_join_cmd: "{{ worker_join_cmd.stdout }}"
   run_once: true
+  ignore_errors: yes
 
 
 - name:  JOIN WORKERS -> Execute Join Command on Worker Nodes
-  #command: "{{ kubeadm_worker_join_cmd }}"
   command: "{{ hostvars[groups['kube_control_plane'][0]]['kubeadm_worker_join_cmd'] }} --ignore-preflight-errors=all"
   become: yes
   when: inventory_hostname in  groups['kube_worker_node']
@@ -25,6 +25,7 @@
   retries: 3
   delay: 15
   until: (worker_join_result.rc | default(1)) == 0
+  ignore_errors: yes
   changed_when: >
     ('This node has joined the cluster' in (worker_join_result.stdout | default(''))) or
     ((worker_join_result.rc | default(1)) == 0)
@@ -32,3 +33,17 @@
     - join-workers
     - blk-cluster-setup
 
+
+- name: JOIN WORKERS -> Label worker nodes with role
+  ansible.builtin.command: >
+    kubectl label node {{ item }} node-role.kubernetes.io/worker=""
+    --overwrite
+  loop: "{{ groups['kube_worker_node'] }}"
+  register: label_result
+  changed_when: "'labeled' in label_result.stdout or 'configured' in label_result.stdout"
+  failed_when: false
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - join-workers
+    - set-node-roles
+    - blk-cluster-setup

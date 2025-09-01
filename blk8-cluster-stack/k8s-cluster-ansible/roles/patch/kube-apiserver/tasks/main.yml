@@ -7,3 +7,23 @@
     group: "{{ kube_apiserver_group }}"
     mode: "{{ kube_apiserver_mode }}"
   notify: restart kubelet
+
+#
+#
+#    - --oidc-issuer-url=https://idp.dev.banglalink.net:8443/realms/blk8s-infra
+#    - --oidc-client-id=blk8s-kubernetes
+#    - --oidc-username-claim=preferred_username
+#    - --oidc-groups-claim=groups
+#    - --oidc-ca-file=/etc/kubernetes/pki/keycloak-ca.crt
+#
+#  kubectl oidc-login setup \
+#  --oidc-issuer-url=https://idp.dev.banglalink.net:8443/realms/blk8s-infra \
+#  --oidc-client-id=blk8s-kubernetes \
+#  --insecure-skip-tls-verify
+#
+#
+#
+#  kubectl oidc-login setup \
+#  --oidc-issuer-url=http://blidp.banglalink.net:8080/realms/blk8s-infra \
+#  --oidc-client-id=blk8s-kubernetes \
+#  --insecure-skip-tls-verify

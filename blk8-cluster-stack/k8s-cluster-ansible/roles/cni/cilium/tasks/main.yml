@@ -168,7 +168,6 @@
     --set hubble.relay.enabled=true  \
     --set hubble.ui.enabled=true \
     --set serviceMesh.enabled=true \
-    --set clustermesh.useAPIServer=true \
     --set clustermesh.apiserver.enabled=true \
     --set namespace=kube-system \
     --set operator-image={{ private_registry }}/cilium/operator-generic:{{ cni_version }} \

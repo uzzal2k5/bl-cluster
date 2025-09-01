@@ -41,11 +41,11 @@ spec:
         - --service-cluster-ip-range=10.96.0.0/12
         - --tls-cert-file=/etc/kubernetes/pki/apiserver.crt
         - --tls-private-key-file=/etc/kubernetes/pki/apiserver.key
-        - --oidc-issuer-url=https://172.19.1.148:8443/realms/blk8-infra
-        - --oidc-client-id=blk8s-idp
+        - --oidc-issuer-url=https://blidp.banglalink.net:8443/realms/blk8s-infra
+        - --oidc-client-id=blk8s-kubernetes
         - --oidc-username-claim=preferred_username
         - --oidc-groups-claim=groups
-        - --oidc-ca-file=/etc/kubernetes/pki/keycloak-ca.pem
+        - --oidc-ca-file=/etc/kubernetes/pki/keycloak-ca.crt
       image: registry.k8s.io/kube-apiserver:v1.33.4
       imagePullPolicy: IfNotPresent
       livenessProbe:

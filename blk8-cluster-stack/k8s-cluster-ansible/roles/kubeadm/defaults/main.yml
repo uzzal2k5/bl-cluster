@@ -12,10 +12,30 @@ node_name: "{{ groups['kube_control_plane'][0] }}"
 kube_cluster_name: kubernetes
 kubeadm_cfg_dir: "/etc/kubernetes"
 kube_cert_dir: "{{ kubeadm_cfg_dir }}/pki"
-kube_apiserver_count: "3"
 kube_timeout: 4m0s
 kube_etcd_dir: /var/lib/etcd
 kube_dns_domain: cluster.local
 
 kubelet_config: "{{ kubeadm_cfg_dir }}/kubelet.conf"
 advertiseAddress: "{{ hostvars[inventory_hostname]['ansible_' + kube_cluster_interface]['ipv4']['address'] }}"
+
+
+# IDP [keycloak] Configure
+oidc_issuer: https://blidp.banglalink.net:8443/realms/blk8s-infra
+oidc_client_id: blk8s-kubernetes
+oidc_ca_cert: keycloak-ca.crt
+
+# Extra Arguments and OIDC Config
+kube_apiserver_extra_args:
+  - name: "authorization-mode"
+    value: "Node,RBAC"
+  - name: "oidc-issuer-url"
+    value: "{{ oidc_issuer }}"
+  - name: "oidc-client-id"
+    value: "{{ oidc_client_id }}"
+  - name: "oidc-username-claim"
+    value: "preferred_username"
+  - name: "oidc-groups-claim"
+    value: "groups"
+  - name: "oidc-ca-file"
+    value: "{{ kube_cert_dir }}/{{ oidc_ca_cert }}"

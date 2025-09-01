@@ -1,7 +1,7 @@
 version: "3.9"
 
 services:
-  keyclock-db:
+  keycloak-db:
     image: postgres:${PG_VERSION}
     container_name: keycloak-postgres
     restart: unless-stopped
@@ -37,20 +37,20 @@ services:
       KC_DB_USERNAME: ${KC_DB_USERNAME}
       KC_DB_PASSWORD: ${KC_DB_PASSWORD}
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
-      KC_BOOTSTRAP_ADMIN_PASSWORD: admin123
-      KC_HTTP_ENABLED: "true"
-      KC_HOSTNAME_STRICT: "false"
-      KC_IMPORT: /opt/keycloak/data/import/master-realm.json
-      KC_HTTPS_CERTIFICATE_FILE: /opt/keycloak/certs/kc_fullchain.pem
-      KC_HTTPS_CERTIFICATE_KEY_FILE: /opt/keycloak/certs/kc_privkey.pem
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD}
+      KC_HTTP_ENABLED: ${HTTP_ENABLED}
+      KC_HTTPS_KEY_STORE_FILE: /opt/keycloak/certs/keycloak.p12
+      KC_HTTPS_KEY_STORE_PASSWORD: changeit
+      KC_HTTPS_KEY_STORE_TYPE: PKCS12
+      KC_HOSTNAME: ${KC_HOSTNAME}
       TZ: Asia/Dhaka
-    #command: start
+      KC_IMPORT: /opt/keycloak/data/import/master-realm.json
     command: start --http-port=8080 --https-port=8443
     volumes:
       - ./realms/master-realm.json:/opt/keycloak/data/import/master-realm.json:ro
-      - ./certs:/opt/keycloak/certs:ro
+      - ./certs/keycloak.p12:/opt/keycloak/certs/keycloak.p12:ro
     ports:
-      - "${KC_PORT_EXP:-8080}:8080"
+      - "8080:8080"
       - "${KC_PORT_SSL_EXP:-8443}:8443"
     healthcheck:
       test: ["CMD-SHELL", "curl -kfsS https://localhost:8080/health/ready || exit 1"]
@@ -59,7 +59,7 @@ services:
       retries: 5
       start_period: 40s
     depends_on:
-      keyclock-db:
+      keycloak-db:
         condition: service_healthy
     networks:
       - keycloak_net

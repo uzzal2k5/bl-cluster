@@ -1,15 +1,15 @@
-- name: Stop, disable, and mask firewalld
-  ansible.builtin.systemd:
-    name: firewalld
-    state: stopped
-    enabled: no
-    masked: yes
-  tags:
-    - blk-cluster-setup
-    - kubelet-config
-    - kubelet-cri-config
-    - configure-kube-master
-    - configure-kube-worker
+#- name: Stop, disable, and mask firewalld
+#  ansible.builtin.systemd:
+#    name: firewalld
+#    state: stopped
+#    enabled: no
+#    masked: yes
+#  tags:
+#    - blk-cluster-setup
+#    - kubelet-config
+#    - kubelet-cri-config
+#    - configure-kube-master
+#    - configure-kube-worker
 
 - name: Ensure kubelet knows the containerd CRI socket
   ansible.builtin.file:

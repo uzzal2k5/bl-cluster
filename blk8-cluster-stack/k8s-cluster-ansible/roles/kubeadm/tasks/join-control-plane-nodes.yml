@@ -1,3 +1,5 @@
+
+
 - name: JOIN CONTROL PLANE ->  Upload certificates and get cert key
   command: kubeadm init phase upload-certs --upload-certs
   register: cert_key_output
@@ -22,6 +24,32 @@
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
   run_once: true
   become: no
+
+- name: JOIN CONTROL PLANE -> Ensure Kubernetes cert directory exists
+  ansible.builtin.file:
+    path: "{{ kube_cert_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  when: >
+    inventory_hostname != groups['kube_control_plane'][0]
+    and inventory_hostname in groups['kube_control_plane'][1:]
+
+- name: JOIN CONTROL PLANE -> Copy OIDC CA certificate
+  ansible.builtin.copy:
+    src: ../roles/kubeadm/files/keycloak-ca.crt
+    dest: "{{ kube_cert_dir }}/keycloak-ca.crt"
+    owner: root
+    group: root
+    mode: '0644'
+  when: >
+    inventory_hostname != groups['kube_control_plane'][0]
+    and inventory_hostname in groups['kube_control_plane'][1:]
+  tags:
+    - join-control-plane
+    - blk-cluster-setup
+    - copy-keycloak-ca
 
 - name: CONTROL PLANE -> Save full control-plane join command as fact
   set_fact:

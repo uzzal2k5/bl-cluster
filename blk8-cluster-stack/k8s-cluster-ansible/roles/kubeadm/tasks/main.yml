@@ -65,6 +65,7 @@
     - kubeadm-init-control-plane
     - blk-cluster-setup
 
+
 - name: Check if kubeadm config is using deprecated API
   ansible.builtin.shell: "grep '{{ kube_apiVersion }}' {{ kubeadm_cfg_path }} || true"
   register: deprecated_api_check
@@ -113,6 +114,24 @@
 # 5) Initialize Kubernetes control plane (first master only)
 # ============================================================
 
+- name: Ensure Kubernetes cert directory exists
+  ansible.builtin.file:
+    path: "{{ kube_cert_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  when: inventory_hostname in groups['kube_control_plane']
+
+- name: Copy OIDC CA certificate
+  ansible.builtin.copy:
+    src: "{{ oidc_ca_cert }}"
+    dest: "{{ kube_cert_dir }}/{{ oidc_ca_cert }}"
+    owner: root
+    group: root
+    mode: '0644'
+  when: inventory_hostname in groups['kube_control_plane']
+
 - name: Initialize control plane on first master
   ansible.builtin.command:
     argv:
@@ -120,6 +139,7 @@
       - init
       - "--config={{ kubeadm_cfg_path }}"
       - --upload-certs
+      - --skip-phases=addon/kube-proxy
       - --ignore-preflight-errors=all
       - --v=5
   register: kubeadm_init

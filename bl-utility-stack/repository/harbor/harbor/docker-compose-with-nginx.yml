@@ -8,7 +8,8 @@ services:
     ports:
       - 127.0.0.1:1514:10514
     volumes:
-      - ./data/harbor/log:/var/log/docker/
+      - ./data/harbor_data/log:/var/log/docker/
+      - ./common/config/ssl:/etc/harbor/ssl:ro
     networks:
       - harbor
 
@@ -17,8 +18,9 @@ services:
     container_name: registry
     restart: always
     volumes:
-      - ./data/harbor/registry:/storage
+      - ./data/harbor_data/registry:/storage
       - ./common/config/registry/:/etc/registry/
+      - ./common/config/ssl:/etc/harbor/ssl:ro
     environment:
       - REGISTRY_STORAGE_FILESYSTEM_ROOTDIRECTORY=/storage
     networks:
@@ -34,9 +36,12 @@ services:
       - CORE_SECRET=${CORE_SECRET}
       - JOBSERVICE_SECRET=${JOBSERVICE_SECRET}
       - REGISTRY_CONTROLLER_URL=http://registry:5000
+      - PORTAL_URL="http://portal:8080"
     volumes:
-      - ${CORE_DATA_DIR}:/data
+      - ./data/harbor_data:/data
       - ${APP_CONFIG_DIR}/app.conf:/etc/core/app.conf
+      - ./data/harbor_data/core_logs:/var/log/core
+      - ./common/config/ssl:/etc/harbor/ssl:ro
     networks:
       - harbor
 
@@ -44,6 +49,10 @@ services:
     image: ${PORTAL_IMG}:${HARBOR_VERSION}
     container_name: harbor-portal
     restart: always
+    depends_on:
+      - core
+    volumes:
+      - ./data/var/run:/var/run:rw
     networks:
       - harbor
 
@@ -56,12 +65,13 @@ services:
     environment:
       - JOBSERVICE_SECRET=${JOBSERVICE_SECRET}
     volumes:
-      - ./data/harbor/job_logs:/var/log/jobs
+      - ./data/harbor_data/job_logs:/var/log/jobs
+      - ./common/config/ssl:/etc/harbor/ssl:ro
     networks:
       - harbor
 
   redis:
-    image: ${REGIS_IMG}:${HARBOR_VERSION}
+    image: ${REDIS_IMG}:${HARBOR_VERSION}
     container_name: redis
     restart: always
     networks:
@@ -73,6 +83,7 @@ services:
     restart: always
     volumes:
       - ${DB_DATA_DIR}:/var/lib/postgresql/data
+      - ./common/config/ssl:/etc/harbor/ssl:ro
     environment:
       - POSTGRESQL_PASSWORD=${POSTGRESQL_PASSWORD}
     networks:
@@ -89,10 +100,12 @@ services:
       - registry
     ports:
       - "${NGINX_HTTP_PORT:-8080}:8080"
-      - "${NGINX_HTTPS_PORT:-443}:443"
     volumes:
       - ./common/config/nginx:/etc/nginx/
-      - ./data/harbor/cert:/etc/cert/
+      - ./common/config/ssl:/etc/harbor/ssl:ro
+    tmpfs:
+      - /var/cache/nginx
+      - /etc/nginx/temp
     networks:
       - harbor
 
