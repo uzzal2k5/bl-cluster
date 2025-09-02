@@ -1,7 +1,7 @@
 ---
-# Handlers can be used if you want to trigger DaemonSet redeploy or restart
-# Currently empty, but you can add:
-# - name: restart node-exporter DaemonSet
-#   kubernetes.core.k8s:
-#     state: present
-#     definition: <updated daemonset yaml>
+# Handlers for Node Exporter
+- name: restart node-exporter
+  kubernetes.core.k8s:
+    state: present
+    namespace: "{{ node_exporter_namespace }}"
+    definition: "{{ lookup('template', 'node-exporter-deployment.yaml.j2') }}"

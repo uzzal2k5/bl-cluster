@@ -35,13 +35,13 @@
 #      - "{{ prometheus_host_data_dir }}:/prometheus:Z"
 #--- Run docker-compose
 
-- name: Ensure destination folder exists
-  ansible.builtin.file:
-    path: /opt/utility-container
-    state: directory
-    owner: root
-    group: root
-    mode: '0755'
+#- name: Ensure destination folder exists
+#  ansible.builtin.file:
+#    path: /opt/utility-container
+#    state: directory
+#    owner: root
+#    group: root
+#    mode: '0755'
 
 - name: Synchronize folder to remote host
   ansible.builtin.synchronize:
@@ -64,10 +64,21 @@
   args:
     chdir: /opt/utility-container/prometheus
 
-
-
 - name: Run Podman Compose in the project directory
   ansible.builtin.command: podman-compose up -d
   args:
     chdir: /opt/utility-container/prometheus
+
+- name: Ensure Prometheus data directory has correct ownership and permissions
+  ansible.builtin.file:
+    path: "{{ prometheus_data_dir | default('/opt/utility-container/prometheus/data/prometheus_data') }}"
+    state: directory
+    recurse: yes
+    owner: 65534
+    group: 65534
+    mode: '0755'
+
+
+- name: Restart Prometheus container (Podman)
+  ansible.builtin.command: sudo  podman restart prometheus
 

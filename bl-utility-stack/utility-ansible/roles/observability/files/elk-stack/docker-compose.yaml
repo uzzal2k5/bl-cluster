@@ -72,9 +72,20 @@ services:
     env_file:
       - .env
     environment:
+      - SERVER_NAME=${KIBANA_SERVER_NAME}
+      - SERVER_HOST=0.0.0.0
       - ELASTICSEARCH_HOSTS=${ES_HOSTS}
+      - ELASTICSEARCH_USERNAME=${ES_USERNAME}
+      - ELASTICSEARCH_PASSWORD=${ES_PASSWORD}
+      - SERVER_PUBLICBASEURL=${KIBANA_PUBLICBASEURL}
+      - SERVER_SSL_ENABLED=true
+      - SERVER_SSL_CERTIFICATE=/usr/share/kibana/config/certs/blcert.crt
+      - SERVER_SSL_KEY=/usr/share/kibana/config/certs/blcert.key
+      - SERVER_SSL_CERTIFICATEAUTHORITIES=/usr/share/kibana/config/certs/ca.crt
     ports:
       - "${KIBANA_PORT_EXP:-5601}:5601"
+    volumes:
+      - ./certs/ssl-certs:/usr/share/kibana/config/certs:ro
     depends_on:
       elastic01:
         condition: service_healthy
@@ -82,26 +93,32 @@ services:
       - elk-net
 
 
-  # GRAFANA
+    # GRAFANA
   grafana:
     image: ${GRAFANA_IMG}:${GRAFANA_VERSION}
     container_name: ${GF_NODE_NAME}
-    env_file:
-      - .env
-    environment:
-      - GF_SECURITY_ADMIN_USER=${GF_ADMIN}
-      - GF_SECURITY_ADMIN_PASSWORD=${GF_ADMIN_PASS}
     ports:
       - "${GF_PORT_EXP:-3000}:3000"
     volumes:
       - grafana-data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning
+      - ./certs/ssl-certs/ca.crt:/etc/grafana/certs/ca.crt:ro
+      - ./certs/ssl-certs/blcert.crt:/etc/grafana/certs/blcert.crt:ro
+      - ./certs/ssl-certs/blcert.key:/etc/grafana/certs/blcert.key:ro
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GF_ADMIN}
+      - GF_SECURITY_ADMIN_PASSWORD=${GF_ADMIN_PASS}
+      - GF_SERVER_PROTOCOL=https
+      - GF_SERVER_CERT_FILE=/etc/grafana/certs/blcert.crt
+      - GF_SERVER_CERT_KEY=/etc/grafana/certs/blcert.key
+      - GF_SERVER_ROOT_URL=https://blidp.banglalink.net:3000
     depends_on:
       elastic01:
         condition: service_healthy
     networks:
       - elk-net
-
 # VOLUME
 volumes:
   esvolume-01:

@@ -1,14 +1,18 @@
+---
+#Namespace
 apiVersion: v1
 kind: Namespace
 metadata:
   name: monitoring
 ---
+# Service Account
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: node-exporter
   namespace: monitoring
 ---
+# Cluster Role
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -18,6 +22,7 @@ rules:
     resources: ["nodes", "nodes/proxy", "services", "endpoints", "pods"]
     verbs: ["get", "list", "watch"]
 ---
+# Cluster Role Binding
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
@@ -31,6 +36,7 @@ subjects:
     name: node-exporter
     namespace: monitoring
 ---
+# Daemonset
 apiVersion: apps/v1
 kind: DaemonSet
 metadata:
@@ -51,9 +57,16 @@ spec:
       hostPID: true
       hostNetwork: true
       tolerations:
-        - key: "node-role.kubernetes.io/control-plane"
-          operator: "Exists"
-          effect: "NoSchedule"
+        - operator: "Exists"
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/os
+                    operator: In
+                    values:
+                      - linux
       containers:
         - name: node-exporter
           image: quay.io/prometheus/node-exporter:v1.6.1

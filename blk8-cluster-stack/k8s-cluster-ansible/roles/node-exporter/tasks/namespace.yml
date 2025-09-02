@@ -6,4 +6,4 @@
     name: monitoring
     state: present
   delegate_to: localhost
-  become: false
+  become: true

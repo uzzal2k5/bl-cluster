@@ -1,4 +1,5 @@
 - name: Install & Configure Node Exporter
+  #hosts: kube_control_plane[0]
   hosts: localhost
   become: no
   gather_facts: no

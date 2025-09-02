@@ -1,8 +1,14 @@
 global:
   scrape_interval: 15s
+  query_log_file: ""
 
 scrape_configs:
-  - job_name: 'node-exporters'
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: [ 'prometheus:9090' ]
+
+  # Node Exporter [k8s cluster Node]
+  - job_name: 'blk8s-node-exporters'
     static_configs:
       - targets:
           - 172.19.1.141:9100
@@ -11,7 +17,15 @@ scrape_configs:
           - 172.19.1.144:9100
           - 172.19.1.145:9100
 
+  # Node Exporter [Control Plane LB ]
+  - job_name: 'cplb-node-exporters'
+    static_configs:
+      - targets:
+          - 172.19.1.146:9100
+          - 172.19.1.147:9100
+
+  # Kubernetes State Metrics
   - job_name: 'kube-state-metrics'
     static_configs:
       - targets:
-          - 172.19.1.141:8080  # kube-state-metrics NodePort or ingress
+          - 172.19.1.141:8080

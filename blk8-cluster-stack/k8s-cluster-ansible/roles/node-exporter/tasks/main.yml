@@ -7,3 +7,22 @@
 
 - name: Include DaemonSet deployment
   include_tasks: daemonset.yml
+
+#---
+## Create namespace
+#- name: Create monitoring namespace
+#  kubernetes.core.k8s:
+#    api_version: v1
+#    kind: Namespace
+#    name: "{{ node_exporter_namespace }}"
+#    state: present
+#  register: ns_result
+#  # Notify only if namespace is created
+#  notify: restart node-exporter
+#
+## Deploy Node Exporter
+#- name: Deploy Node Exporter DaemonSet
+#  kubernetes.core.k8s:
+#    state: present
+#    namespace: "{{ node_exporter_namespace }}"
+#    definition: "{{ lookup('template', 'node-exporter-deployment.yaml.j2') }}"

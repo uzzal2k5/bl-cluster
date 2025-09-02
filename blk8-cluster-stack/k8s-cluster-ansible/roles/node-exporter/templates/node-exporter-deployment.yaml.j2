@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: {{ node_exporter_name }}
+  namespace: {{ node_exporter_namespace }}
+  labels:
+    app: {{ node_exporter_name }}
+spec:
+  selector:
+    matchLabels:
+      app: {{ node_exporter_name }}
+  template:
+    metadata:
+      labels:
+        app: {{ node_exporter_name }}
+    spec:
+      containers:
+        - name: {{ node_exporter_name }}
+          image: {{ node_exporter_image }}
+          ports:
+            - containerPort: {{ node_exporter_port }}
+              hostPort: {{ node_exporter_port }}
+              name: metrics
+          resources:
+            limits:
+              memory: "128Mi"
+              cpu: "100m"
+            requests:
+              memory: "64Mi"
+              cpu: "50m"
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+          args:
+            - "--path.rootfs=/host"
+          volumeMounts:
+            - name: proc
+              mountPath: /host/proc
+              readOnly: true
+            - name: sys
+              mountPath: /host/sys
+              readOnly: true
+            - name: root
+              mountPath: /host
+              readOnly: true
+      hostNetwork: true
+      hostPID: true
+      volumes:
+        - name: proc
+          hostPath:
+            path: /proc
+        - name: sys
+          hostPath:
+            path: /sys
+        - name: root
+          hostPath:
+            path: /
