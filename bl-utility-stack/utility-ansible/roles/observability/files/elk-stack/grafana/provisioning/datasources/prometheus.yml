@@ -6,3 +6,4 @@ datasources:
     access: proxy
     url: http://172.19.1.148:9090
     isDefault: true
+    editable: false
