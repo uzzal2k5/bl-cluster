@@ -1,0 +1,27 @@
+version: "3.9"
+services:
+  # -----------------------------
+  # Prometheus
+  # -----------------------------
+  prometheus:
+    image: ${PROMETHEUS_IMG}:${PROMETHEUS_VERSION}
+    container_name: ${PROMETHEUS_NODE_NAME}
+    ports:
+      - "${PROMETHEUS_PORT_EXP:-9090}:9090"
+    volumes:
+      - ./config/prometheus.yml:/etc/prometheus/prometheus.yml:Z
+      - prometheus_data:/prometheus:Z
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+    networks:
+      - external_net
+# -----------------------------
+# Volumes (optional, local directories)
+# -----------------------------
+volumes:
+  prometheus_data:
+# NETWORK
+networks:
+  external_net:
+    external: true

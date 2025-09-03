@@ -5,6 +5,7 @@ utility_package:
   - curl
   - wget
   - python3-pyyaml
+  - python3-pip
   - tar
 
 
@@ -25,5 +26,7 @@ cni_cilium_packages:
   - llvm
   - libbpf
 
+pip3_packages:
+  - kubernetes
 
 

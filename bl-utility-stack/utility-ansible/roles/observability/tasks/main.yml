@@ -31,15 +31,15 @@
     recurse: yes
 
 
-#- name: Pull images for elk-stack Compose
-#  ansible.builtin.command: podman-compose pull
-#  args:
-#    chdir: /opt/utility-container/elk-stack
+- name: Pull images for elk-stack Compose
+  ansible.builtin.command: podman-compose pull
+  args:
+    chdir: /opt/utility-container/elk-stack
 
-#- name: Ensure podman network elk-net exists
-#  containers.podman.podman_network:
-#    name: elk-net
-#    state: present
+- name: Ensure podman network elk-net exists
+  containers.podman.podman_network:
+    name: elk-net
+    state: present
 
 - name: Run elk-stack Compose in the project directory
   ansible.builtin.command: podman-compose up -d

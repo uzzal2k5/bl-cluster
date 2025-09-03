@@ -23,6 +23,19 @@
     - configure-kube-worker
     - blk-cluster-setup
 
+- name: Install Python kubernetes module
+  ansible.builtin.pip:
+    name: "{{ pip3_packages }}"
+    executable: python3
+    state: present
+  become: true
+  tags:
+    - install-common-utility-pkg
+    - cni-cilium-packages
+    - configure-kube-master
+    - configure-kube-worker
+    - blk-cluster-setup
+
 - name: Install CNI [ Cilium ] Packages on OEL9
   ansible.builtin.dnf:
     name: "{{ cni_cilium_packages }}"

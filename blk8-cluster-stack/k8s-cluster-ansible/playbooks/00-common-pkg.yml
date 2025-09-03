@@ -1,4 +1,4 @@
-- name: Install & Configure Common Tools
+- name: COMMON -> Common Package Playbook
   hosts: all
   become: yes
   gather_facts: yes

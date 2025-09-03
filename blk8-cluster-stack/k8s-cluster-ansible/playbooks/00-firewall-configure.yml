@@ -1,4 +1,4 @@
-- name: Install & Configure Firewalld - nftables
+- name: FIREWALL -> Firewalld [ nftables ] Configure Playbook
   hosts: all
   become: yes
   gather_facts: yes

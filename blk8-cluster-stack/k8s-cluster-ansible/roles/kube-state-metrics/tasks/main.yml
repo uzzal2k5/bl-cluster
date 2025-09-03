@@ -1,0 +1,46 @@
+- name: STATE METRICS -> Deploy kube-state-metrics Deployment
+  kubernetes.core.k8s:
+    state: present
+    definition: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: "{{ ksm_deployment_name }}"
+        namespace: "{{ ksm_namespace }}"
+      spec:
+        replicas: {{ ksm_replicas }}
+        selector:
+          matchLabels:
+            app: "{{ ksm_deployment_name }}"
+        template:
+          metadata:
+            labels:
+              app: "{{ ksm_deployment_name }}"
+          spec:
+            containers:
+              - name: "{{ ksm_container_name }}"
+                image: "{{ ksm_image }}"
+                ports:
+                  - containerPort: {{ ksm_container_port }}
+                    name: metrics
+  when: inventory_hostname == groups['kube_control_plane'][0]
+
+- name: STATE METRICS -> Deploy kube-state-metrics Service
+  kubernetes.core.k8s:
+    state: present
+    definition: |
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: "{{ ksm_service_name }}"
+        namespace: "{{ ksm_namespace }}"
+      spec:
+        type: "{{ ksm_service_type }}"
+        ports:
+          - name: metrics
+            port: {{ ksm_service_port }}
+            targetPort: {{ ksm_service_target_port }}
+            nodePort: {{ ksm_service_node_port }}
+        selector:
+          app: "{{ ksm_service_selector_app }}"
+  when: inventory_hostname == groups['kube_control_plane'][0]

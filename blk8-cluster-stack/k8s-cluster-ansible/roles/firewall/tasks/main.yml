@@ -1,26 +1,26 @@
 ---
 # Apply these tasks into all nodes [kube_control_plane, kube_worker_node, control_plane_lb ]
-- name: Unmask firewalld service
+- name: FIREWALL -> Unmask firewalld service
   ansible.builtin.systemd:
     name: firewalld
     masked: no
   ignore_errors: true
 
-- name: Ensure firewalld is installed and enabled
+- name: FIREWALL -> Ensure firewalld is installed and enabled
   dnf:
     name:
       - firewalld
       - nftables
     state: present
 
-- name: Enable and start firewalld
+- name: FIREWALL -> Enable and start firewalld
   systemd:
     name: firewalld
     enabled: yes
     state: started
 
 # Open Common Ports to All Server
-- name: Apply SSH, DNS, NTP ports
+- name: FIREWALL -> Apply SSH, DNS, NTP ports
   firewalld:
     port: "{{ item.value }}/{{ 'udp' if item.name in ['dns','ntp'] else 'tcp' }}"
     permanent: yes
@@ -31,13 +31,13 @@
 
 
 #Ensure All Outbound Allowed
-- name: Ensure default egress policy is ACCEPT
+- name: FIREWALL -> Ensure default egress policy is ACCEPT
   ansible.builtin.command: firewall-cmd --set-target=ACCEPT --permanent
   ignore_errors: true
 
 
 # Apply these tasks on kube_control_plane [kube master nodes]
-- name: Apply control plane TCP ports
+- name: FIREWALL -> Apply control plane TCP ports
   firewalld:
     port: "{{ item.value }}/tcp"
     permanent: yes
@@ -48,7 +48,7 @@
   when: inventory_hostname in  groups['kube_control_plane']
 
 # Apply these tasks only kube_worker_node  [worker node]
-- name: Apply worker TCP ports
+- name: FIREWALL -> Apply worker TCP ports
   firewalld:
     port: "{{ item.value }}/tcp"
     permanent: yes
@@ -59,7 +59,7 @@
   when: inventory_hostname in  groups['kube_worker_node']
 
 # Apply these tasks to kube_control_plane:kube_worker_node [kube master and worker nodes ]
-- name: Apply Cilium TCP ports
+- name: FIREWALL -> Apply Cilium TCP ports
   firewalld:
     port: "{{ item.value }}/tcp"
     permanent: yes
@@ -69,7 +69,7 @@
   ignore_errors: true
   when: inventory_hostname in  groups['kube_control_plane'] or inventory_hostname in  groups['kube_worker_node']
 
-- name: Apply Cilium UDP ports
+- name: FIREWALL -> Apply Cilium UDP ports
   firewalld:
     port: "{{ item.value }}/udp"
     permanent: yes
@@ -80,7 +80,7 @@
   when: inventory_hostname in  groups['kube_control_plane'] or inventory_hostname in  groups['kube_worker_node']
 
 # Apply These tasks only kube_control_plane [ etcd cluster nodes ]
-- name: Apply etcd ports
+- name: FIREWALL -> Apply etcd ports
   firewalld:
     port: "{{ item.value }}/tcp"
     permanent: yes
@@ -91,7 +91,7 @@
   when: inventory_hostname in  groups['kube_control_plane']
 
 # Apply these tasks to control_plane_lb [ haproxy/keepalived ]
-- name: Apply control plane load balancer ports
+- name: FIREWALL -> Apply control plane load balancer ports
   firewalld:
     port: "{{ item.value }}/tcp"
     permanent: yes
@@ -101,7 +101,7 @@
   ignore_errors: true
   when: inventory_hostname in  groups['control_plane_lb']
 
-- name: Allow VRRP protocol 112 in firewalld
+- name: FIREWALL -> Allow VRRP protocol 112 in firewalld
   ansible.builtin.firewalld:
     zone: public
     rich_rule: 'rule protocol value="112" accept'
@@ -112,7 +112,7 @@
   when: inventory_hostname in  groups['control_plane_lb']
 
 # Apply these tasks to All hosts [common rules ]
-- name: Apply Prometheus node exporter ports
+- name: FIREWALL -> Apply Prometheus node exporter ports
   firewalld:
     port: "{{ item.value }}/tcp"
     permanent: yes
@@ -122,7 +122,7 @@
   ignore_errors: true
   notify: reload firewalld
 
-- name: Apply ingress external cluster ports
+- name: FIREWALL -> Apply ingress external cluster ports
   firewalld:
     port: "{{ item.value }}/tcp"
     permanent: yes
@@ -131,7 +131,7 @@
   loop: "{{ ingress_external_cluster_ports }}"
   ignore_errors: true
 
-- name: Apply monitoring ports
+- name: FIREWALL -> Apply monitoring ports
   firewalld:
     port: "{{ item.value }}/tcp"
     permanent: yes
@@ -141,7 +141,7 @@
   ignore_errors: true
 
 
-- name: Apply custom nftables rules
+- name: FIREWALL -> Apply custom nftables rules
   template:
     src: nftables.j2
     dest: /etc/nftables.conf
@@ -151,7 +151,7 @@
   ignore_errors: true
 
 # Apply Firewall [firewall-cmd --reload ] and Reboot OS
-- name: Restart the specified service
+- name: FIREWALL -> Restart the specified service
   ansible.builtin.systemd:
     name: firewalld
     state: restarted
@@ -160,13 +160,9 @@
 
 
 # Apply  Reboot OS
-- name: Reboot only this host
+- name: FIREWALL -> Reboot only this host
   ansible.builtin.reboot:
     reboot_timeout: 30
   delegate_to: "{{ inventory_hostname }}"
 
-#- name: Reboot the server safely
-#  ansible.builtin.reboot:
-#    reboot_timeout: 30
-#    pre_reboot_delay: 5
-#    post_reboot_delay: 10
+

@@ -1,0 +1,91 @@
+#-----------------------------------------------
+# PREPARE SERVER
+#-----------------------------------------------
+- name: UTILITY CONTAINER -> Utility Container Source Directory
+  ansible.builtin.file:
+    path: "{{ utility_src_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+    recurse: yes
+  tags:
+    - deploy-monitoring-stack
+    - deploy-prometheus
+    - deploy-grafana
+
+- name: UTILITY CONTAINER NETWORK -> Check if external Podman network exists
+  ansible.builtin.command: "podman network inspect {{ external_net }}"
+  register: podman_network_check
+  ignore_errors: true
+  tags:
+    - deploy-monitoring-stack
+    - deploy-prometheus
+    - deploy-grafana
+
+- name: UTILITY CONTAINER NETWORK -> Print message if network does not exist
+  ansible.builtin.debug:
+    msg: "Podman network '{{ external_net }}' does not exist. You may need to create it."
+  when: podman_network_check.rc != 0
+  tags:
+    - deploy-monitoring-stack
+    - deploy-prometheus
+    - deploy-grafana
+
+#-----------------------------------------------
+#  SYNC PROMETHEUS SRC
+#-----------------------------------------------
+- name: DEPLOY PROMETHEUS -> Synchronize folder to remote host
+  ansible.builtin.synchronize:
+    src: prometheus
+    dest: "{{ utility_src_dir }}/"
+    recursive: yes
+    delete: no
+  tags:
+    - deploy-monitoring-stack
+    - deploy-prometheus
+
+- name: DEPLOY PROMETHEUS -> Pull images for prometheus Compose
+  ansible.builtin.command: podman-compose pull
+  args:
+    chdir: "{{ utility_src_dir }}/prometheus"
+  tags:
+    - deploy-monitoring-stack
+    - deploy-prometheus
+
+- name: DEPLOY PROMETHEUS -> Run Podman Compose in the project directory
+  ansible.builtin.command: podman-compose up -d
+  args:
+    chdir: "{{ utility_src_dir }}/prometheus"
+  tags:
+    - deploy-monitoring-stack
+    - deploy-prometheus
+
+#-----------------------------------------------
+#  SYNC GRAFANA SRC
+#-----------------------------------------------
+- name: DEPLOY GRAFANA -> Synchronize Grafana to remote host
+  ansible.builtin.synchronize:
+    src: grafana
+    dest: "{{ utility_src_dir }}/"
+    recursive: yes
+    delete: no
+  tags:
+    - deploy-monitoring-stack
+    - deploy-grafana
+
+- name: DEPLOY GRAFANA -> Pull images for Grafana Compose
+  ansible.builtin.command: podman-compose pull
+  args:
+    chdir: "{{ utility_src_dir }}/grafana"
+  tags:
+    - deploy-monitoring-stack
+    - deploy-grafana
+
+- name: DEPLOY GRAFANA -> Run Grafana  Compose
+  ansible.builtin.command: podman-compose up -d
+  args:
+    chdir: "{{ utility_src_dir }}/grafana"
+  tags:
+    - deploy-monitoring-stack
+    - deploy-grafana

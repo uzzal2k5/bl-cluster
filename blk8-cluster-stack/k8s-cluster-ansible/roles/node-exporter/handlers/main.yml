@@ -1,7 +1,0 @@
----
-# Handlers for Node Exporter
-- name: restart node-exporter
-  kubernetes.core.k8s:
-    state: present
-    namespace: "{{ node_exporter_namespace }}"
-    definition: "{{ lookup('template', 'node-exporter-deployment.yaml.j2') }}"

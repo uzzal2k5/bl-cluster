@@ -1,28 +1,164 @@
 ---
-- name: Include namespace setup
-  include_tasks: namespace.yml
+- name: K8S NODE EXPORTER -> Ensure namespace exists
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: "{{ node_exporter_namespace }}"
+  when: inventory_hostname == groups['kube_control_plane'][0]
 
-- name: Include RBAC setup
-  include_tasks: rbac.yml
+# Optional RBAC for Kubernetes API metrics
+- name: K8S NODE EXPORTER -> Create ServiceAccount for Node Exporter
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: ServiceAccount
+      metadata:
+        name: "{{ node_exporter_name }}"
+        namespace: "{{ node_exporter_namespace }}"
+  when: >
+    node_exporter_rbac_enabled
+    and inventory_hostname == groups['kube_control_plane'][0]
 
-- name: Include DaemonSet deployment
-  include_tasks: daemonset.yml
+- name: K8S NODE EXPORTER -> Create ClusterRole for Node Exporter
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: ClusterRole
+      metadata:
+        name: "{{ node_exporter_name }}"
+      rules:
+        - apiGroups: [""]
+          resources: ["nodes", "nodes/metrics", "nodes/proxy", "services", "endpoints", "pods", "namespaces"]
+          verbs: ["get", "list", "watch"]
+  when: >
+    node_exporter_rbac_enabled
+    and inventory_hostname == groups['kube_control_plane'][0]
 
-#---
-## Create namespace
-#- name: Create monitoring namespace
-#  kubernetes.core.k8s:
-#    api_version: v1
-#    kind: Namespace
-#    name: "{{ node_exporter_namespace }}"
-#    state: present
-#  register: ns_result
-#  # Notify only if namespace is created
-#  notify: restart node-exporter
-#
-## Deploy Node Exporter
-#- name: Deploy Node Exporter DaemonSet
-#  kubernetes.core.k8s:
-#    state: present
-#    namespace: "{{ node_exporter_namespace }}"
-#    definition: "{{ lookup('template', 'node-exporter-deployment.yaml.j2') }}"
+- name: K8S NODE EXPORTER -> Create ClusterRoleBinding for Node Exporter
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: ClusterRoleBinding
+      metadata:
+        name: "{{ node_exporter_name }}"
+      roleRef:
+        apiGroup: rbac.authorization.k8s.io
+        kind: ClusterRole
+        name: "{{ node_exporter_name }}"
+      subjects:
+        - kind: ServiceAccount
+          name: "{{ node_exporter_name }}"
+          namespace: "{{ node_exporter_namespace }}"
+  when: >
+    node_exporter_rbac_enabled
+    and inventory_hostname == groups['kube_control_plane'][0]
+
+# Deploy Node Exporter DaemonSet
+- name: K8S NODE EXPORTER -> Deploy Node Exporter DaemonSet
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: apps/v1
+      kind: DaemonSet
+      metadata:
+        name: "{{ node_exporter_name }}"
+        namespace: "{{ node_exporter_namespace }}"
+        labels:
+          app: "{{ node_exporter_name }}"
+      spec:
+        selector:
+          matchLabels:
+            app: "{{ node_exporter_name }}"
+        template:
+          metadata:
+            labels:
+              app: "{{ node_exporter_name }}"
+          spec:
+            serviceAccountName: "{{ node_exporter_name if node_exporter_rbac_enabled else omit }}"
+            hostNetwork: true
+            hostPID: true
+            tolerations:
+              - operator: "Exists"
+            containers:
+              - name: "{{ node_exporter_name }}"
+                image: "{{ node_exporter_image }}:v{{ node_exporter_version }}"
+                args:
+                  - --path.rootfs=/rootfs
+                  - --path.procfs=/host/proc
+                  - --path.sysfs=/host/sys
+                  - --collector.filesystem.ignored-mount-points
+                  - "^/(sys|proc|dev|host|etc)($|/)"
+                ports:
+                  - containerPort: "{{ node_exporter_scrape_port }}"
+                    hostPort: "{{ node_exporter_scrape_port }}"
+                    name: metrics
+                securityContext:
+                  privileged: true
+                volumeMounts:
+                  - name: root
+                    mountPath: /rootfs
+                    readOnly: true
+                  - name: proc
+                    mountPath: /host/proc
+                    readOnly: true
+                  - name: sys
+                    mountPath: /host/sys
+                    readOnly: true
+
+            volumes:
+              - name: root
+                hostPath:
+                  path: /
+              - name: proc
+                hostPath:
+                  path: /proc
+              - name: sys
+                hostPath:
+                  path: /sys
+  when:
+    - inventory_hostname == groups['kube_control_plane'][0]
+
+# Node-Exporter on kube_control_lb [Haproxy / Keepalived ]
+- name: CP LB ->  Download node_exporter
+  ansible.builtin.get_url:
+    url: "{{ node_exporter_pkg_url }}"
+    dest: /tmp/node_exporter.tar.gz
+  when: inventory_hostname in  groups['control_plane_lb']
+
+- name: CP LB ->  Extract node_exporter
+  ansible.builtin.unarchive:
+    src: /tmp/node_exporter.tar.gz
+    dest: /usr/local/bin/
+    remote_src: true
+    extra_opts: [--strip-components=1]
+  when: inventory_hostname in  groups['control_plane_lb']
+
+- name: CP LB ->  Create node_exporter systemd service
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/node_exporter.service
+    content: |
+      [Unit]
+      Description=Prometheus Node Exporter
+      After=network.target
+
+      [Service]
+      ExecStart=/usr/local/bin/node_exporter --web.listen-address=:9100
+      Restart=always
+      User=nobody
+
+      [Install]
+      WantedBy=multi-user.target
+  when: inventory_hostname in  groups['control_plane_lb']
+
+- name: CP LB ->  Enable and start node_exporter
+  ansible.builtin.systemd:
+    name: node_exporter
+    enabled: true
+    state: started
+  when: inventory_hostname in  groups['control_plane_lb']

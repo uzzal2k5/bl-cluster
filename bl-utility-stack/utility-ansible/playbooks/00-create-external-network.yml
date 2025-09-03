@@ -1,0 +1,11 @@
+- name: EXTERNAL NET -> Create External Network
+  hosts: all
+  become: yes
+  gather_facts: no
+  strategy: free
+  vars_files:
+    - ../group_vars/all/main.yml
+
+  roles:
+    - ../roles/podman-network
+

@@ -1,0 +1,6 @@
+---
+# Default values for Podman network role
+podman_network_name: external_net
+podman_network_driver: bridge
+podman_network_subnet: 10.10.0.0/24
+podman_network_gateway: 10.10.0.1

@@ -97,6 +97,8 @@ services:
   grafana:
     image: ${GRAFANA_IMG}:${GRAFANA_VERSION}
     container_name: ${GF_NODE_NAME}
+    env_file:
+      - .env
     ports:
       - "${GF_PORT_EXP:-3000}:3000"
     volumes:

@@ -1,0 +1,11 @@
+- name: MONITORING STACK -> Install & Configure Prometheus & Grafana
+  hosts: all
+  become: yes
+  gather_facts: no
+  strategy: free
+  vars_files:
+    - ../group_vars/all/main.yml
+
+  roles:
+    - ../roles/monitoring
+

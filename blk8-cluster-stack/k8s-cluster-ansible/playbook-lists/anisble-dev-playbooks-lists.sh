@@ -132,6 +132,8 @@ ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/99-cleanup.yml
 # -------------------------------------NODE Exporter ( )-----------------------------------------------------------------
 ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/00-node-exporter.yml
 
+# -------------------------------------STATE METRICS ( )-----------------------------------------------------------------
+ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/00-kubernetes-state-metrics.yml
 
 # -------------------------------------CIS Permission ( )--------------------------------------------------------------
 ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/cis_file_permissions.yml

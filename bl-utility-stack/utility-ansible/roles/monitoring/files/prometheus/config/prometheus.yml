@@ -1,0 +1,54 @@
+global:
+  scrape_interval: 15s
+  query_log_file: ""
+
+scrape_configs:
+  - job_name: 'prometheus-node'
+    static_configs:
+      - targets: [ 'prometheus:9090' ]
+
+  # Node Exporter [k8s cluster Node]
+  - job_name: 'blk8s-node-exporters'
+    static_configs:
+      - targets:
+          - 172.19.1.141:9100
+          - 172.19.1.142:9100
+          - 172.19.1.143:9100
+          - 172.19.1.144:9100
+          - 172.19.1.145:9100
+
+  # Node Exporter [Control Plane LB ]
+  - job_name: 'cplb-node-exporters'
+    static_configs:
+      - targets:
+          - 172.19.1.146:9100
+          - 172.19.1.147:9100
+
+  # Utility Stack
+  - job_name: 'utility-node-exporter'
+    static_configs:
+      - targets:
+          - 172.19.1.148:9100
+
+  # Kubernetes State Metrics
+  - job_name: 'kube-state-metrics'
+    honor_timestamps: true
+    scheme: http
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - 172.19.1.149:8080
+          - 172.19.1.141:30080
+          - 172.19.1.142:30080
+          - 172.19.1.143:30080
+          - 172.19.1.144:30080
+          - 172.19.1.145:30080
+    relabel_configs:
+      - source_labels: [ __address__ ]
+        target_label: instance
+        regex: "(.*):.*"
+        replacement: "$1"
+    metric_relabel_configs:
+      - target_label: cluster
+        replacement: kubernetes
+

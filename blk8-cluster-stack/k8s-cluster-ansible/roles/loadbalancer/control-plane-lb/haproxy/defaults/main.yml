@@ -15,3 +15,8 @@ backup_priority: 100
 
 # kube_control_planes: list of control-plane nodes (will be populated from inventory)
 kube_control_planes: "{{ groups['kube_control_plane'] | default([]) }}"
+
+#Frontend Stat
+frontend_admin_password: DPEJrzitIczM
+#Kubernetes State Metrics
+cp_ksm_node_port: 30080

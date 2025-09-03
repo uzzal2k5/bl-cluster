@@ -1,0 +1,17 @@
+# Namespace where kube-state-metrics will be deployed
+ksm_namespace: monitoring
+
+# Deployment settings
+ksm_deployment_name: kube-state-metrics
+ksm_replicas: 2
+ksm_image: registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.13.0
+ksm_container_port: 8080
+ksm_container_name: kube-state-metrics
+
+# Service settings
+ksm_service_name: kube-state-metrics
+ksm_service_type: NodePort   # could be ClusterIP, LoadBalancer, NodePort
+ksm_service_port: 8080
+ksm_service_target_port: 8080
+ksm_service_node_port: 30080
+ksm_service_selector_app: kube-state-metrics

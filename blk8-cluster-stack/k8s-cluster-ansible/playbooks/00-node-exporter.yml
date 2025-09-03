@@ -1,8 +1,8 @@
-- name: Install & Configure Node Exporter
+- name: K8S NODE EXPORTER -> Node Exporter Playbook
   #hosts: kube_control_plane[0]
-  hosts: localhost
-  become: no
-  gather_facts: no
+  hosts: all
+  become: yes
+  gather_facts: yes
   strategy: free
   vars_files:
     - ../group_vars/all/main.yml

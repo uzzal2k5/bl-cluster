@@ -1,0 +1,20 @@
+---
+- name: EXTERNAL NET -> Check if Podman network "{{ podman_network_name }}" exists
+  ansible.builtin.command: podman network inspect {{ podman_network_name }}
+  register: podman_network_check
+  changed_when: false
+  failed_when: false
+  tags:
+    - deploy-monitoring-stack
+    - create-external-net
+
+- name: EXTERNAL NET -> Create Podman network "{{ podman_network_name }}" if not exists
+  ansible.builtin.command: >
+    podman network create {{ podman_network_name }}
+    --driver {{ podman_network_driver }}
+    {% if podman_network_subnet is defined %}--subnet {{ podman_network_subnet }}{% endif %}
+    {% if podman_network_gateway is defined %}--gateway {{ podman_network_gateway }}{% endif %}
+  when: podman_network_check.rc != 0
+  tags:
+    - deploy-monitoring-stack
+    - create-external-net

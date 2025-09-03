@@ -12,7 +12,6 @@ global
     daemon
     maxconn 5000
 
-
 defaults
     mode tcp
     log     global
@@ -49,4 +48,22 @@ frontend stats
   stats show-legends
   stats show-node
   stats show-desc "Kubernetes HAProxy Load Balancer"
-  stats auth admin:StrongPasswordHere
+  stats auth admin:{{ frontend_admin_password }}
+
+
+# 🔎 Stats kubernetes state Metrics
+frontend ksm_frontend
+    bind *:8080
+    default_backend ksm_backend
+
+backend ksm_backend
+    mode http
+    option httpchk GET /metrics
+    balance roundrobin
+
+    # Faster health checks
+    default-server inter 2s fall 2 rise 2 on-marked-down shutdown-sessions
+    {% for host in groups['kube_control_plane'] | default([]) %}
+    server {{ host }} {{ hostvars[host]['ansible_host'] }}:{{ cp_ksm_node_port }} check
+    {% endfor %}
+
