@@ -2,56 +2,64 @@ version: "3.9"
 
 services:
   keycloak-db:
-    image: postgres:${PG_VERSION}
+    image: postgres:${pg_version}
     container_name: keycloak-postgres
     restart: unless-stopped
     env_file:
       - .env
     environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${postgres_db}
+      POSTGRES_USER: ${postgres_user}
+      POSTGRES_PASSWORD_FILE: ${pg_password_file}
       TZ: Asia/Dhaka
-
+    secrets:
+      - kc_db_password
     volumes:
-      - ./data/postgres_data:/var/lib/postgresql/data
+      - ./initdb/init-keycloak-db.sh:/docker-entrypoint-initdb.d/init-keycloak-db.sh:Z
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
     networks:
-      - keycloak_net
+      - external_net
 
   keycloak:
-    image: quay.io/keycloak/keycloak:${KC_VERSION}
+    image: quay.io/keycloak/keycloak:${kc_version}
     container_name: keycloak
+    hostname: ${kc_hostname}
     restart: unless-stopped
     env_file:
       - .env
     environment:
       KC_DB: postgres
-      KC_DB_URL_HOST: ${KC_DB_HOST}
-      KC_DB_URL_DATABASE: ${KC_DB_NAME}
-      KC_DB_URL_PORT: ${KC_DB_PORT}
-      KC_DB_USERNAME: ${KC_DB_USERNAME}
-      KC_DB_PASSWORD: ${KC_DB_PASSWORD}
-      KC_BOOTSTRAP_ADMIN_USERNAME: admin
-      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD}
-      KC_HTTP_ENABLED: ${HTTP_ENABLED}
-      KC_HTTPS_KEY_STORE_FILE: /opt/keycloak/certs/keycloak.p12
-      KC_HTTPS_KEY_STORE_PASSWORD: changeit
-      KC_HTTPS_KEY_STORE_TYPE: PKCS12
-      KC_HOSTNAME: ${KC_HOSTNAME}
+      KC_DB_URL_HOST: ${kc_db_host}
+      KC_DB_URL_DATABASE: ${kc_db_name}
+      KC_DB_URL_PORT: ${kc_db_port}
+      KC_DB_USERNAME: ${kc_db_username}
+      KC_DB_PASSWORD: ${kc_db_passwd}
+      #KC_DB_PASSWORD_FILE: /run/secrets/kc_db_password
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${kc_admin_username:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${kc_bootstrap_admin_password}
+      KC_HTTP_ENABLED: ${http_enabled}
+      KC_HTTPS_KEY_STORE_FILE: /opt/keycloak/certs/keystore/keycloak.jks
+      KC_HTTPS_KEY_STORE_PASSWORD: ${kc_jks_password}
+      #KC_HTTPS_KEY_STORE_PASSWORD_FILE: ${kc_jks_password_file}
+      KC_PROXY: edge
+      KC_HOSTNAME: ${kc_hostname}
       TZ: Asia/Dhaka
       KC_IMPORT: /opt/keycloak/data/import/master-realm.json
     command: start --http-port=8080 --https-port=8443
+    secrets:
+      - kc_db_password
+      - jks_store_password
     volumes:
       - ./realms/master-realm.json:/opt/keycloak/data/import/master-realm.json:ro
-      - ./certs/keycloak.p12:/opt/keycloak/certs/keycloak.p12:ro
+      - ./certs/keystore/keycloak.jks:/opt/keycloak/certs/keystore/keycloak.jks:Z
     ports:
       - "8080:8080"
-      - "${KC_PORT_SSL_EXP:-8443}:8443"
+      - "${kc_port_ssl_exp:-8443}:8443"
     healthcheck:
       test: ["CMD-SHELL", "curl -kfsS https://localhost:8080/health/ready || exit 1"]
       interval: 10s
@@ -62,7 +70,27 @@ services:
       keycloak-db:
         condition: service_healthy
     networks:
-      - keycloak_net
+      - external_net
 
+  adminer:
+    image: adminer
+    container_name: adminer
+    restart: always
+    ports:
+      - "8085:8080"
+
+# SECRETS MANAGEMENT
+secrets:
+  kc_db_password:
+    external: true
+  jks_store_password:
+    external: true
+
+# VOLUME
+volumes:
+  postgres_data:
+
+# NETWORK
 networks:
-  keycloak_net:
+  external_net:
+    external: true

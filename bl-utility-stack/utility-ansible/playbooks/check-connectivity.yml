@@ -25,3 +25,20 @@
     - name: Show SSH result
       ansible.builtin.debug:
         msg: "SSH to {{ inventory_hostname }} successful, logged in as {{ ssh_result.stdout }}"
+
+
+- name: Test Internet connectivity
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Check HTTP status of Google
+      ansible.builtin.command: >
+        curl -o /dev/null -s -w "%{http_code}\n" https://www.google.com
+      register: curl_result
+      changed_when: false
+
+    - name: Display HTTP status code
+      ansible.builtin.debug:
+        msg: "HTTP status code: {{ curl_result.stdout }}"
+

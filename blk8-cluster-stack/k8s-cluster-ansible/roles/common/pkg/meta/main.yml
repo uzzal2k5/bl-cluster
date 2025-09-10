@@ -1,0 +1,14 @@
+galaxy_info:
+  role_name: common/preparatiopn
+  author: Md Shafiqul Islam < uzzal2k5@gmail.com >
+  description: >
+    Installs common system packages, repositories, users, and base
+    configuration required across all Kubernetes nodes.
+  company: Banglalink Digital Communications Ltd.
+  license: MIT
+  min_ansible_version: "2.18.7"
+  platforms:
+    - name: EL
+      versions: [ "8", "9" ]
+
+  dependencies: [""]

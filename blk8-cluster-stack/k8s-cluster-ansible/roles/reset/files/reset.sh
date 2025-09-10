@@ -24,9 +24,13 @@ echo "🧹 Uninstalling Cilium..."
 if command -v cilium &>/dev/null; then
     sudo cilium uninstall --kubeconfig /etc/kubernetes/admin.conf || true
 fi
+sudo rm -rf /var/run/cilium 2>/dev/null || true
+
+sudo umount -l /var/run/cilium/cgroupv2 || true
+sudo rm -rf /var/run/cilium
 
 sudo rm -rf /var/lib/cilium /var/run/cilium /var/run/cilium/cilium.sock || true
-
+cilium cleanup --force
 # Restart kubelet to clean state
 sudo systemctl restart kubelet
 

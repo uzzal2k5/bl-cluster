@@ -1,0 +1,39 @@
+version: "3.9"
+
+services:
+  loki:
+    image: ${loki_img}
+    container_name: loki
+    hostname: ${loki_hostname}
+    ports:
+      - "${loki_exp_port:-3100}:3100"
+      - "9096:9096"
+    env_file:
+      - .env
+    command: -config.file=/etc/loki/config/loki-local.yaml -config.expand-env=true
+    volumes:
+      - loki-data:/var/loki:Z
+      - ./config:/etc/loki/config:Z
+    secrets:
+      - blk-cert
+      - blk-key
+      - blk-ca
+    restart: unless-stopped
+    user: "10001:10001"
+
+# SECRETS MANAGEMENT
+secrets:
+  blk-cert:
+    external: true
+  blk-key:
+    external: true
+  blk-ca:
+    external: true
+# VOLUME
+volumes:
+  loki-data:
+    driver: local
+# NETWORK
+networks:
+  external_net:
+    external: true

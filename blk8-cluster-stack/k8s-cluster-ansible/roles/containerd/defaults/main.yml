@@ -1,10 +1,12 @@
 ---
 # Default variables for containerd role
-
-containerd_prerequisites:
-  - yum-utils
+containerd_dependencies:
+  - gnupg2
+  - ca-certificates
+  - dnf-plugins-core
   - device-mapper-persistent-data
   - lvm2
+  - yum-utils
 
 containerd_pkg: "containerd.io"
 containerd_version: 1.7.27

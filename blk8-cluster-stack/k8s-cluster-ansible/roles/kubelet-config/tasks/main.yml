@@ -1,15 +1,4 @@
-#- name: Stop, disable, and mask firewalld
-#  ansible.builtin.systemd:
-#    name: firewalld
-#    state: stopped
-#    enabled: no
-#    masked: yes
-#  tags:
-#    - blk-cluster-setup
-#    - kubelet-config
-#    - kubelet-cri-config
-#    - configure-kube-master
-#    - configure-kube-worker
+
 
 - name: Ensure kubelet knows the containerd CRI socket
   ansible.builtin.file:
@@ -31,7 +20,9 @@
     regexp: '^KUBELET_EXTRA_ARGS='
     line: "KUBELET_EXTRA_ARGS=--container-runtime=remote --container-runtime-endpoint=unix://{{ cri_socket }} --cgroup-driver=systemd"
     create: yes
-  notify: Reload systemd and restart kubelet
+  notify:
+    - Reload systemd
+    - Restart kubelet
   tags:
     - blk-cluster-setup
     - kubelet-config
@@ -60,7 +51,8 @@
     group: root
     mode: '0644'
   notify:
-    - Reload systemd and restart kubelet
+    - Reload systemd
+    - Restart kubelet
   tags:
     - blk-cluster-setup
     - kubelet-config

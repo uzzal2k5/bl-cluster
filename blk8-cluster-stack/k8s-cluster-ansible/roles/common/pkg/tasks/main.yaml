@@ -1,49 +1,131 @@
----
+# Gather Facts
 - name: Gather facts
   ansible.builtin.setup:
 
-- name: Install Common Utility Tools on OEL9
+## Prepare [ Install ] EPEL & CRB
+#- name: EPEL REPO -> Download and install Oracle EPEL release for OEL9
+#  ansible.builtin.get_url:
+#    url: "{{ epel_repo_url }}"
+#    dest: /tmp/oracle-epel-release-el9.rpm
+#  ignore_errors: yes
+#  tags:
+#    - install-epel-repo
+#    - configure-kube-master
+#    - configure-kube-worker
+#    - blk-cluster-setup
+#
+#- name: EPEL REPO -> Install the downloaded EPEL RPM
+#  ansible.builtin.dnf:
+#    name: /tmp/oracle-epel-release-el9.rpm
+#    state: present
+#  ignore_errors: yes
+#  tags:
+#    - install-epel-repo
+#    - configure-kube-master
+#    - configure-kube-worker
+#    - blk-cluster-setup
+#
+#- name: EPEL REPO -> Enable CodeReady Builder repository (ol9_codeready_builder)
+#  ansible.builtin.command: dnf config-manager --set-enabled ol9_codeready_builder
+#  args:
+#    creates: /etc/yum.repos.d/ol9-codeready-builder.repo
+#  ignore_errors: yes
+#  tags:
+#    - install-epel-repo
+#    - configure-kube-master
+#    - configure-kube-worker
+#    - blk-cluster-setup
+#
+#- name: EPEL REPO -> Copy custom YUM repo file
+#  ansible.builtin.copy:
+#    src: files/oracle-epel-ol9.repo
+#    dest: /etc/yum.repos.d/oracle-epel-ol9.repo
+#    owner: root
+#    group: root
+#    mode: '0644'
+#  tags:
+#    - install-epel-repo
+#    - configure-kube-master
+#    - configure-kube-worker
+#    - blk-cluster-setup
+#
+#- name: EPEL REPO -> Clean all YUM caches
+#  ansible.builtin.yum:
+#    update_cache: yes
+#    cache_valid_time: 0
+#  become: true
+#  tags:
+#    - install-epel-repo
+#    - configure-kube-master
+#    - configure-kube-worker
+#    - blk-cluster-setup
+#
+#- name: EPEL REPO -> Refresh dnf metadata cache
+#  ansible.builtin.command: dnf makecache
+#  ignore_errors: yes
+#  tags:
+#    - install-epel-repo
+#    - configure-kube-master
+#    - configure-kube-worker
+#    - blk-cluster-setup
+
+
+
+
+# Install Common  Utility PKG
+- name: UTILITY PKG -> Install Common Utility Tools on OEL9
   ansible.builtin.dnf:
     name: "{{ utility_package }}"
     state: present
+  ignore_errors: yes
   tags:
-    - install-common-utility-pkg
+    - install-utility-pkg
     - configure-kube-master
     - configure-kube-worker
     - blk-cluster-setup
 
-
-- name: Install Common Packages on OEL9
+# Install Common PKG
+- name: COMMON PKG -> Install Common Packages on OEL9
   ansible.builtin.dnf:
     name: "{{ common_packages }}"
     state: present
   tags:
-    - install-common-utility-pkg
+    - install-common-pkg
     - configure-kube-master
     - configure-kube-worker
     - blk-cluster-setup
 
-- name: Install Python kubernetes module
+#- name: PIP3 PKG -> Install Python packaging module
+#  ansible.builtin.pip:
+#    name: packaging
+#    executable: /usr/bin/python3.9
+#  when: inventory_hostname in groups['kube_control_plane']
+#  tags:
+#    - install-pac-pkg
+#    - configure-kube-master
+#    - configure-kube-worker
+#    - blk-cluster-setup
+
+- name: PIP3 PKG -> Install Python kubernetes module
   ansible.builtin.pip:
     name: "{{ pip3_packages }}"
-    executable: python3
+    executable: /usr/bin/pip3
     state: present
   become: true
+  when: inventory_hostname in groups['kube_control_plane']
   tags:
-    - install-common-utility-pkg
-    - cni-cilium-packages
+    - install-pip3-pkg
     - configure-kube-master
     - configure-kube-worker
     - blk-cluster-setup
 
-- name: Install CNI [ Cilium ] Packages on OEL9
+- name: CNI PKG -> Install CNI [ Cilium ] Packages on OEL9
   ansible.builtin.dnf:
     name: "{{ cni_cilium_packages }}"
     state: present
   when: inventory_hostname in groups['kube_control_plane'] or
         inventory_hostname in groups['kube_worker_node']
   tags:
-    - install-common-utility-pkg
     - cni-cilium-packages
     - configure-kube-master
     - configure-kube-worker

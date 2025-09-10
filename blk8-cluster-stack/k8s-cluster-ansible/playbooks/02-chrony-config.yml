@@ -3,7 +3,7 @@
   hosts: all
   remote_user: blkadmin
   become: yes
-
+  strategy: free
   vars_files:
     - ../group_vars/all.yml
     - ../roles/chrony/vars/chrony-vars.yml

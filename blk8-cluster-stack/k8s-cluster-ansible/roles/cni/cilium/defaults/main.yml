@@ -8,3 +8,4 @@ private_registry: "registry.local:5000"
 # kube-proxy replacement option :  true [ to disable kube-proxy ], false [ keep kube-proxy ]
 kube_proxy_replacement: "true"
 cni_download_dir: "/usr/local/bin"
+

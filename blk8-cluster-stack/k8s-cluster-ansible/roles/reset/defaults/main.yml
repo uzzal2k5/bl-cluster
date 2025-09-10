@@ -7,9 +7,9 @@ cleanup_script: "/tmp/reset.sh"
 container_runtime: containerd
 etcd_data_dir: /var/lib/etcd
 kubernetes_pkg:
-  - kubelet
-  - kubeadm
-  - kubectl
+  - kubelet-1.33.4
+  - kubeadm-1.33.4
+  - kubectl-1.33.4
   - cri-tools
   - kubernetes-cni
 k8s_dirs:
@@ -19,7 +19,6 @@ k8s_dirs:
   - /etc/cni/net.d/
   - /opt/cni
   - /var/lib/cni
-  - /var/run/cilium
   - /var/lib/cilium
   - /var/run/kubernetes
   - /var/lib/kubelet/*

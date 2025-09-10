@@ -1,0 +1,15 @@
+---
+ingress_namespace: ingress-space
+ingress_service_account: ingress-service-account
+# Cluster Role
+ingress_cluster_role: ingress-cluster-role
+ingress_cluster_role_binding: ingress-cluster-role-binding
+# Controller Role
+ingress_controller_role: ingress-controller-role
+ingress_controller_role_binding: ingress-controller-role-binding
+
+# Controller
+ingress_controller_img: "k8s.gcr.io/ingress-nginx/controller:v1.10.1"
+ingress_controller_replicas: 2
+# Use LoadBalancer in cloud or MetalLB for on-prem
+ingress_controller_service_type: NodePort

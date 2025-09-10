@@ -25,6 +25,9 @@ control_plane_ports:
     value: 10259
   - name: ksm_node_port
     value: 30080
+  - name: ingress_controller_node_port
+    value: 30090
+
 
 # Worker node ports
 kube_worker_ports:

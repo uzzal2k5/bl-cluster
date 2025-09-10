@@ -151,7 +151,7 @@
   ignore_errors: true
 
 # Apply Firewall [firewall-cmd --reload ] and Reboot OS
-- name: FIREWALL -> Restart the specified service
+- name: FIREWALL -> Restart, Enabled  firewalld  service
   ansible.builtin.systemd:
     name: firewalld
     state: restarted

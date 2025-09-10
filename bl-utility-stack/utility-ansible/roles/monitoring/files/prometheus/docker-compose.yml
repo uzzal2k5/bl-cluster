@@ -4,10 +4,10 @@ services:
   # Prometheus
   # -----------------------------
   prometheus:
-    image: ${PROMETHEUS_IMG}:${PROMETHEUS_VERSION}
-    container_name: ${PROMETHEUS_NODE_NAME}
+    image: ${prometheus_img}:${prometheus_version}
+    container_name: ${prometheus_mode_name}
     ports:
-      - "${PROMETHEUS_PORT_EXP:-9090}:9090"
+      - "${prometheus_exp_port:-9090}:9090"
     volumes:
       - ./config/prometheus.yml:/etc/prometheus/prometheus.yml:Z
       - prometheus_data:/prometheus:Z

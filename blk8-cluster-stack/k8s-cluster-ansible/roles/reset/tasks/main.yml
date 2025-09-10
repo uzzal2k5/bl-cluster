@@ -34,7 +34,7 @@
     - cleanup
     - reset-cluster
 - name: Execute reset.sh
-  ansible.builtin.shell: "{{ cleanup_script }}"
+  ansible.builtin.shell: "yes | bash {{ cleanup_script }}"
   become: yes
   args:
     executable: /bin/bash
@@ -123,15 +123,6 @@
   ansible.builtin.file:
     path: /etc/cni/net.d
     state: absent
-  #when: do_reset
-  ignore_errors: true
-  tags:
-    - cluster-reset
-
-- name: Kubernetes Cluster Reset -> Restart kubelet
-  ansible.builtin.systemd:
-    name: kubelet
-    state: restarted
   #when: do_reset
   ignore_errors: true
   tags:

@@ -2,30 +2,49 @@ version: '3.9'
 services:
   # GRAFANA
   grafana:
-    image: ${GRAFANA_IMG}:${GRAFANA_VERSION}
-    container_name: ${GF_NODE_NAME}
+    image: ${grafana_img}:${grafana_version}
+    container_name: ${gf_node_name}
     ports:
-      - "${GF_PORT_EXP:-3000}:3000"
+      - "${ge_exp_port:-3000}:3000"
     env_file:
       - .env
     environment:
-      - GF_SECURITY_ADMIN_USER=${GF_ADMIN}
-      - GF_SECURITY_ADMIN_PASSWORD=${GF_ADMIN_PASS}
-      - GF_SERVER_PROTOCOL=https
-      - GF_SERVER_CERT_FILE=/etc/grafana/certs/blcert.crt
-      - GF_SERVER_CERT_KEY=/etc/grafana/certs/blcert.key
-      - GF_SERVER_ROOT_URL=${GF_ROOT_URL}
+      GF_SECURITY_ADMIN_USER: ${gf_admin}
+      GF_SECURITY_ADMIN_PASSWORD_FILE: ${gf_admin_pass}
+      GF_SERVER_PROTOCOL: https
+      GF_SERVER_CERT_FILE: ${gf_blk_cert}
+      GF_SERVER_CERT_KEY: ${gf_blk_key}
+      GF_DATASOURCES_DEFAULT_TLS_SKIP_VERIFY: false
+      GF_SERVER_ROOT_URL: ${gf_root_url}
+      TZ: Asia/Dhaka
     volumes:
       - grafana-data:/var/lib/grafana
-      - ./certs/ssl-certs/ca.crt:/etc/grafana/certs/ca.crt:ro
-      - ./certs/ssl-certs/blcert.crt:/etc/grafana/certs/blcert.crt:ro
-      - ./certs/ssl-certs/blcert.key:/etc/grafana/certs/blcert.key:ro
       - ./provisioning:/etc/grafana/provisioning:Z
+    secrets:
+      - gf_admin_password
+      - blk-cert
+      - blk-key
+      - blk-ca
+    restart: unless-stopped
     networks:
       - external_net
+
+
+# SECRETS MANAGEMENT
+secrets:
+  gf_admin_password:
+    external: true
+  blk-cert:
+    external: true
+  blk-key:
+    external: true
+  blk-ca:
+    external: true
+
 # VOLUME
 volumes:
   grafana-data:
+    driver: local
 # NETWORK
 networks:
   external_net:

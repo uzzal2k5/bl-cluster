@@ -29,7 +29,7 @@
     - configure-kube-worker
     - blk-cluster-setup
 
-- name: Kuberenetes PKG Install -> Import Kubernetes GPG key
+- name: Kubernetes PKG Install -> Import Kubernetes GPG key
   ansible.builtin.rpm_key:
     state: present
     key: "{{ item }}"
@@ -42,7 +42,7 @@
     - configure-kube-worker
     - blk-cluster-setup
 
-- name: Kuberenetes PKG Install -> Clean dnf metadata
+- name: Kubernetes PKG Install -> Clean dnf metadata
   ansible.builtin.command: dnf clean all
   tags:
     - install-kubernetes-pkg
@@ -50,7 +50,7 @@
     - configure-kube-worker
     - blk-cluster-setup
 
-- name: Kuberenetes PKG Install -> Clean and refresh DNF metadata
+- name: Kubernetes PKG Install -> Clean and refresh DNF metadata
   ansible.builtin.command: dnf makecache --refresh
   tags:
     - install-kubernetes-pkg
@@ -58,7 +58,7 @@
     - configure-kube-worker
     - blk-cluster-setup
 
-- name: Kuberenetes PKG Install -> Install Kubernetes packages
+- name: Kubernetes PKG Install -> Install Kubernetes packages
   ansible.builtin.dnf:
     name: "{{ kubernetes_pkg }}"
     state: present

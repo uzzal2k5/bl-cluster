@@ -24,25 +24,27 @@ etcd_data_dir: /var/lib/etcd
 
 # Cert paths
 etcd_cert_dir: /etc/etcd/pki
-etcd_peer_cert: "{{ etcd_cert_dir }}/peer.crt"
-etcd_peer_key: "{{ etcd_cert_dir }}/peer.key"
-etcd_ca_key: "{{ etcd_cert_dir }}/ca-key.pem"
-etcd_peer_ca: "{{ etcd_cert_dir }}/ca.pem"
-etcd_server_cert: "{{ etcd_cert_dir }}/kube.pem"
-etcd_server_key: "{{ etcd_cert_dir }}/kube-key.pem"
-etcd_client_cert: "{{ etcd_cert_dir }}/kube.pem"
-etcd_client_key: "{{ etcd_cert_dir }}/kube-key.pem"
+etcd_peer_ca: "{{ etcd_cert_dir }}/ca.crt"
 
-openssl_config_template: openssl.cnf.j2
+etcd_peer_cert: "{{ etcd_cert_dir }}/etcd.crt"
+etcd_peer_key: "{{ etcd_cert_dir }}/etcd.key"
+
+
+etcd_server_cert: "{{ etcd_cert_dir }}/etcd.crt"
+etcd_server_key: "{{ etcd_cert_dir }}/etcd.key"
+
+etcd_client_cert: "{{ etcd_cert_dir }}/etcd.crt"
+etcd_client_key: "{{ etcd_cert_dir }}/etcd.key"
+
 
 etcd_cluster_hosts: "{{ groups['etcd_cluster'] }}"
 #etcd_cluster_hosts: {{ groups['etcd_cluster'] | map('extract', hostvars, ['ansible_host']) | join(' ') }}
-
-# Cluster nodes
-etcd_cluster:
-  - { name: bldretcd1, ip: 192.168.100.10 }
-  - { name: bldretcd2, ip: 192.168.100.11 }
-  - { name: bldretcd3, ip: 192.168.100.12 }
+#
+## Cluster nodes
+#etcd_cluster:
+#  - { name: bldretcd1, ip: 192.168.100.10 }
+#  - { name: bldretcd2, ip: 192.168.100.11 }
+#  - { name: bldretcd3, ip: 192.168.100.12 }
 
 
 etcd_client_port: 2379

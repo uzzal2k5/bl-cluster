@@ -41,9 +41,23 @@
 - name: CIS Benchmark Check
   import_playbook: cis_file_permissions.yml
 
+- name: Install Node-Exporter
+  import_playbook: 00-node-exporter.yml
+
+- name: Install kubernetes state metrics
+  import_playbook: 00-kubernetes-state-metrics.yml
+
+- name: Ingress Controller
+  import_playbook: 00-ingress-controller.yml
+
+- name: Install ArgoCD
+  import_playbook: 00-argocd.yml
+
+- name: Install Promtail
+  import_playbook: 00-promtail.yml
+
 - name: Install Firewalld nftables
   import_playbook: 00-firewall-configure.yml
-
 
 #- name: Configure RBAC ( RBAC Role )
 #  import_playbook: 10-rbac-configure.yml

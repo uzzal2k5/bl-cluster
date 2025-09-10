@@ -1,0 +1,82 @@
+---
+# Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ingress-controller
+  namespace: "{{ ingress_namespace }}"
+  labels:
+    app.kubernetes.io/name: ingress-controller
+spec:
+  replicas: {{ ingress_controller_replicas }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ingress-controller
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ingress-controller
+    spec:
+      serviceAccountName: "{{ ingress_service_account }}"
+      containers:
+        - name: controller
+          image: "{{ ingress_controller_img }}"
+          args:
+            - /nginx-ingress-controller
+            - --publish-service=$(POD_NAMESPACE)/ingress-controller-service
+            - --election-id=ingress-controller-leader
+            - --controller-class=k8s.io/ingress-nginx
+            - --ingress-class=nginx
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+          ports:
+            - name: http
+              containerPort: 80
+            - name: https
+              containerPort: 443
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 10254
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 10254
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+---
+# Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: ingress-controller-service
+  namespace: "{{ ingress_namespace }}"
+spec:
+  type: "{{ ingress_controller_service_type }}"
+  selector:
+    app.kubernetes.io/name: ingress-controller
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+      nodePort: 30090
+    - name: https
+      port: 443
+      targetPort: 443
+      nodePort: 30443

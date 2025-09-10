@@ -1,0 +1,12 @@
+- name: restart ingress controller deployment
+  kubernetes.core.k8s:
+    kind: Deployment
+    namespace: "{{ ingress_namespace }}"
+    name: ingress-controller
+    patch:
+      spec:
+        template:
+          metadata:
+            annotations:
+              kubernetes.io/restartedAt: "{{ lookup('pipe', 'date +%Y-%m-%dT%H:%M:%S') }}"
+    merge_type: merge

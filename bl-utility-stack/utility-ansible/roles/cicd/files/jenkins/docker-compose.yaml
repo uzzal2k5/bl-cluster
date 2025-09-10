@@ -1,0 +1,61 @@
+version: "3.9"
+
+services:
+  jenkins:
+    image: ${jenkins_img}
+    container_name: ${jenkins_container}
+    hostname: ${jenkins_hostname}
+    ports:
+      - "${jenkins_port_http_exp:-8080}:8080" # HTTP (optional, can disable)
+      - "${jenkins_port_ssl_exp:-4343}:8443" # HTTPS
+      - "${jenkins_port_jnlp_exp:-50000}:50000" # JNLP Agent
+    volumes:
+      - jenkins_data:/var/jenkins_home
+      - ./certs:/var/jenkins_home/certs:Z
+      #- ./init.groovy.d:/usr/share/jenkins/ref/init.groovy.d:Z
+      - ./plugins/plugins.txt:/usr/share/jenkins/ref/plugins.txt:Z
+      - ./plugins/install-plugins.sh:/usr/local/bin/install-plugins.sh:Z
+    environment:
+      # Admin credentials
+      JENKINS_ADMIN_USER: admin
+      JENKINS_ADMIN_PASS_FILE: ${jenkins_admin_pass}
+      # HTTPS configuration using environment variables (do not use CLI flags)
+      JENKINS_HTTPS_PORT: 8443
+      JENKINS_HTTPS_KEYSTORE: /var/jenkins_home/certs/keystore/jenkins.jks
+      #JENKINS_HTTPS_KEYSTORE_PASSWORD: changeit
+      JENKINS_HTTPS_KEYSTORE_PASSWORD_FILE: /run/secrets/jks_store_password
+
+#      JENKINS_OPTS: >
+#        --httpsPort=8443
+#        --httpsKeyStore=/var/jenkins_home/certs/keystore/jenkins.jks
+#        --httpsKeyStorePasswordFile=${jks_pass}
+      JAVA_OPTS: ${java_opts}
+      TZ: Asia/Dhaka
+    entrypoint: ["/bin/bash", "-c", "/usr/local/bin/install-plugins.sh && exec /usr/bin/tini -- /usr/local/bin/jenkins.sh"]
+    secrets:
+      - jenkins_admin_password
+      - jks_store_password
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -kfs https://localhost:8443/login || exit 1" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - external_net
+
+# SECRETS MANAGEMENT
+secrets:
+  jenkins_admin_password:
+    external: true
+  jks_store_password:
+    external: true
+  
+# VOLUME
+volumes:
+  jenkins_data:
+    driver: local
+# NETWORK
+networks:
+  external_net:
+    external: true

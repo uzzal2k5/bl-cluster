@@ -1,0 +1,9 @@
+apiVersion: 1
+datasources:
+  - name: Loki
+    type: loki
+    access: proxy
+    url: https://blidp.banglalink.net:3100
+    jsonData:
+      tlsAuth: false
+      tlsSkipVerify: true

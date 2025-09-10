@@ -1,0 +1,12 @@
+---
+galaxy_info:
+  author: Md Shafiqul Islam
+  description: Apply CIS Benchmark file and directory permissions for Kubernetes control-plane and worker nodes
+  company: Banglalink Digital Communications Ltd.
+  license: MIT
+  min_ansible_version: 2.18.7
+  platforms:
+    - name: EL
+      versions: [ "8", "9" ]
+
+  dependencies: [""]

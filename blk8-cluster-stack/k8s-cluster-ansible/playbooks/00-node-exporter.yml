@@ -1,6 +1,5 @@
 - name: K8S NODE EXPORTER -> Node Exporter Playbook
-  #hosts: kube_control_plane[0]
-  hosts: all
+  hosts: kube_control_plane[0]:control_plane_lb
   become: yes
   gather_facts: yes
   strategy: free

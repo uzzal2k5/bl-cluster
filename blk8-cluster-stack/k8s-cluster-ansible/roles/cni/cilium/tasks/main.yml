@@ -165,16 +165,17 @@
     /usr/local/bin/cilium install \
     --version {{ cni_version }} \
     --set ipam.mode=kubernetes \
+    --set hubble.enabled=true \
     --set hubble.relay.enabled=true  \
     --set hubble.ui.enabled=true \
     --set serviceMesh.enabled=true \
-    --set clustermesh.apiserver.enabled=true \
+    --set gatewayAPI.enabled=true \
+    --set gatewayAPI.envoy.enabled=true \
     --set namespace=kube-system \
     --set operator-image={{ private_registry }}/cilium/operator-generic:{{ cni_version }} \
     --set hubble-relay-image={{ private_registry }}/cilium/hubble-relay:{{ cni_version }} \
     --set cilium-image={{ private_registry }}/cilium/cilium:{{ cni_version }} \
-    --set kubeProxyReplacement={{ kube_proxy_replacement }} 
-
+    --set kubeProxyReplacement={{ kube_proxy_replacement }}
   environment:
     KUBECONFIG: /etc/kubernetes/admin.conf
   register: cilium_install

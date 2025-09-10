@@ -1,4 +1,4 @@
-- name: Etcd Install from Binary -> Create necessary etcd directories
+- name: Etcd Cluster from Binary -> Create necessary etcd directories
   file:
     path: "{{ item }}"
     state: directory
@@ -12,7 +12,7 @@
     - configure-kube-master
     - configure-kube-worker
 
-- name: Etcd Install from Binary  -> Download etcd binary archive
+- name: Etcd Cluster from Binary  -> Download etcd binary archive
   ansible.builtin.get_url:
     url: "{{ etcd_download_url }}"
     dest: "/tmp/etcd-{{ etcd_version }}-linux-amd64.tar.gz"
@@ -23,7 +23,7 @@
     - configure-kube-master
     - configure-kube-worker
 
-- name: Etcd Install from Binary  -> Extract etcd binaries
+- name: Etcd Cluster from Binary  -> Extract etcd binaries
   ansible.builtin.unarchive:
     src: "/tmp/etcd-{{ etcd_version }}-linux-amd64.tar.gz"
     dest: /tmp/
@@ -34,7 +34,7 @@
     - configure-kube-master
     - configure-kube-worker
 
-- name: Etcd Install from Binary  -> Copy etcd and etcdctl to bin
+- name: Etcd Cluster from Binary  -> Copy etcd and etcdctl to bin
   ansible.builtin.copy:
     src: "/tmp/etcd-{{ etcd_version }}-linux-amd64/{{ item }}"
     dest: "{{ etcd_install_dir }}/{{ item }}"
@@ -49,7 +49,7 @@
     - configure-kube-master
     - configure-kube-worker
 
-- name: Etcd Install from Binary  -> Create etcd system user
+- name: Etcd Cluster from Binary  -> Create etcd system user
   user:
     name: etcd
     system: yes
@@ -61,8 +61,7 @@
     - configure-kube-master
     - configure-kube-worker
 
-
-- name: Etcd Install from Binary -> Set fact for etcd initial cluster string
+- name: Etcd Cluster from Binary -> Set fact for etcd initial cluster string
   set_fact:
     initial_cluster_string: >-
       {{
@@ -79,14 +78,18 @@
     - configure-kube-master
     - configure-kube-worker
 
-#- name: Etcd Configure from Binary -> Generate SSL Certificate
-#  include_tasks: cfssl-certs.yml
-#  tags:
-#    - etcd-config
-#    - generate-etcd-ssl-certificate
-#    - etcd-install-and-config
-#    - configure-kube-master
-#    - configure-kube-worker
+- name: Copy etcd certificates to {{ etcd_cert_dir }}
+  ansible.builtin.copy:
+    src: "certs/"
+    dest: "{{ etcd_cert_dir }}/"
+    mode: "0600"
+  notify: Restart etcd
+  tags:
+    - etcd-configure
+    - etcd-install-and-config
+    - configure-kube-master
+    - configure-kube-worker
+
 - name: Etcd Configure from Binary  -> Copy systemd unit file
   template:
     src: etcd.service.j2

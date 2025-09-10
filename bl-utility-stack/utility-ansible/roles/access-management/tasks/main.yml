@@ -1,70 +1,53 @@
-- name: Ensure rsync is installed on remote hosts
-  ansible.builtin.yum:
-    name: rsync
-    state: present
-
-- name: Install podman-compose via DNF
-  ansible.builtin.dnf:
-    name:
-      - podman-compose
-
-    state: present
-    update_cache: yes
-  become: yes
-
-- name: Ensure destination folder exists
+- name: IDP [ Keycloak ] -> Ensure destination folder exists
   ansible.builtin.file:
-    path: /opt/utility-container
+    path: "{{ utility_src_dir }}"
     state: directory
     owner: root
     group: root
     mode: '0755'
+    recurse: yes
+  tags:
+    - deploy-keycloak
 
-- name: Synchronize folder to remote host
-  ansible.builtin.synchronize:
-    src: keycloak
-    dest: /opt/utility-container/
-    recursive: yes
-    delete: no
 
-- name: Set ownership and permissions recursively
+- name: Fix permissions on /opt/keycloak
   ansible.builtin.file:
-    path: /opt/utility-container/
-    owner: root
-    group: root
-    mode: '0755'
+    path: "{{ utility_src_dir }}/keycloak"
+    owner: "root"
+    group: "root"
     recurse: yes
 
+- name: IDP [ Keycloak ] -> Synchronize folder to remote host
+  ansible.builtin.synchronize:
+    src: keycloak
+    dest: "{{ utility_src_dir }}/"
+    recursive: yes
+    delete: no
+  tags:
+    - deploy-keycloak
 
-- name: Pull images for Podman Compose
-  ansible.builtin.command: podman-compose pull
-  args:
-    chdir: /opt/utility-container/keycloak
 
 
 
-- name: Run Podman Compose in the project directory
+#- name: IDP [ Keycloak ] -> Synchronize folder to remote host
+#  ansible.posix.synchronize:
+#    src: "{{ item.src }}"
+#    dest: "{{ item.dest }}"
+#    recursive: yes
+#    checksum: yes
+#  with_items:
+#    - { src: "keycloak", dest: "{{ utility_src_dir }}/keycloak" }
+
+#- name: IDP [ Keycloak ] ->  Pull images for Podman Compose
+#  ansible.builtin.command: podman-compose -f docker-compose.yml pull
+#  args:
+#    chdir: "{{ utility_src_dir }}/keycloak"
+#  async: 600
+#  poll: 10
+
+- name: IDP [ Keycloak ] ->  Run Podman Compose in the project directory
   ansible.builtin.command: podman-compose up -d
   args:
-    chdir: /opt/utility-container/keycloak
+    chdir: "{{ utility_src_dir }}/keycloak"
 
 
-#- name: Run docker-compose in a specific directory
-#  community.docker.docker_compose_v2:
-#    project_src: /opt/utility-container/keycloak
-#    state: present
-#    pull: missing
-
-#- name: Run docker-compose up -d in specific directory
-#  ansible.builtin.command: docker-compose up -d
-#  args:
-#    chdir: /opt/utility-container/keycloak
-
-#- name: Fix ownership and permissions for Keycloak/Postgres data directory
-#  become: yes
-#  ansible.builtin.file:
-#    path: /opt/utility-container/keycloak/data
-#    owner: 999
-#    group: 999
-#    recurse: yes
-#    mode: '0700'

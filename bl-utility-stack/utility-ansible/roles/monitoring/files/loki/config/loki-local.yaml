@@ -1,0 +1,71 @@
+auth_enabled: false
+
+server:
+  http_listen_port: 3100
+  grpc_listen_port: 9096
+  log_level: debug
+  http_tls_config:
+    cert_file: /run/secrets/blk-cert
+    key_file: /run/secrets/blk-key
+    #client_ca_file: /run/secrets/blk-ca
+    client_auth_type: RequireNoClientCert
+
+ingester:
+  lifecycler:
+    ring:
+      kvstore:
+        store: inmemory
+      replication_factor: 1
+  chunk_idle_period: 5m
+  chunk_retain_period: 30s
+  max_transfer_retries: 0
+  wal:
+    enabled: true
+    dir: /var/loki/wal
+
+chunk_store_config:
+  max_look_back_period: 0s
+
+table_manager:
+  retention_deletes_enabled: true
+  retention_period: 7d
+
+# Storage configuration using filesystem + boltdb-shipper
+storage_config:
+  boltdb_shipper:
+    active_index_directory: /var/loki/index
+    cache_location: /var/loki/cache
+    shared_store: filesystem
+  filesystem:
+    directory: /var/loki/chunks
+
+# Compactor settings
+compactor:
+  working_directory: /var/loki/compactor
+  shared_store: filesystem
+
+# Limits (optional)
+limits_config:
+  enforce_metric_name: false
+  reject_old_samples: true
+  reject_old_samples_max_age: 168h
+
+# Schema config
+schema_config:
+  configs:
+    - from: 2020-10-24
+      store: boltdb-shipper
+      object_store: filesystem
+      schema: v11
+      index:
+        prefix: index_
+        period: 24h
+# Ruler (optional)
+ruler:
+  storage:
+    type: local
+    local:
+      directory: /var/loki/ruler
+  rule_path: /var/loki/rules
+  alertmanager_url: http://localhost:9093
+  enable_api: true

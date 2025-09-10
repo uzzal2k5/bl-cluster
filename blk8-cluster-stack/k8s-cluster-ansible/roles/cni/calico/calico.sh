@@ -1,1 +1,0 @@
-kubectl create -f https://docs.projectcalico.org/manifests/calico.yaml

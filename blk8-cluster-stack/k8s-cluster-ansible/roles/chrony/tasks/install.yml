@@ -1,11 +1,11 @@
-- name: Install chrony
+- name: CHRONY ->  Install chrony
   ansible.builtin.yum:
     name: chrony
     state: present
   tags:
     - blk-cluster-setup
 
-- name: Deploy chrony.conf
+- name: CHRONY -> Deploy chrony.conf
   ansible.builtin.template:
     src: chrony.conf.j2
     dest: /etc/chrony.conf
@@ -17,7 +17,7 @@
     - blk-cluster-setup
 
 
-- name: Enable and start chronyd service
+- name: CHRONY -> Enable and start chronyd service
   ansible.builtin.systemd:
     name: chronyd
     state: started
@@ -25,7 +25,7 @@
   tags:
     - blk-cluster-setup
 
-- name: Force Chrony to sync time immediately
+- name: CHRONY -> Force Chrony to sync time immediately
   command: chronyc makestep
   tags:
     - blk-cluster-setup

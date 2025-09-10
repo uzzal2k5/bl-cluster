@@ -1,5 +1,7 @@
+epel_repo_url: "https://yum.oracle.com/repo/OracleLinux/OL9/latest/x86_64/getPackage/oracle-epel-release-el9-1.1-1.el9.noarch.rpm"
 utility_package:
-  - nmap-ncat
+  - oracle-epel-release-el9
+  - nmap
   - net-tools
   - iputils
   - curl
@@ -27,6 +29,7 @@ cni_cilium_packages:
   - libbpf
 
 pip3_packages:
+  - packaging
   - kubernetes
 
 

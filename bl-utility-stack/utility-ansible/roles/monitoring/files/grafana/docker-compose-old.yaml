@@ -1,0 +1,41 @@
+version: '3.9'
+services:
+  # GRAFANA
+  grafana:
+    image: ${GRAFANA_IMG}:${GRAFANA_VERSION}
+    container_name: ${GF_NODE_NAME}
+    ports:
+      - "${GF_PORT_EXP:-3000}:3000"
+    env_file:
+      - .env
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GF_ADMIN}
+      GF_SECURITY_ADMIN_PASSWORD_FILE: ${gf_admin_pass}
+      GF_SERVER_PROTOCOL: https
+      GF_SERVER_CERT_FILE: /etc/grafana/certs/blcert.crt
+      GF_SERVER_CERT_KEY: /etc/grafana/certs/blcert.key
+      GF_DATASOURCES_DEFAULT_TLS_SKIP_VERIFY: false
+      GF_SERVER_ROOT_URL: ${GF_ROOT_URL}
+      TZ: Asia/Dhaka
+    volumes:
+      - grafana-data:/var/lib/grafana
+#      - ./certs/ssl-certs/ca.crt:/etc/grafana/certs/ca.crt:Z
+#      - ./certs/ssl-certs/blcert.crt:/etc/grafana/certs/blcert.crt:Z
+#      - ./certs/ssl-certs/blcert.key:/etc/grafana/certs/blcert.key:Z
+      - # Mount CA cert into Debian trust store
+      - ./certs/ssl-certs/ca.crt:/usr/local/share/ca-certificates/ca.crt:ro
+      - # Mount Grafana server TLS cert + key
+      - ./certs/ssl-certs:/etc/grafana/certs:ro
+      - ./provisioning:/etc/grafana/provisioning:Z
+    entrypoint: >
+      sh -c "update-ca-certificates && exec /run.sh"
+    restart: unless-stopped
+    networks:
+      - external_net
+# VOLUME
+volumes:
+  grafana-data:
+# NETWORK
+networks:
+  external_net:
+    external: true

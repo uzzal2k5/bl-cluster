@@ -1,0 +1,86 @@
+---
+# Service Account
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: "{{ ingress_service_account }}"
+  namespace: "{{ ingress_namespace }}"
+---
+# CLuster Role
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: "{{ ingress_cluster_role }}"
+rules:
+  - apiGroups: [""]
+    resources: ["nodes", "services", "endpoints", "pods", "secrets", "configmaps", "namespaces"]
+    verbs: ["get","list", "watch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses", "ingressclasses"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses/status"]
+    verbs: ["update","patch"]
+  - apiGroups: [ "discovery.k8s.io" ]
+    resources: [ "endpointslices" ]
+    verbs: [ "get","list","watch" ]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["create","patch","list","watch"]
+
+  - apiGroups: ["extensions"]
+    resources: ["ingresses"]
+    verbs: ["get", "list", "watch"]
+
+  - apiGroups: ["extensions"]
+    resources: ["ingresses/status"]
+    verbs: ["update","patch"]
+
+---
+# Cluster Role Binding
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: "{{ ingress_cluster_role_binding }}"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: "{{ ingress_cluster_role }}"
+subjects:
+  - kind: ServiceAccount
+    name: "{{ ingress_service_account }}"
+    namespace: "{{ ingress_namespace }}"
+
+---
+# Role
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: "{{ ingress_controller_role }}"
+  namespace: "{{ ingress_namespace }}"
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["create","get","update","patch"]
+  - apiGroups: ["coordination.k8s.io"]
+    resources: ["leases"]
+    verbs: ["create","get","update","patch"]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["create","patch"]
+
+---
+# Role Binding
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: "{{ ingress_controller_role_binding }}"
+  namespace: "{{ ingress_namespace }}"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: "{{ ingress_controller_role }}"
+subjects:
+  - kind: ServiceAccount
+    name: "{{ ingress_service_account }}"
+    namespace: "{{ ingress_namespace }}"

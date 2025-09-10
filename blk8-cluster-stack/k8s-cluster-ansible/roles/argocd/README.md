@@ -1,0 +1,1 @@
+Argo CD admin password is 9p6uAdrBO7IjVwcP

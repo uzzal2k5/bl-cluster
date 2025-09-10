@@ -114,3 +114,4 @@ I want to use shafiq as a remote_user and blkadmin as a deployment or configurat
 Now I want a ansible playbook and ansible
 configuration details, so that I able to do passwordless ssh using "shafiq"
 and then for sudoer permission , want to use blkadmin. Explain details point to point
+

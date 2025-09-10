@@ -1,0 +1,11 @@
+- name: ArgoCD -> ArgoCd  Playbook
+  hosts: kube_control_plane[0]
+  become: yes
+  gather_facts: yes
+  strategy: linear
+  vars_files:
+    - ../group_vars/all/main.yml
+
+  roles:
+    - ../roles/argocd
+

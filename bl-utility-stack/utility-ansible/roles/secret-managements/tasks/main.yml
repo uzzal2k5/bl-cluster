@@ -1,0 +1,11 @@
+- name:  SECRETS -> Copy bash script to remote host
+  ansible.builtin.copy:
+    src: secret-managements.sh
+    dest: /tmp/secret-managements.sh
+    mode: '0755'
+
+- name: SECRETS ->  Execute the bash script on remote host
+  ansible.builtin.command: /tmp/secret-managements.sh
+  environment:
+    PATH: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+  #ignore_errors: yes

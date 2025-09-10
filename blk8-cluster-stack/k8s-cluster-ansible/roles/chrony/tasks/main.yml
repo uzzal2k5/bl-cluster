@@ -1,12 +1,12 @@
 ---
 # roles/chrony/tasks/main.yaml
 
-- name: Install and configure Chrony
+- name: CHRONY -> Install and configure Chrony
   import_tasks: install.yml
   tags:
     - blk-cluster-setup
 
-- name: Verify Chrony (NTP) Configuration
+- name: CHRONY ->  Verify Chrony (NTP) Configuration
   import_tasks: verify.yml
   tags:
     - blk-cluster-setup

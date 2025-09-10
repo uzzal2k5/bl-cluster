@@ -1,4 +1,0 @@
----
-# OS-specific variables
-podman_config_dir: "/etc/containers"
-podman_storage_file: "/etc/containers/storage.conf"

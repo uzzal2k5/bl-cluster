@@ -61,6 +61,36 @@
     - deploy-monitoring-stack
     - deploy-prometheus
 
+
+#-----------------------------------------------
+#  SYNC LOKI SRC
+#-----------------------------------------------
+- name: DEPLOY LOKI -> Synchronize Loki to remote host
+  ansible.builtin.synchronize:
+    src: loki
+    dest: "{{ utility_src_dir }}/"
+    recursive: yes
+    delete: no
+  tags:
+    - deploy-monitoring-stack
+    - deploy-loki
+
+- name: DEPLOY LOKI -> Pull images for Loki Compose
+  ansible.builtin.command: podman-compose pull
+  args:
+    chdir: "{{ utility_src_dir }}/loki"
+  tags:
+    - deploy-monitoring-stack
+    - deploy-loki
+
+- name: DEPLOY LOKI -> Run Loki  Compose
+  ansible.builtin.command: podman-compose up -d
+  args:
+    chdir: "{{ utility_src_dir }}/loki"
+  tags:
+    - deploy-monitoring-stack
+    - deploy-loki
+
 #-----------------------------------------------
 #  SYNC GRAFANA SRC
 #-----------------------------------------------

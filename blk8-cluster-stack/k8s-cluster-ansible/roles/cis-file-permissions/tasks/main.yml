@@ -1,0 +1,101 @@
+#  ---- On Control Plane
+- name: Copy cis-kubeconfig-files-permission.sh to remote nodes
+  copy:
+    src: files/cis-kubeconfig-files-permission.sh   # Path on control node
+    dest: /usr/local/bin/cis-kubeconfig-files-permission.sh
+    mode: '0755'
+  when: inventory_hostname in  groups['kube_control_plane']
+
+- name: Execute cis-kubeconfig-files-permission.sh
+  command: /usr/local/bin/cis-kubeconfig-files-permission.sh
+  args:
+    creates: /usr/local/bin/cis_kubeconfig_files_done
+  register: cis_kubeconfig_files_result
+  ignore_errors: false
+  when: inventory_hostname in  groups['kube_control_plane']
+
+- name: CIS ->  Create a marker file after successful execution
+  file:
+    path: /usr/local/bin/cis_kubeconfig_files_done
+    state: touch
+    become: yes
+  when: "inventory_hostname in  groups['kube_worker_node'] and (cis_kubeconfig_files_result.rc | default(0)) == 0"
+
+
+#---On Control Plane
+- name: CIS -> Copy cis-pki-files-permission.sh to remote nodes
+  copy:
+    src: files/cis-pki-files-permission.sh   # Path on control node
+    dest: /usr/local/bin/cis-pki-files-permission.sh
+    mode: '0755'
+  when: inventory_hostname in  groups['kube_control_plane']
+
+- name: Execute cis-pki-files-permission.sh
+  command: /usr/local/bin/cis-pki-files-permission.sh
+  args:
+    creates: /usr/local/bin/cis-pki-files-done
+  register: cis_pki_files_result
+  ignore_errors: false
+  when: inventory_hostname in  groups['kube_control_plane']
+
+- name: Create a marker file after successful execution
+  file:
+    path: /usr/local/bin/cis-pki-files-done
+    state: touch
+  when: "inventory_hostname in  groups['kube_worker_node'] and (cis_pki_files_result.rc | default(0)) == 0"
+
+
+# Control Plane etcd data directory
+- name: CIS ->  Set etcd data directory permissions
+  ansible.builtin.file:
+    path: "{{ cis_etcd_data_dir }}"
+    owner: root
+    group: root
+    mode: "0700"
+    state: directory
+  when: inventory_hostname in  groups['kube_control_plane']
+
+
+# CNI plugin files (applies to all nodes)
+#- name: Set CNI plugin file permissions
+#  ansible.builtin.file:
+#    path: "{{ item }}"
+#    owner: root
+#    group: root
+#    mode: "0600"
+#  loop: "{{ cis_cni_files }}"
+#  when: cis_manage_cni | bool
+
+- name: CIS -> Set CNI plugin file permissions
+  ansible.builtin.file:
+    path: "{{ item }}"
+    owner: root
+    group: root
+    mode: '0644'
+  loop: "{{ lookup('fileglob', 'cis_cni_files', wantlist=True) }}"
+  when: lookup('fileglob', '"{{ cis_cni_files }}"', wantlist=True) | length > 0
+
+# Worker Node
+
+- name: Copy cis-worker-files-permission.sh to remote nodes
+  copy:
+    src: files/cis-worker-files-permission.sh
+    dest: /usr/local/bin/cis-worker-files-permission.sh
+    mode: '0755'
+  when: inventory_hostname in  groups['kube_worker_node']
+
+- name: Execute cis-worker-files-permission.sh
+  command: /usr/local/bin/cis-worker-files-permission.sh
+  args:
+    creates: /usr/local/bin/cis_worker_files_done
+  register: cis_worker_files_result
+  ignore_errors: false
+  when: inventory_hostname in  groups['kube_worker_node']
+
+- name: Create a marker file after successful execution
+  file:
+    path: /usr/local/bin/cis_worker_files_done
+    state: touch
+  when: "inventory_hostname in  groups['kube_worker_node'] and (cis_worker_files_result.rc | default(0)) == 0"
+
+
