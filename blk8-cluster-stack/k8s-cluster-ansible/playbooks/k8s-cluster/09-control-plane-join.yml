@@ -5,6 +5,6 @@
     - ../../group_vars/all.yml
   tasks:
     - name: Include kubeadm role for joining control-plane nodes
-      include_tasks: ../../roles/kubeadm/tasks/join-control-plane-nodes.yml
+      include_tasks: ../../roles/k8s-cluster/kubeadm/tasks/join-control-plane-nodes.yml
       vars:
         kube_cert_dir: "/etc/kubernetes/pki"

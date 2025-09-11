@@ -6,4 +6,4 @@
   vars_files:
     - ../../group_vars/all/main.yml
   roles:
-    - role: private-registry
+    - role: k8s-cluster/private-registry

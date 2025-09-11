@@ -5,6 +5,6 @@
   strategy: free
   vars_files:
     - ../../group_vars/all/main.yml
-    - ../../roles/containerd/vars/containerd-vars.yml
+    - ../../roles/k8s-cluster/containerd/vars/containerd-vars.yml
   roles:
-    - role: containerd
+    - role: k8s-cluster/containerd

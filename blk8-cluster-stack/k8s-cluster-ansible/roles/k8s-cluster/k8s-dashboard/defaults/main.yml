@@ -1,0 +1,34 @@
+dashboard_namespace: "kubernetes-dashboard"
+dashboard_name: "kubernetes-dashboard-v2"
+dashboard_image: "kubernetesui/dashboard:v2.7.0"
+dashboard_replicas: 1
+
+# RBAC: "namespaced" (recommended) or "cluster-admin" (less secure, full cluster access)
+dashboard_rbac_mode: "namespaced"
+
+# TLS secret configuration
+cert_temp_dir: /tmp/k8s-dashboard/certs
+tls_secret_name: "kubernetes-dashboard-tls"
+
+# Provide certificate, key, and CA files (absolute path or relative to role)
+tls_ca_file: "{{ cert_temp_dir }}/ca.crt"
+tls_cert_file: "{{ cert_temp_dir }}/blcert.crt"
+tls_key_file: "{{ cert_temp_dir }}/blcert.key"
+
+# Ingress options (optional, set enable_ingress: true if needed)
+enable_ingress: false
+ingress_host: "k8sdash.banglalink.net"
+ingress_annotations: {}
+
+# Service type: ClusterIP (default for on-prem), LoadBalancer (for cloud)
+service_type: "ClusterIP"
+
+# Optionally use cert-manager instead of static cert files
+use_cert_manager: false
+cert_manager_issuer_kind: "ClusterIssuer"
+cert_manager_issuer_name: "letsencrypt-prod"
+
+# Extra pod specifications (tolerations, nodeSelector, resources)
+pod_node_selector: {}
+pod_tolerations: []
+pod_resources: {}

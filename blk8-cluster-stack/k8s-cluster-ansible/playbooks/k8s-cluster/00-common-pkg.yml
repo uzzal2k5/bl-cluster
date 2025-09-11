@@ -7,4 +7,4 @@
     - ../../group_vars/all/main.yml
 
   roles:
-    - role: common/pkg
+    - role: k8s-cluster/common/pkg

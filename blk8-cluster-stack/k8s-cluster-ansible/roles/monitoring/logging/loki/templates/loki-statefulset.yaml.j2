@@ -1,10 +1,12 @@
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: {{ loki_release_name }}
-  namespace: {{ loki_namespace }}
+  name: "{{ loki_release_name }}"
+  namespace: "{{ loki_namespace }}"
   labels:
-    {{ loki_labels | to_nice_yaml(indent=4) | indent(4) }}
+    {% for k, v in loki_labels.items() %}
+    {{ k }}: "{{ v }}"
+    {% endfor %}
 spec:
   replicas: {{ loki_replica_count }}
   selector:
@@ -17,28 +19,28 @@ spec:
         app: loki
     spec:
       containers:
-      - name: loki
-        image: {{ loki_image }}
-        args:
-          - -config.file=/etc/loki/config/config.yaml
-        ports:
-          - containerPort: 3100
-            name: http
-        volumeMounts:
-          - name: config
-            mountPath: /etc/loki/config
-          - name: data
-            mountPath: /var/loki
+        - name: loki
+          image: "{{ loki_image }}"
+          args:
+            - -config.file=/etc/loki/config/config.yaml
+          ports:
+            - containerPort: 3100
+              name: http
+          volumeMounts:
+            - name: config
+              mountPath: /etc/loki/config
+            - name: data
+              mountPath: /var/loki
       volumes:
         - name: config
           configMap:
             name: loki-config
   volumeClaimTemplates:
-  - metadata:
-      name: data
-    spec:
-      accessModes: [ "ReadWriteOnce" ]
-      storageClassName: {{ loki_storage_class }}
-      resources:
-        requests:
-          storage: {{ loki_storage_size }}
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: "{{ loki_storage_class }}"
+        resources:
+          requests:
+            storage: "{{ loki_storage_size }}"

@@ -1,71 +1,120 @@
-#Tested Playbook
-# ------------------------------------- SSH Setup ----------------------------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/ssh-setup.yml --ask-pass
-# ------------------------------------- SSH Setup ----------------------------------------------------------------------
+#!/usr/bin/env bash
+# Packages:
+brew install hudochenkov/sshpass/sshpass
+
+# Encrypt it with Vault:
+ansible-vault encrypt group_vars/all/vault.yml
+ansible-vault decrypt group_vars/all/vault.yml
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/ansiuser/create-ansiuser.yml --ask-vault-pass
+ansible all -i inventory/bldr-prod/hosts.yml -m ping --vault-password-file .vault_pass.txt
+
+
+#---INITIAL-------------------------------------------------------------------------------------------------------------
+ansible all -i inventory/bldr-prod/hosts.yml -m ping
+ansible all -i inventory/bldr-prod/hosts.yml -m ping
+ansible-playbook -i inventory/bldr-prod/hosts.yml -m command -a "whoami" --become
 ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/check-connectivity.yml
+ansible-playbook -i inventory/bldr-prod/hosts.yml   playbooks/ansible_user/create-cluster-user.yml
 
-# -------------------------------------Common PKG-----------------------------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/00-common-pkg.yml -t blk-cluster-setup
-# ------------------------------------- Common Preparation--------------------------------------------------------------
-ansible-playbook   -i inventory/bldr-prod/hosts.yml   playbooks/01-common-preparation.yml -t blk-cluster-setup
 
-# ------------------------------------- Chrony (NTP) -------------------------------------------------------------------
-ansible-playbook   -i inventory/bldr-prod/hosts.yml   playbooks/02-chrony-config.yml -t blk-cluster-setup
+#--- Dry Run Playbook Example ------------------------------------------------------------------------------------------
+ansible-playbook   -i inventory/< env_name >/hosts.yml   playbooks/[ playbook ].yml --check
 
-# -------------------------------------Containerd-----------------------------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/03-containerd.yml -t blk-cluster-setup
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/03-containerd.yml -t containerd-install-and-config
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/03-containerd.yml -t containerd-install
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/03-containerd.yml -t containerd-config
-# -------------------------------------etcd-----------------------------------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/02-setup-etcd.yml -t etcd-install
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/02-setup-etcd.yml -t generate-etcd-ssl-certificate
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/02-setup-etcd.yml -t etcd-config
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/02-setup-etcd.yml -t etcd-install-and-config
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/02-setup-etcd.yml -t etcd-cluster-validate
-# -------------------------------------kubernetes pkg-------------------------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/04-kubernetes-pkg.yml -t blk-cluster-setup
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/04-kubernetes-pkg.yml -t install-kubernetes-pkg
-# -------------------------------------kubelet config-------------------------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/05-kubelet-config.yml -t blk-cluster-setup
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/05-kubelet-config.yml -t kubelet-config
+#--- Debug Ansible -----------------------------------------------------------------------------------------------------
+ANSIBLE_DEBUG=true ansible-playbook -i inventory/< env_name >/hosts.yml playbooks/[ playbook ].yml --ask-become-pass -vvv
 
-# -------------------------------------Control Plane LB-----------------------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/06-control-plane-lb.yml -t blk-cluster-setup
 
-# -------------------------------------Control Plane (kubeadm init)-----------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/07-control-plane-init.yml -t blk-cluster-setup
 
-# -------------------------------------CNI ( cilium)-----------------------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/09-cni-configure.yml -t blk-cluster-setup
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/09-cni-configure.yml -t cni-cilium-deploy
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/09-cni-configure.yml -t cni-cilium-hosts-config
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/00-common-pkg.yml -t cni-cilium-packages
-
-# -------------------------------------Control Plane Join ( )-----------------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/control-plane-join.yml -t blk-cluster-setup
-
-# -------------------------------------Worker Join ( )-----------------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/08-kube-worker-join.yml -t blk-cluster-setup
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/08-kube-worker-join.yml -t set-node-roles
-
-# -------------------------------------RBAC ( )-----------------------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/10-rbac-configure.yml -t blk-cluster-setup
-
-# -------------------------------------CLuster Setup ( )-----------------------------------------------------------------
+# BUILD CLUSTER ********************************************************************************************************
+# --- CLuster Setup ( )-------------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/cluster-build.yml -t blk-cluster-setup
 
-# -------------------------------------RESET (kubeadm )-----------------------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/99-cleanup.yml
+
+# ROLE BASIS PLAYBOOKS *************************************************************************************************
+# --- SSH Setup --------------------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/ssh/ssh-setup.yml --ask-pass
+# --- SSH Connectivity Check -------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/ssh/check-connectivity.yml
 
 
-# -------------------------------------NODE Exporter ( )-----------------------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/00-node-exporter.yml
+# K8S CLUSTER PLAYBOOKS ************************************************************************************************
+# --- Common PKG--------------------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/00-common-pkg.yml
+
+# --- Common Preparation------------------------------------------------------------------------------------------------
+ansible-playbook   -i inventory/bldr-prod/hosts.yml   playbooks/k8s-cluster/01-common-preparation.yml
+
+# --- Chrony (NTP) -----------------------------------------------------------------------------------------------------
+ansible-playbook   -i inventory/bldr-prod/hosts.yml   playbooks/k8s-cluster/02-chrony-config.yml
+
+# --- Private Registry--------------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/03-private-registry.yml
+
+# --- Containerd--------------------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/04-containerd.yml
+
+# --- etcd [EXTERNAL ETCD CLUSTER ]-------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/etcd-cluster.yml
+
+# --- kubelet config----------------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/05-kubelet-config.yml
+
+# --- Control Plane LB--------------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/06-control-plane-lb.yml
+
+# --- kubernetes pkg----------------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/07-kubernetes-pkg.yml
+
+# --- Control Plane (kubeadm init)--------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/08-control-plane-init.yml
+
+# --- Control Plane Join ( )--------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/09-control-plane-join.yml
+
+# --- Worker Join ( )---------------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/10-kube-worker-join.yml
+
+# ---CNI ( cilium)------------------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/11-cni-configure.yml
+
+# --- CIS Permission ( )------------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/12-cis-file-permissions.yml
+
+# --- Ingress Controller [ Nginx Ingress ] -----------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/13-ingress-controller.yml
+
+# --- RBAC ( )----------------------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/k8s-cluster/14-rbac-configure.yml
+
+# --- Firewall [ Firewalld ]--------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/15-firewall-configure.yml
 
 
-# -------------------------------------CIS Permission ( )--------------------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/cis_file_permissions.yml
+# --- RBAC ( )----------------------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/16-k8s-dashboard.yml
 
 
-# -------------------------------------Firewalld ( )--------------------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/00-firewall-configure.yml
+
+# MONITORING ***********************************************************************************************************
+# --- NODE Exporter ( Prometheus )--------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/monitoring/00-node-exporter.yml
+
+# --- STATE METRICS ( KSM)----------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/monitoring/01-kubernetes-state-metrics.yml
+
+# --- Loki [ Grafana Loki ]---------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/monitoring/02-loki.yml
+
+# --- Promtail [ Promtail ]---------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/monitoring/02-promtail.yml
+
+
+# CICD *****************************************************************************************************************
+# --- ArgoCD ( )--------------------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/cicd/00-argocd.yml
+
+
+
+# CLEANUP **************************************************************************************************************
+# --- RESET (kubeadm )--------------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/cleanup/99-cleanup.yml

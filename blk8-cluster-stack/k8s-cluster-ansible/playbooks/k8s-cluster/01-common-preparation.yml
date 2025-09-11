@@ -4,6 +4,6 @@
   strategy: free
   vars_files:
     - ../../group_vars/all.yml
-    - ../../roles/common/preparation/vars/preparation-vars.yml
+    - ../../roles/k8s-cluster/common/preparation/vars/preparation-vars.yml
   roles:
-    - role: common/preparation
+    - role: k8s-cluster/common/preparation

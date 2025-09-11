@@ -4,7 +4,7 @@
   vars_files:
     - ../../group_vars/all/main.yml
   roles:
-    - role: cis-file-permissions
+    - role: k8s-cluster/cis-file-permissions
 #
 #
 #- name: Audit CIS Kubernetes file permissions

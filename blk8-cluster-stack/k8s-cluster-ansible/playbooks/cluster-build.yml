@@ -66,10 +66,14 @@
 - name: MONITORING -> Install Promtail
   import_playbook: monitoring/03-promtail.yml
 
-#  CLUSTER FIREWALL
-- name: K8S CLUSTER -> Install Firewalld nftables
-  import_playbook: k8s-cluster/14-firewall-configure.yml
-
 # CONFIGURE RBAC TO PROVIDE ACCESS TO CLUSTER
 #- name: Configure RBAC ( RBAC Role )
-#  import_playbook: k8s-cluster/15-rbac-configure.yml
+#  import_playbook: k8s-cluster/14-rbac-configure.yml
+
+#  CLUSTER FIREWALL
+- name: K8S CLUSTER -> Install Firewalld nftables
+  import_playbook: k8s-cluster/15-firewall-configure.yml
+
+# DASHBOARD
+- name: Kubernetes Dashboard
+  import_playbook: k8s-cluster/16-k8s-dashboard.yml

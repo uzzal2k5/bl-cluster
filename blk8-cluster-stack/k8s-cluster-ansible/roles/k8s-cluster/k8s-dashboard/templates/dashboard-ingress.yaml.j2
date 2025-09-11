@@ -1,0 +1,27 @@
+{% if enable_ingress %}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ dashboard_name }}-ingress
+  namespace: "{{ dashboard_namespace }}"
+  annotations:
+    {% for k, v in ingress_annotations.items() %}
+    {{ k }}: "{{ v }}"
+    {% endfor %}
+spec:
+  tls:
+    - hosts:
+      - {{ ingress_host }}
+      secretName: "{{ tls_secret_name }}"
+  rules:
+    - host: {{ ingress_host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ dashboard_name }}
+                port:
+                  number: 443
+{% endif %}

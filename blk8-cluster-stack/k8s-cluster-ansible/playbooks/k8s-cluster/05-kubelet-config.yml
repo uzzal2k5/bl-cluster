@@ -5,7 +5,7 @@
   strategy: free
   vars_files:
     - ../../group_vars/all.yml
-    - ../../roles/kubelet-config/pkg/vars/common-vars.yml
+    - ../../roles/k8s-cluster/kubelet-config/pkg/vars/common-vars.yml
   roles:
-    - role: kubelet-config
+    - role: k8s-cluster/kubelet-config
 

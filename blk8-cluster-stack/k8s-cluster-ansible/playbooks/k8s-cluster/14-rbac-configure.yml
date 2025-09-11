@@ -4,4 +4,4 @@
   become: true
   tasks:
     - name: RBAC
-      include_tasks: ../../roles/rbac/tasks/apply-rbac.yml
+      include_tasks: ../../roles/k8s-cluster/rbac/tasks/apply-rbac.yml

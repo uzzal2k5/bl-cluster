@@ -1,0 +1,8 @@
+---
+galaxy_info:
+  role_name: k8s-dashboard-secure
+  author: Md Shafiqul Islam; uzzal2k5@gmail.com
+  description: Secure Kubernetes Dashboard deployment (TLS + RBAC) without granting cluster-admin by default.
+  license: MIT
+  min_ansible_version: 2.11
+dependencies: []

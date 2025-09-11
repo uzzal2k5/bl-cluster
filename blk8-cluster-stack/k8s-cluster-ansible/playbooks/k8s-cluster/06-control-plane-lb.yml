@@ -3,5 +3,5 @@
   become: true
   strategy: linear
   roles:
-    - role: control-plane-lb/haproxy
+    - role: k8s-cluster/control-plane-lb/haproxy
 

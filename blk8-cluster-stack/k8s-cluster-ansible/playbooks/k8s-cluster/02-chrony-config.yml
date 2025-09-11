@@ -5,6 +5,6 @@
   strategy: free
   vars_files:
     - ../../group_vars/all.yml
-    - ../../roles/chrony/vars/chrony-vars.yml
+    - ../../roles/k8s-cluster/chrony/vars/chrony-vars.yml
   roles:
-    - role: chrony
+    - role: k8s-cluster/chrony

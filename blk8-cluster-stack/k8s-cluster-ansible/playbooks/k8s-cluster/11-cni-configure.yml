@@ -8,8 +8,8 @@
     - community.kubernetes
   vars_files:
     - ../../group_vars/all.yml
-    - ../../roles/cni/cilium/vars/cilium-vars.yml
+    - ../../roles/k8s-cluster/cni/cilium/vars/cilium-vars.yml
   roles:
-    - role: cni/cilium
+    - role: k8s-cluster/cni/cilium
 
 

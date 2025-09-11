@@ -16,7 +16,7 @@ schema_config:
   configs:
   - from: 2025-01-01
     store: boltdb-shipper
-    object_store: {{ loki_backend }}
+    object_store: "{{ loki_backend }}"
     schema: v12
     index:
       prefix: index_
@@ -30,14 +30,14 @@ storage_config:
   boltdb_shipper:
     active_index_directory: /var/loki/index
     cache_location: /var/loki/cache
-    shared_store: {{ loki_backend }}
+    shared_store: "{{ loki_backend }}"
 
 compactor:
   working_directory: /var/loki/compactor
-  shared_store: {{ loki_backend }}
+  shared_store: "{{ loki_backend }}"
   retention_enabled: true
   retention_delete_delay: 2h
-  retention_period: {{ loki_retention_period }}
+  retention_period: "{{ loki_retention_period }}"
 
 limits_config:
-  retention_period: {{ loki_retention_period }}
+  retention_period: "{{ loki_retention_period }}"
