@@ -1,0 +1,9 @@
+- name: Configure Private Registry [Image Pull]
+  hosts: all
+  become: true
+  gather_facts: yes
+  strategy: free
+  vars_files:
+    - ../../group_vars/all/main.yml
+  roles:
+    - role: private-registry

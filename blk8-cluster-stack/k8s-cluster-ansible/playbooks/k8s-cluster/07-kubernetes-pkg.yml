@@ -1,0 +1,11 @@
+---
+- name: Install  Kubernetes PKG
+  hosts: kube_control_plane:kube_worker_node
+  become: true
+  strategy: free
+  vars_files:
+    - ../../group_vars/all.yml
+    - ../../roles/kubernetes-pkg/vars/kubernetes-vars.yml
+  roles:
+    - role: kubernetes-pkg
+

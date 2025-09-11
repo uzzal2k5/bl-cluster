@@ -1,0 +1,10 @@
+- name: Install etcd from official binaries
+  hosts: etcd_cluster
+  become: true
+  strategy: free
+  gather_facts: yes
+  vars_files:
+    - ../../group_vars/all.yml
+  roles:
+    - role: etcd
+

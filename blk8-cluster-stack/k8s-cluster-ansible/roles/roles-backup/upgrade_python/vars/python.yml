@@ -1,6 +1,0 @@
----
-python_version: "3.13.0"
-python_src_url: "https://www.python.org/ftp/python/{{ python_version }}/Python-{{ python_version }}.tgz"
-python_src_dest: "/usr/src/Python-{{ python_version }}.tgz"
-python_src_dir: "/usr/src/Python-{{ python_version }}"
-python_bin_path: "/usr/local/bin/python{{ python_version.split('.')[0] }}.{{ python_version.split('.')[1] }}"

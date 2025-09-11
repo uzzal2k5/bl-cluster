@@ -1,0 +1,9 @@
+---
+loki_namespace: monitoring
+loki_release_name: loki
+loki_storage_class: "loki-storage-class"
+loki_storage_size: "20Gi"
+loki_replica_count: 1
+loki_retention_period: "7d"
+loki_backend: "filesystem"
+loki_image: "grafana/loki:3.2.0"

@@ -1,0 +1,8 @@
+---
+- name: Restart Loki
+  kubernetes.core.k8s:
+    api_version: apps/v1
+    kind: StatefulSet
+    namespace: "{{ loki_namespace }}"
+    name: "{{ loki_release_name }}"
+    state: present

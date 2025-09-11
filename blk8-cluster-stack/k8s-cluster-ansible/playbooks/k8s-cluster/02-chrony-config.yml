@@ -1,0 +1,10 @@
+---
+- name: Install and Configure Containerd
+  hosts: all
+  become: true
+  strategy: free
+  vars_files:
+    - ../../group_vars/all.yml
+    - ../../roles/chrony/vars/chrony-vars.yml
+  roles:
+    - role: chrony

@@ -1,0 +1,11 @@
+- name: STATE METRICS -> Kubernetes State Metrics Playbook
+  hosts: kube_control_plane[0]
+  become: true
+  gather_facts: yes
+  strategy: free
+  vars_files:
+    - ../../group_vars/all/main.yml
+  roles:
+    - role: monitoring/kube-state-metrics
+
+

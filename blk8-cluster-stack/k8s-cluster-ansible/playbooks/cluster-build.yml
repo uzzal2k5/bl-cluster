@@ -1,63 +1,75 @@
 ---
-- name: Check SSH Connectivity
-  import_playbook: check-connectivity.yml
+# CHECK & VALIDATE SSH CONNECTION - [ NODES ]
+- name:  SSH -> Check Connectivity
+  import_playbook: ssh/check-connectivity.yml
 
-- name: Run Common Setup - PKG
-  import_playbook: 00-common-pkg.yml
+# PREPARE NODES & CONFIGURE K8S CLUSTER
+- name: K8S CLUSTER -> Run Common Setup - PKG
+  import_playbook: k8s-cluster/00-common-pkg.yml
 
-- name: Run Common Preparation
-  import_playbook: 01-common-preparation.yml
+- name: K8S CLUSTER -> Run Common Preparation
+  import_playbook: k8s-cluster/01-common-preparation.yml
 
-- name: Run Chrony Configuration
-  import_playbook: 02-chrony-config.yml
+- name: K8S CLUSTER -> Run Chrony Configuration
+  import_playbook: k8s-cluster/02-chrony-config.yml
 
-#- name: Configure Private Registry
-#  import_playbook: 00-private-registry.yml
+#- name: K8S CLUSTER -> Configure Private Registry
+#  import_playbook: k8s-cluster/03-private-registry.yml
 
-- name: Install Containerd PKG
-  import_playbook: 03-containerd.yml
+- name: K8S CLUSTER -> Install Containerd PKG
+  import_playbook: k8s-cluster/04-containerd.yml
 
-- name: Install Kubernetes PKG
-  import_playbook: 04-kubernetes-pkg.yml
+- name: K8S CLUSTER -> Install Kubernetes PKG
+  import_playbook: k8s-cluster/05-kubernetes-pkg.yml
 
-- name: Configure kubelet
-  import_playbook: 05-kubelet-config.yml
+- name: K8S CLUSTER -> Configure kubelet
+  import_playbook: k8s-cluster/06-kubelet-config.yml
 
-- name: Configure Load Balancer (HAProxy)
-  import_playbook: 06-control-plane-lb.yml
+- name: K8S CLUSTER -> Configure Load Balancer (HAProxy)
+  import_playbook: k8s-cluster/07-control-plane-lb.yml
 
-- name: Control Plane Init (kubeadm init)
-  import_playbook: 07-control-plane-init.yml
+- name: K8S CLUSTER -> Control Plane Init (kubeadm init)
+  import_playbook: k8s-cluster/08-control-plane-init.yml
 
-- name: Control Plane Join (kubeadm CP join)
-  import_playbook: control-plane-join.yml
+- name: K8S CLUSTER -> Control Plane Join (kubeadm CP join)
+  import_playbook: k8s-cluster/09-control-plane-join.yml
 
 - name: Kubernetes Worker Join (kube Worker  join)
-  import_playbook: 08-kube-worker-join.yml
+  import_playbook: k8s-cluster/10-kube-worker-join.yml
 
-- name: Configure CNI ( CNI -> Cilium )
-  import_playbook: 09-cni-configure.yml
+# CNI - CILIUM - [ NOT RUN KUBE_PROXY ]
+- name: K8S CLUSTER -> Configure CNI ( CNI -> Cilium )
+  import_playbook: k8s-cluster/11-cni-configure.yml
 
-- name: CIS Benchmark Check
-  import_playbook: cis_file_permissions.yml
+# SET FILE PERMISSION BASED ON CIS -
+- name: K8S CLUSTER -> CIS Benchmark Check
+  import_playbook: k8s-cluster/12-cis-file-permissions.yml
 
-- name: Install Node-Exporter
-  import_playbook: 00-node-exporter.yml
+# CLUSTER INGRESS CONTROLLER
+- name: K8S CLUSTER -> Ingress Controller
+  import_playbook: k8s-cluster/13-ingress-controller.yml
 
-- name: Install kubernetes state metrics
-  import_playbook: 00-kubernetes-state-metrics.yml
+# ArgoCD - CICD
+- name: CICD -> Install ArgoCD
+  import_playbook: cicd/00-argocd.yml
 
-- name: Ingress Controller
-  import_playbook: 00-ingress-controller.yml
+# MONITORING ENABLE
+- name: MONITORING -> Install Node-Exporter
+  import_playbook: monitoring/00-node-exporter.yml
 
-- name: Install ArgoCD
-  import_playbook: 00-argocd.yml
+- name: MONITORING -> Install kubernetes state metrics
+  import_playbook: monitoring/01-kubernetes-state-metrics.yml
 
-- name: Install Promtail
-  import_playbook: 00-promtail.yml
+- name: MONITORING -> Install Promtail
+  import_playbook: monitoring/02-promtail.yml
 
-- name: Install Firewalld nftables
-  import_playbook: 00-firewall-configure.yml
+- name: MONITORING -> Install Promtail
+  import_playbook: monitoring/03-promtail.yml
 
+#  CLUSTER FIREWALL
+- name: K8S CLUSTER -> Install Firewalld nftables
+  import_playbook: k8s-cluster/14-firewall-configure.yml
+
+# CONFIGURE RBAC TO PROVIDE ACCESS TO CLUSTER
 #- name: Configure RBAC ( RBAC Role )
-#  import_playbook: 10-rbac-configure.yml
+#  import_playbook: k8s-cluster/15-rbac-configure.yml

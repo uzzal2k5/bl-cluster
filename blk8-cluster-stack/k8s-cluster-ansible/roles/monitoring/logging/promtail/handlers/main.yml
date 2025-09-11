@@ -1,0 +1,8 @@
+---
+- name: Restart Promtail
+  kubernetes.core.k8s:
+    api_version: apps/v1
+    kind: DaemonSet
+    namespace: "{{ promtail_namespace }}"
+    name: "{{ promtail_release_name }}"
+    state: present

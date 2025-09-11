@@ -1,0 +1,15 @@
+---
+- name: Deploy CNI [ Cilium ] in Kubernetes
+  hosts: kube_control_plane:kube_worker_node
+  become: true
+  strategy: linear
+  gather_facts: true
+  collections:
+    - community.kubernetes
+  vars_files:
+    - ../../group_vars/all.yml
+    - ../../roles/cni/cilium/vars/cilium-vars.yml
+  roles:
+    - role: cni/cilium
+
+

@@ -1,0 +1,3 @@
+---
+promtail_labels:
+  app: promtail

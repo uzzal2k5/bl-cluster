@@ -1,0 +1,28 @@
+---
+- name: Ensure namespace exists
+  kubernetes.core.k8s:
+    api_version: v1
+    kind: Namespace
+    name: "{{ loki_namespace }}"
+    state: present
+
+- name: Create Loki StorageClass
+  kubernetes.core.k8s:
+    state: present
+    src: "{{ role_path }}/files/loki-storageclass.yaml"
+
+- name: Apply Loki ConfigMap
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'loki-config.yaml.j2') | from_yaml }}"
+  notify: Restart Loki
+
+- name: Deploy Loki StatefulSet
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'loki-statefulset.yaml.j2') | from_yaml }}"
+
+- name: Deploy Loki Service
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'loki-service.yaml.j2') | from_yaml }}"

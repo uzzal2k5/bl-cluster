@@ -1,9 +1,0 @@
-
-- name: Generate CFSSL Kubernetes Certificates
-  hosts: kube_control_plane
-  become: yes
-  vars_files:
-    - ../roles/cfssl-certs/vars/main.yml
-  roles:
-    - cfssl-certs
-

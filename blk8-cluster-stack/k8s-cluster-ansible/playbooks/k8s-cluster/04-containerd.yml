@@ -1,0 +1,10 @@
+---
+- name: Install and Configure Containerd
+  hosts: kube_control_plane:kube_worker_node
+  become: true
+  strategy: free
+  vars_files:
+    - ../../group_vars/all/main.yml
+    - ../../roles/containerd/vars/containerd-vars.yml
+  roles:
+    - role: containerd

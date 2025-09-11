@@ -1,6 +1,0 @@
-etcd_version: v3.5.14
-etcd_repo: "https://github.com/etcd-io/etcd.git"
-etcd_src_dir: /usr/local/src/etcd
-etcd_bin_dir: /usr/local/bin
-etcd_data_dir: /var/lib/etcd
-etcd_cluster_name: "bldr-etcd-cluster"

@@ -1,7 +1,0 @@
-- name: Configure Control Plane LB -> HAProxy
-  hosts: control_plane_lb
-  become: yes
-  strategy: linear
-  roles:
-    - role: control-plane-lb/haproxy
-

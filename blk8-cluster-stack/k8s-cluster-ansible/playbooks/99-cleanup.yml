@@ -1,4 +1,0 @@
-- hosts: kube_control_plane:kube_worker_node
-  become: yes
-  roles:
-    - role: reset
