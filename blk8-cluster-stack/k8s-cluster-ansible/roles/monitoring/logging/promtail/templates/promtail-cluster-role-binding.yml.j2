@@ -1,0 +1,16 @@
+---
+# ----------------------------------------
+# Promtail ClusterRoleBinding
+# ----------------------------------------
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ promtail_clusterrolebinding_name | default('promtail') }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ promtail_clusterrole_name | default('promtail') }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ promtail_serviceaccount_name | default('promtail') }}
+    namespace: {{ promtail_namespace | default('logging') }}

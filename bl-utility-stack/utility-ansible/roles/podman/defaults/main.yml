@@ -29,7 +29,7 @@ podman_storage_file: "/etc/containers/storage.conf"
 # Portainer settings
 portainer_data_dir: "/opt/portainer/data"
 portainer_image: "portainer/portainer-ce:2.33.1"
-portainer_hostname: blidp.banglalink.net
+portainer_hostname: cmvolutility01.banglalink.net
 
 # SSL settings
 portainer_ssl_cert_dir: "/opt/portainer/certs"

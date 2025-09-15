@@ -20,4 +20,4 @@ ansible-playbook -i inventory/utility-drprod/hosts.yml playbooks/00-deploy-monit
 
 ansible-playbook -i inventory/utility-drprod/hosts.yml playbooks/00-deploy-jenkins.yml
 #--------------SETUP UTILITY SERVER---------------
-ansible-playbook -i inventory/utility-drprod/hosts.yml playbooks/setup-utility-drprod-stack.yml
+ansible-playbook -i inventory/utility-drprod/hosts.yml playbooks/setup-utility-stack.yml

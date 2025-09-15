@@ -106,7 +106,7 @@ ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/monitoring/01-kubern
 ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/monitoring/02-loki.yml
 
 # --- Promtail [ Promtail ]---------------------------------------------------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/monitoring/02-promtail.yml
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/monitoring/03-promtail.yml
 
 
 # CICD *****************************************************************************************************************

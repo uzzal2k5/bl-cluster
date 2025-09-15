@@ -1,0 +1,105 @@
+- name: Install HAProxy
+  ansible.builtin.package:
+    name: haproxy
+    state: present
+  tags:
+    - blk-cluster-setup
+
+- name: Install Keepalived
+  ansible.builtin.package:
+    name: keepalived
+    state: present
+  tags:
+    - blk-cluster-setup
+
+- name: Enable non-local IP binding
+  sysctl:
+    name: net.ipv4.ip_nonlocal_bind
+    value: 1
+    state: present
+    reload: yes
+  tags:
+    - blk-cluster-setup
+
+- name: Ensure /run/haproxy directory exists
+  file:
+    path: /run/haproxy
+    state: directory
+    mode: '0750'
+  tags:
+    - blk-cluster-setup
+
+- name: Template HAProxy config
+  ansible.builtin.template:
+    src: haproxy.cfg.j2
+    dest: /etc/haproxy/haproxy.cfg
+    owner: root
+    group: root
+    mode: '0644'
+    force: yes
+  tags:
+    - blk-cluster-setup
+
+- name: Ensure HAProxy config ends with newline
+  lineinfile:
+    path: /etc/haproxy/haproxy.cfg
+    line: ""
+    insertafter: EOF
+    state: present
+  tags:
+    - blk-cluster-setup
+
+- name: Check HAProxy configuration syntax
+  command: haproxy -c -f /etc/haproxy/haproxy.cfg
+  register: haproxy_check
+  failed_when: haproxy_check.rc != 0
+  changed_when: false
+  tags:
+    - blk-cluster-setup
+
+
+- name: Template Keepalived config
+  ansible.builtin.template:
+    src: keepalived.conf.j2
+    dest: /etc/keepalived/keepalived.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify:
+    - Restart Keepalived
+  tags:
+    - blk-cluster-setup
+
+- name: Ensure Keepalived is running and enabled
+  ansible.builtin.service:
+    name: keepalived
+    state: started
+    enabled: true
+  tags:
+    - blk-cluster-setup
+
+- name: Ensure HAProxy is running and enabled
+  ansible.builtin.service:
+    name: haproxy
+    state: started
+    enabled: true
+    daemon_reload: yes
+  notify:
+    - Reload HAProxy
+  tags:
+    - blk-cluster-setup
+
+- name: Verify HAProxy service is running
+  systemd:
+    name: haproxy
+    state: started
+    enabled: yes
+  register: haproxy_status
+  tags:
+    - blk-cluster-setup
+
+- name: Debug HAProxy status
+  debug:
+    msg: "HAProxy service is {{ 'running' if haproxy_status.status.ActiveState == 'active' else 'not running' }}"
+  tags:
+    - blk-cluster-setup

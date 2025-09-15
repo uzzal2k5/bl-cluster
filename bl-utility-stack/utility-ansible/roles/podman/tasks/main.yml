@@ -96,6 +96,7 @@
     owner: root
     group: root
     mode: '0755'
+  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
 
 # Create Portainer Data Directory
 - name: Ensure Portainer SSL certificate directory exists
@@ -103,29 +104,35 @@
     path: "{{ portainer_ssl_cert_dir }}"
     state: directory
     mode: '0755'
+  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
+
 
 - name: Copy portainer.crt
   ansible.builtin.copy:
     src: portainer.crt
     dest: "{{ portainer_ssl_cert_dir }}/portainer.crt"
     mode: '0644'
+  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
 
 - name: Copy portainer.key
   ansible.builtin.copy:
     src: portainer.key
     dest: "{{ portainer_ssl_cert_dir }}/portainer.key"
     mode: '0600'
+  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
 
 - name: Copy ca.crt
   ansible.builtin.copy:
     src: ca.crt
     dest: "{{ portainer_ssl_cert_dir }}/ca.crt"
     mode: '0644'
+  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
 
 - name: Pull Portainer image
   containers.podman.podman_image:
     name: "{{ portainer_image }}"
     state: present
+  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
 
 - name: Run Portainer container with HTTP  HTTPS and redirect
   containers.podman.podman_container:
@@ -147,6 +154,7 @@
       --tlscert /certs/portainer.crt 
       --tlskey /certs/portainer.key
     restart_policy: unless-stopped
+  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
   tags:
     - deploy-portainer
 
@@ -157,3 +165,4 @@
   notify:
     - Reload systemd
     - Enable & start Portainer service
+  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"

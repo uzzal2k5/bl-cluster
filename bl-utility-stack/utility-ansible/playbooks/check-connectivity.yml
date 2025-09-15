@@ -26,19 +26,24 @@
       ansible.builtin.debug:
         msg: "SSH to {{ inventory_hostname }} successful, logged in as {{ ssh_result.stdout }}"
 
-
-- name: Test Internet connectivity
+- name: Test Internet connectivity with timeout
   hosts: all
   gather_facts: false
 
   tasks:
-    - name: Check HTTP status of Google
+    - name: Check HTTP status of Google (skip if >5s)
       ansible.builtin.command: >
-        curl -o /dev/null -s -w "%{http_code}\n" https://www.google.com
+        timeout 5 curl -o /dev/null -s -w "%{http_code}\n" https://www.google.com
       register: curl_result
       changed_when: false
+      ignore_errors: true
 
     - name: Display HTTP status code
       ansible.builtin.debug:
-        msg: "HTTP status code: {{ curl_result.stdout }}"
+        msg: >
+          {% if curl_result.stdout is defined %}
+            HTTP status code: {{ curl_result.stdout }}
+          {% else %}
+            Task skipped due to timeout
+          {% endif %}
 

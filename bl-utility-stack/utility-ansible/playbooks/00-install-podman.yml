@@ -1,11 +1,12 @@
 - name: Install & Configure Podman
-  hosts: all
-  become: yes
+  hosts: utility_podman_srv:utility_portainer_srv
+  become: true
   gather_facts: yes
   strategy: free
   vars_files:
     - ../group_vars/all/main.yml
 
   roles:
-    - ../roles/podman
+    - role: podman
+
 

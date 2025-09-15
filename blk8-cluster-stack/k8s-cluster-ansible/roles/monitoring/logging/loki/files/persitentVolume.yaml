@@ -1,0 +1,64 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: loki-pv-1
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: loki-storageclass
+  local:
+    path: /mnt/loki/chunks
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - cmvolk8devmaster01.banglalink.net
+
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: loki-pv-2
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: loki-storageclass
+  local:
+    path: /mnt/loki/chunks
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - cmvolk8devmaster02.banglalink.net
+
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: loki-pv-3
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: loki-storageclass
+  local:
+    path: /mnt/loki/chunks
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - cmvolk8devmaster03.banglalink.net

@@ -1,11 +1,12 @@
 - name: NODE EXPORTER -> Install & Configure Node-Exporter
-  hosts: all
-  become: yes
+  hosts: utility_podman_srv:utility_lb_srv
+  become: true
   gather_facts: no
   strategy: free
   vars_files:
     - ../group_vars/all/main.yml
 
   roles:
-    - ../roles/node-exporter
+    - role: node-exporter
+
 

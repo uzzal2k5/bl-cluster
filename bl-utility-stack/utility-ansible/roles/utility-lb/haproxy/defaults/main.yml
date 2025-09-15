@@ -1,0 +1,22 @@
+# roles/loadbalancer/defaults/main.yml
+
+# HAProxy listen port
+haproxy_listen_port: 9443
+haproxy_port: 9443
+
+# VIP (can override in inventory)
+haproxy_vip: "{{ haproxy_vip | default('172.19.1.157') }}"
+vip_address: "{{ haproxy_vip }}"
+
+# Keepalived settings (host-specific; override in host_vars if needed)
+keepalived_interface: enp6s0
+master_priority: 101
+backup_priority: 100
+
+# podman : list of utility  nodes (will be populated from inventory)
+kube_control_planes: "{{ groups['kube_control_plane'] | default([]) }}"
+
+#Frontend Stat
+frontend_admin_password: DPEJrzitIczM
+#Kubernetes State Metrics
+cp_ksm_node_port: 30080

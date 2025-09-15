@@ -1,0 +1,19 @@
+# ----------------------------------------
+# Promtail ClusterRole
+# ----------------------------------------
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ promtail_clusterrole_name | default('promtail') }}
+rules:
+  - apiGroups: [""]
+    resources:
+      - nodes
+      - services
+      - pods
+      - namespaces
+    verbs:
+      - get
+      - list
+      - watch
+

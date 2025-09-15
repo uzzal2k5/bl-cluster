@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: loki
+  namespace: "{{ loki_namespace | default('monitoring') }}"
+spec:
+  serviceName: loki
+  replicas: {{ loki_replicas | default(3) }}
+  selector:
+    matchLabels:
+      app: loki
+  template:
+    metadata:
+      labels:
+        app: loki
+    spec:
+      serviceAccountName: "{{ loki_serviceaccount_name | default('loki') }}"
+      tolerations:
+         - key: "node-role.kubernetes.io/control-plane"
+           operator: "Exists"
+           effect: "NoSchedule"
+      nodeSelector:
+         node-role.kubernetes.io/control-plane: ""
+      containers:
+        - name: loki
+          image: "{{ loki_image | default('grafana/loki:3.2.0') }}"
+          args:
+            - "-config.file=/etc/loki/loki.yaml"
+          ports:
+            - containerPort: {{ loki_service_port | default(3100) }}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/loki
+            - name: chunks
+              mountPath: /var/loki/chunks
+            - name: index
+              mountPath: /var/loki/index
+      volumes:
+        - name: config
+          configMap:
+            name: loki-config
+  volumeClaimTemplates:
+    - metadata:
+        name: chunks
+      spec:
+        accessModes: [ "ReadWriteOnce" ]
+        storageClassName: "{{ loki_storage_class | default('loki-storageclass') }}"
+        resources:
+          requests:
+            storage: {{ loki_chunks_storage | default('10Gi') }}
+    - metadata:
+        name: index
+      spec:
+        accessModes: [ "ReadWriteOnce" ]
+        storageClassName: "{{ loki_storage_class | default('loki-storageclass') }}"
+        resources:
+          requests:
+            storage: {{ loki_index_storage | default('10Gi') }}

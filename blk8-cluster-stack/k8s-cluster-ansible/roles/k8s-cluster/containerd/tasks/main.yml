@@ -1,12 +1,10 @@
 - name: CRI [Containerd] -> Install prerequisites
   ansible.builtin.dnf:
-    name: "{{ containerd_prerequisites }}"
+    name: "{{ containerd_dependencies }}"
     state: present
   ignore_errors: yes
   tags:
   - containerd-install
-  - configure-kube-master
-  - configure-kube-worker
   - blk-cluster-setup
 
 - name: CRI [Containerd]  -> Add Docker repository for containerd
@@ -16,8 +14,6 @@
     creates: /etc/yum.repos.d/docker-ce.repo
   tags:
   - containerd-install
-  - configure-kube-master
-  - configure-kube-worker
   - blk-cluster-setup
 
 - name: CRI [Containerd] -> Install containerd only (no Docker)
@@ -26,9 +22,18 @@
     state: present
   tags:
   - containerd-install
-  - configure-kube-master
-  - configure-kube-worker
   - blk-cluster-setup
+
+- name: CRI [Containerd] -> Ensure containerd custom directory exists
+  ansible.builtin.file:
+    path: "{{ containerd_root }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  tags:
+    - containerd-config
+    - blk-cluster-setup
 
 - name: CRI [Containerd] -> Update containerd config
   template:
@@ -41,8 +46,50 @@
     - Restart containerd
   tags:
     - containerd-config
-    - configure-kube-master
-    - configure-kube-worker
+    - blk-cluster-setup
+
+# Configure Private Registry
+- name: CRI [Private Registry] -> Configure Private Registry
+  block:
+    - name: CRI [Private Registry] -> Create registry certs directory
+      file:
+        path: "{{ registry_config_path }}/{{ registry_host }}"
+        state: directory
+        mode: '0755'
+        owner: root
+        group: root
+
+    - name: CRI [Private Registry] -> Copy registry CA certificate
+      copy:
+        src: files/certs/ca.crt
+        dest: "{{ registry_config_path }}/{{ registry_host }}/ca.crt"
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: CRI [Private Registry] -> Copy CA bundle to system trust anchors
+      copy:
+        src: files/certs/ca.crt
+        dest: /etc/pki/ca-trust/source/anchors/ca.crt
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: CRI [Private Registry] -> Update system CA trust
+      command: update-ca-trust
+
+    - name: CRI [Private Registry] -> Configure Private Registry
+      template:
+        src: hosts.toml.j2
+        dest: "{{ registry_config_path }}/{{ registry_host }}/hosts.toml"
+        owner: root
+        group: root
+        mode: 0644
+  notify:
+    - Restart containerd
+  when: private_registry_enable | bool
+  tags:
+    - containerd-config
     - blk-cluster-setup
 
 - name: CRI [Containerd] -> Ensure containerd systemd override directory exists
@@ -54,8 +101,6 @@
     mode: '0755'
   tags:
     - containerd-config
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
 - name: CRI [Containerd] -> Configure containerd to use "{{ containerd_config_toml_path }}"
@@ -72,8 +117,6 @@
     - Restart containerd
   tags:
     - containerd-config
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
 - name: CRI [Containerd] -> Ensure containerd is running and enabled
@@ -83,9 +126,8 @@
     enabled: yes
   tags:
     - containerd-config
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
+
 - name: CRI [Containerd] -> Fix permissions on containerd socket
   ansible.builtin.file:
     path: "{{ cri_socket }}"
@@ -94,8 +136,6 @@
     mode: "0666"
   tags:
     - containerd-install
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
 - name: CRI [Containerd] -> Enable and start containerd service Again after Modification
@@ -106,6 +146,4 @@
   notify: Restart containerd
   tags:
     - containerd-install
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup

@@ -28,7 +28,7 @@ clusterName: "{{ kube_cluster_name }}"
 kubernetesVersion: "{{ kube_version }}"
 certificatesDir: "{{ kube_cert_dir }}"
 controlPlaneEndpoint: "{{ haproxy_vip_dns }}:{{ kube_api_port }}"
-imageRepository: "{{ kube_image_repo }}"
+imageRepository: "{{ image_repo }}"
 
 apiServer:
   certSANs:

@@ -1,5 +1,5 @@
 dashboard_namespace: "kubernetes-dashboard"
-dashboard_name: "kubernetes-dashboard-v2"
+dashboard_name: "kubernetes-dashboard"
 dashboard_image: "kubernetesui/dashboard:v2.7.0"
 dashboard_replicas: 1
 

@@ -1,0 +1,36 @@
+# roles/loadbalancer/templates/keepalived.conf.j2
+
+vrrp_instance VI_1 {
+    state {{ 'MASTER' if inventory_hostname == groups['control_plane_lb'][0] else 'BACKUP' }}
+    interface {{ keepalived_interface }}
+    virtual_router_id 51
+    priority {% if inventory_hostname == groups['control_plane_lb'][0] %}{{ master_priority }}{% else %}{{ backup_priority }}{% endif %}
+    advert_int 1
+
+    authentication {
+        auth_type PASS
+        auth_pass 42b98477
+    }
+
+    virtual_ipaddress {
+        {{ haproxy_vip }}
+    }
+}
+
+# Optional: health checks for HAProxy backend
+{% for host in kube_control_planes %}
+# Health check for {{ host }}
+{% endfor %}
+
+# Health check for HAProxy
+vrrp_script chk_haproxy {
+    script "pidof haproxy"
+    interval 2
+    weight -5
+    fall 2
+    rise 2
+}
+
+track_script {
+    chk_haproxy
+}

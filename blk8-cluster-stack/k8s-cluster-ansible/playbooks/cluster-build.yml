@@ -13,20 +13,19 @@
 - name: K8S CLUSTER -> Run Chrony Configuration
   import_playbook: k8s-cluster/02-chrony-config.yml
 
-#- name: K8S CLUSTER -> Configure Private Registry
-#  import_playbook: k8s-cluster/03-private-registry.yml
-
 - name: K8S CLUSTER -> Install Containerd PKG
   import_playbook: k8s-cluster/04-containerd.yml
 
 - name: K8S CLUSTER -> Install Kubernetes PKG
-  import_playbook: k8s-cluster/05-kubernetes-pkg.yml
+  import_playbook: k8s-cluster/07-kubernetes-pkg.yml
 
 - name: K8S CLUSTER -> Configure kubelet
-  import_playbook: k8s-cluster/06-kubelet-config.yml
+  import_playbook: k8s-cluster/05-kubelet-config.yml
 
 - name: K8S CLUSTER -> Configure Load Balancer (HAProxy)
-  import_playbook: k8s-cluster/07-control-plane-lb.yml
+  import_playbook: k8s-cluster/06-control-plane-lb.yml
+
+
 
 - name: K8S CLUSTER -> Control Plane Init (kubeadm init)
   import_playbook: k8s-cluster/08-control-plane-init.yml
@@ -60,8 +59,8 @@
 - name: MONITORING -> Install kubernetes state metrics
   import_playbook: monitoring/01-kubernetes-state-metrics.yml
 
-- name: MONITORING -> Install Promtail
-  import_playbook: monitoring/02-promtail.yml
+- name: MONITORING -> Install Loki
+  import_playbook: monitoring/02-loki.yml
 
 - name: MONITORING -> Install Promtail
   import_playbook: monitoring/03-promtail.yml
@@ -70,10 +69,13 @@
 #- name: Configure RBAC ( RBAC Role )
 #  import_playbook: k8s-cluster/14-rbac-configure.yml
 
+
+## DASHBOARD
+#- name: Kubernetes Dashboard
+#  import_playbook: k8s-cluster/16-k8s-dashboard.yml
+
+
 #  CLUSTER FIREWALL
 - name: K8S CLUSTER -> Install Firewalld nftables
   import_playbook: k8s-cluster/15-firewall-configure.yml
 
-# DASHBOARD
-- name: Kubernetes Dashboard
-  import_playbook: k8s-cluster/16-k8s-dashboard.yml

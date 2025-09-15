@@ -1,0 +1,8 @@
+# ----------------------------------------
+# Promtail ServiceAccount
+# ----------------------------------------
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ promtail_serviceaccount_name | default('promtail') }}
+  namespace: {{ promtail_namespace | default('logging') }}

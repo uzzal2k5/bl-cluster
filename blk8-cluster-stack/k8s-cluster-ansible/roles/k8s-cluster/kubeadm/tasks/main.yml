@@ -1,31 +1,7 @@
 ---
-- name: Generate certSANs list dynamically
-  ansible.builtin.set_fact:
-    cert_sans: >-
-      [ "{{ haproxy_vip }}" ] +
-      [ hostvars[item].ansible_host | default(item) for item in groups['kube_control_plane'] ] +
-      [ "{{ haproxy_vip_dns }}" ] +
-      [ item for item in groups['kube_control_plane'] ]
-  tags:
-    - blk-cluster-setup
-# usage : "{{ cert_sans | to_nice_yaml | indent(4) }}"
-# ============================================================
-# 0) Variables & derived values (safe defaults; override as needed)
-# ============================================================
-
-- name: Compute CRI socket and kubeadm config paths
-  ansible.builtin.set_fact:
-    container_runtime: "{{ container_runtime | default('containerd') }}"
-    cri_socket: "unix://{{ cri_socket }}"
-    kubeadm_cfg_path: "{{ kubeadm_cfg_dir }}/kubeadm-config.yaml"
-  tags:
-    - kubeadm-init-control-plane
-    - blk-cluster-setup
-
 # ============================================================
 # 1) Check if kubeadm has already run
 # ============================================================
-
 - name: Check if Kubernetes CA key exists (cluster indicator)
   ansible.builtin.stat:
     path: "{{ kube_cert_dir }}/ca.key"
@@ -51,10 +27,9 @@
     - blk-cluster-setup
 
 # ============================================================
-# 3) Prepare filesystem & (optional) migrate legacy config
+# 3) Variables & derived values (safe defaults; override as needed)
 # ============================================================
-
-- name: Ensure kubeadm config directory exists
+- name: KUBEADM -> Ensure kubeadm config directory exists
   ansible.builtin.file:
     path: "{{ kubeadm_cfg_dir }}"
     state: directory
@@ -65,8 +40,19 @@
     - kubeadm-init-control-plane
     - blk-cluster-setup
 
+# ============================================================
+# 4) Prepare filesystem & (optional) migrate legacy config
+# ============================================================
+- name: Compute CRI socket and kubeadm config paths
+  ansible.builtin.set_fact:
+    container_runtime: "{{ container_runtime | default('containerd') }}"
+    cri_socket: "unix://{{ cri_socket }}"
+    kubeadm_cfg_path: "{{ kubeadm_cfg_dir }}/kubeadm-config.yaml"
+  tags:
+    - kubeadm-init-control-plane
+    - blk-cluster-setup
 
-- name: Check if kubeadm config is using deprecated API
+- name: KUBEADM -> Check if kubeadm config is using deprecated API
   ansible.builtin.shell: "grep '{{ kube_apiVersion }}' {{ kubeadm_cfg_path }} || true"
   register: deprecated_api_check
   changed_when: false
@@ -74,7 +60,7 @@
     - kubeadm-init-control-plane
     - blk-cluster-setup
 
-- name: Generate kubeadm configuration from template
+- name: KUBEADM -> Generate kubeadm configuration from template
   ansible.builtin.template:
     src: kubeadm-config.yml.j2
     dest: "{{ kubeadm_cfg_path }}"
@@ -83,7 +69,7 @@
     - kubeadm-init-control-plane
     - blk-cluster-setup
 
-- name: Pre-pull Kubernetes images per config
+- name: KUBEADM -> Pre-pull Kubernetes images per config
   ansible.builtin.command:
     argv:
       - kubeadm
@@ -96,14 +82,14 @@
     - kubeadm-init-control-plane
     - blk-cluster-setup
 
-- name: List containerd images with crictl
+- name: KUBEADM -> List containerd images with crictl
   ansible.builtin.shell: crictl images
   register: crictl_images
   tags:
     - kubeadm-init-control-plane
     - blk-cluster-setup
 
-- name: Show images
+- name: KUBEADM -> Show images
   ansible.builtin.debug:
     var: crictl_images.stdout_lines
   tags:
@@ -121,7 +107,7 @@
     owner: root
     group: root
     mode: '0755'
-  when: inventory_hostname in groups['kube_control_plane']
+  when: inventory_hostname == groups['kube_control_plane'][0]
 
 - name: Copy OIDC CA certificate
   ansible.builtin.copy:
@@ -130,7 +116,7 @@
     owner: root
     group: root
     mode: '0644'
-  when: inventory_hostname in groups['kube_control_plane']
+  when: inventory_hostname == groups['kube_control_plane'][0]
 
 - name: Initialize control plane on first master
   ansible.builtin.command:

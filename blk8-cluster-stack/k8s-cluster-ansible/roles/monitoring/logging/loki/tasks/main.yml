@@ -1,28 +1,84 @@
 ---
-- name: Ensure namespace exists
-  kubernetes.core.k8s:
-    api_version: v1
-    kind: Namespace
-    name: "{{ loki_namespace }}"
-    state: present
+- name: LOKI ->  Create Loki chunks directory
+  ansible.builtin.file:
+    path: "{{ loki_chunks_pv_dir }}"
+    state: directory
+    owner: 65534
+    group: 65534
+    mode: '0755'
+    recurse: yes
+  when: inventory_hostname in  groups['kube_control_plane']
 
-- name: Create Loki StorageClass
-  kubernetes.core.k8s:
-    state: present
-    src: "{{ role_path }}/files/loki-storageclass.yaml"
+- name: LOKI ->  Create Loki index directory
+  ansible.builtin.file:
+    path: "{{ loki_index_pv_dir }}"
+    state: directory
+    owner: 65534
+    group: 65534
+    mode: '0755'
+    recurse: yes
+  when: inventory_hostname in  groups['kube_control_plane']
 
-- name: Apply Loki ConfigMap
+- name: LOKI ->  Create Namespace (ignore if exists)
   kubernetes.core.k8s:
     state: present
-    definition: "{{ lookup('template', 'loki-config.yaml.j2') | from_yaml }}"
-  notify: Restart Loki
+    definition: "{{ lookup('template', 'loki-namespace.yml.j2') | from_yaml }}"
+    wait: yes
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
 
-- name: Deploy Loki StatefulSet
+- name: LOKI ->  Create Service Account (ignore if exists)
   kubernetes.core.k8s:
     state: present
-    definition: "{{ lookup('template', 'loki-statefulset.yaml.j2') | from_yaml }}"
+    definition: "{{ lookup('template', 'loki-sa.yml.j2') | from_yaml }}"
+    wait: yes
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
 
-- name: Deploy Loki Service
+
+- name: LOKI ->  Check if Loki StorageClass exists
+  ansible.builtin.shell: |
+    kubectl get storageclass {{ loki_storage_class }} --ignore-not-found
+  register: sc_check
+  changed_when: false
+
+
+- name: LOKI -> Apply Loki StorageClass
   kubernetes.core.k8s:
     state: present
-    definition: "{{ lookup('template', 'loki-service.yaml.j2') | from_yaml }}"
+    definition: "{{ lookup('template', 'loki-storageclass.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  when: sc_check.stdout == ""
+
+- name: LOKI -> Apply Loki Persistent Volume
+  kubernetes.core.k8s:
+    kubeconfig: /etc/kubernetes/admin.conf
+    state: present
+    definition: "{{ lookup('template', 'loki-pv-chunks.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+- name: LOKI ->  Apply Loki Persistent Volume
+  kubernetes.core.k8s:
+    kubeconfig: /etc/kubernetes/admin.conf
+    state: present
+    definition: "{{ lookup('template', 'loki-pv-index.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+- name: LOKI -> Apply Loki ConfigMap
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'loki-configmap.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+- name: LOKI -> Deploy Loki StatefulSet
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'loki-statefulset.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+- name: LOKI -> Deploy Loki Service
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'loki-service.yml.j2') | from_yaml }}"
+  notify:  Restart Loki
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"

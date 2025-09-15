@@ -15,6 +15,7 @@ kubernetes_pkg:
 k8s_dirs:
   - /var/lib/etcd
   - /var/lib/containerd
+  - /etc/containerd
   - /etc/cni
   - /etc/cni/net.d/
   - /opt/cni

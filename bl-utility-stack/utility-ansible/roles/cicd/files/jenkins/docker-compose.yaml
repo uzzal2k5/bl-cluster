@@ -12,7 +12,7 @@ services:
     volumes:
       - jenkins_data:/var/jenkins_home
       - ./certs:/var/jenkins_home/certs:Z
-      #- ./init.groovy.d:/usr/share/jenkins/ref/init.groovy.d:Z
+      - ./init.groovy.d:/usr/share/jenkins/ref/init.groovy.d:Z
       - ./plugins/plugins.txt:/usr/share/jenkins/ref/plugins.txt:Z
       - ./plugins/install-plugins.sh:/usr/local/bin/install-plugins.sh:Z
     environment:
@@ -24,6 +24,7 @@ services:
       JENKINS_HTTPS_KEYSTORE: /var/jenkins_home/certs/keystore/jenkins.jks
       #JENKINS_HTTPS_KEYSTORE_PASSWORD: changeit
       JENKINS_HTTPS_KEYSTORE_PASSWORD_FILE: /run/secrets/jks_store_password
+      JENKINS_URL: "https://{{ jenkins_hostname }}"
 
 #      JENKINS_OPTS: >
 #        --httpsPort=8443

@@ -1,3 +1,4 @@
+# Namespace
 - name: ArgoCD ->  Ensure Argo CD namespace exists
   kubernetes.core.k8s:
     state: present
@@ -8,6 +9,7 @@
         name: "{{ argocd_namespace }}"
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
 
+# Deploy
 - name: ArgoCD ->  Deploy Argo CD core manifests
   kubernetes.core.k8s:
     state: present
@@ -15,6 +17,28 @@
     namespace: "{{ argocd_namespace }}"
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
 
+# Service
+- name: ArgoCD -> Patch Argo CD server service to NodePort
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: argocd-server
+        namespace: "{{ argocd_namespace }}"
+      spec:
+        type: NodePort
+        ports:
+          - port: 443
+            targetPort: 8080
+            nodePort: 30007
+        selector:
+          app.kubernetes.io/name: argocd-server
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+
+# Admin Secret
 - name: ArgoCD ->  Get Argo CD initial admin secret
   kubernetes.core.k8s_info:
     api_version: v1
@@ -28,50 +52,35 @@
   until: argocd_secret.resources | length > 0
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
 
-- name: ArgoCD ->  Check if Argo CD Ingress exists
-  kubernetes.core.k8s_info:
-    kind: Ingress
-    namespace: "{{ argocd_namespace }}"
-    name: argocd-ingress
-  delegate_to: "{{ groups['kube_control_plane'][0] }}"
-  register: argocd_ingress
-  ignore_errors: true
 
-- name: ArgoCD ->  Decode Argo CD admin password
+- name: ArgoCD -> Decode Argo CD admin password
   ansible.builtin.set_fact:
     argocd_admin_password: "{{ argocd_secret.resources[0].data.password | b64decode }}"
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
 
-- name: ArgoCD ->  Show Argo CD admin password
+- name: ArgoCD -> Show Argo CD admin password
   ansible.builtin.debug:
     msg: "Argo CD admin password is {{ argocd_admin_password }}"
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
 
-- name: ArgoCD -> Get Argo CD server host and port
+# ArgoCD Service [NodePort]
+- name: ArgoCD -> Get Argo CD NodePort service
   kubernetes.core.k8s_info:
     kind: Service
     namespace: "{{ argocd_namespace }}"
     name: argocd-server
-  delegate_to: "{{ groups['kube_control_plane'][0] }}"
   register: argocd_svc
-
-- name: ArgoCD ->  Set Argo CD server host and port dynamically
-  set_fact:
-    argocd_server_host: >-
-      {% if argocd_ingress.resources is defined and argocd_ingress.resources|length > 0 %}
-      {{ argocd_ingress.resources[0].spec.rules[0].host }}
-      {% else %}
-      {{ argocd_svc.resources[0].spec.clusterIP }}
-      {% endif %}
-    argocd_server_port: >-
-      {% if argocd_ingress.resources is defined and argocd_ingress.resources|length > 0 %}
-      443
-      {% else %}
-      {{ argocd_svc.resources[0].spec.ports[0].port }}
-      {% endif %}
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
 
-- name: ArgoCD ->  Save Argo CD kubeconfig for CLI login (dynamic ingress-aware)
+- name: ArgoCD -> Set Argo CD server host and port (NodePort)
+  set_fact:
+    argocd_server_host: "{{ groups['kube_control_plane'][0] }}"
+    argocd_server_port: "{{ argocd_svc.resources[0].spec.ports[0].nodePort }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+
+# Kubeconfig
+- name: ArgoCD -> Save Argo CD kubeconfig for CLI login (NodePort)
   ansible.builtin.copy:
     content: |
       apiVersion: v1
@@ -79,7 +88,7 @@
       clusters:
       - name: argocd
         cluster:
-          server: {% if argocd_server_port == 443 %}https{% else %}http{% endif %}://{{ argocd_server_host }}:{{ argocd_server_port }}
+          server: https://{{ argocd_server_host }}:{{ argocd_server_port }}
           insecure-skip-tls-verify: true
       contexts:
       - name: argocd
@@ -97,4 +106,3 @@
     force: yes
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
   run_once: true
-

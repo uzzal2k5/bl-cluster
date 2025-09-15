@@ -2,7 +2,7 @@
 - name: Kubeadm Cluster Config -> Join Worker nodes
   hosts: kube_control_plane[0]:kube_worker_node
   gather_facts: yes
-  strategy: free
+  strategy: linear
   vars_files:
     - ../../group_vars/all.yml
   tasks:

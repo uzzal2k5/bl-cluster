@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: loki
+  namespace: "{{ loki_namespace | default('monitoring') }}"
+spec:
+  type: {{ loki_service_type | default('NodePort') }}
+  ports:
+    - port: {{ loki_service_port | default(3100) }}
+      targetPort: {{ loki_service_target_port | default(3100) }}
+      nodePort: {{ loki_service_node_port | default(30100) }}
+      name: http
+  selector:
+    app: loki

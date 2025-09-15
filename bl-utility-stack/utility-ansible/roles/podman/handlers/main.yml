@@ -10,3 +10,11 @@
     name: "{{ portainer_systemd.service_name }}"
     enabled: yes
     state: started
+
+- name: Restart Podman
+  ansible.builtin.systemd:
+    name: podman.socket
+    enabled: yes
+    state: restarted
+
+

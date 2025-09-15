@@ -1,9 +1,22 @@
 ---
 loki_namespace: monitoring
+loki_serviceaccount_name: loki
 loki_release_name: loki
 loki_storage_class: "loki-storage-class"
 loki_storage_size: "20Gi"
-loki_replica_count: 1
+loki_pv_size: "10Gi"
+loki_replicas: 3
 loki_retention_period: "7d"
 loki_backend: "filesystem"
-loki_image: "grafana/loki:3.2.0"
+loki_image: "{{ registry_host }}/grafana/loki:3.2.0"
+loki_http_port: 3100
+loki_chunks_pv_dir: /app/lib/loki/chunks
+loki_index_pv_dir: /app/lib/loki/index
+loki_reclaim_policy: Retain
+loki_volume_binding: WaitForFirstConsumer
+loki_service_type: NodePort
+loki_service_port: 3100
+loki_service_target_port: 3100
+loki_service_node_port: 30100
+loki_chunks_storage: "10Gi"
+loki_index_storage: "10Gi"

@@ -8,10 +8,11 @@ containerd_dependencies:
   - lvm2
   - yum-utils
 
-containerd_pkg: "containerd.io"
 containerd_version: 1.7.27
+containerd_pkg: "containerd.io"
+containerd_root: /app/lib/containerd
 containerd_config_toml_path: "/etc/containerd/config.toml"
-
+registry_config_path: /etc/containerd/certs.d
 snapshotter: overlayfs
 runtime_name: runc
 runtime_type: "io.containerd.runc.v2"

@@ -1,5 +1,12 @@
 ---
 promtail_namespace: monitoring
 promtail_release_name: promtail
-promtail_image: "grafana/promtail:3.2.0"
-promtail_loki_url: "http://loki.monitoring.svc.cluster.local:3100/loki/api/v1/push"
+promtail_serviceaccount_name: promtail
+promtail_clusterrole_name: promtail_cr
+promtail_clusterrolebinding_name: promtail_crb
+promtail_image: "{{ registry_host }}/grafana/promtail:2.9.2"
+loki_url: "http://loki.{{ promtail_namespace }}.svc.cluster.local:3100/loki/api/v1/push"
+
+promtail_fs_group: 65534
+promtail_run_as_user: 65534
+promtail_run_as_group:  65534

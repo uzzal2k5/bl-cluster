@@ -1,38 +1,50 @@
-apiVersion: apps/v1
-kind: DaemonSet
-metadata:
-  name: {{ promtail_release_name }}
-  namespace: {{ promtail_namespace }}
-  labels:
-    {{ promtail_labels | to_nice_yaml(indent=4) | indent(4) }}
-spec:
-  selector:
-    matchLabels:
-      app: promtail
-  template:
-    metadata:
-      labels:
-        app: promtail
-    spec:
-      serviceAccountName: promtail
-      containers:
-        - name: promtail
-          image: {{ promtail_image }}
-          args:
-            - -config.file=/etc/promtail/config/config.yaml
-          volumeMounts:
-            - name: config
-              mountPath: /etc/promtail/config
-            - name: varlog
-              mountPath: /var/log
-            - name: positions
-              mountPath: /var/log/positions
-      volumes:
-        - name: config
-          configMap:
-            name: promtail-config
-        - name: varlog
-          hostPath:
-            path: /var/log
-        - name: positions
-          emptyDir: {}
+- name: PROMTAIL -> Ensure /var/log/positions exists
+  file:
+    path: /var/log/positions
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+    recurse: yes
+  when: inventory_hostname in  groups['kube_control_plane'] or  inventory_hostname in  groups['kube_worker_node']
+
+- name: PROMTAIL ->  Create Namespace (ignore if exists)
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'promtail-namespace.yml.j2') | from_yaml }}"
+    wait: yes
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+- name: PROMTAIL ->  Create Namespace (ignore if exists)
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'promtail-sa.yml.j2') | from_yaml }}"
+    wait: yes
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+- name: PROMTAIL ->  Create Cluster Role [ RBAC ]
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'promtail-cluster-role.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+- name: PROMTAIL ->  Create Cluster Role  Binding [ RBAC ]
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'promtail-cluster-role-binding.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+- name: PROMTAIL ->  Create  ConfigMap
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'promtail-config.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+- name: PROMTAIL -> Create Promtail DaemonSet
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'promtail-daemonset.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+

@@ -31,7 +31,7 @@
   gather_facts: false
 
   tasks:
-    - name: Check HTTP status of Google (skip if >10s)
+    - name: Check HTTP status of Google (skip if >5s)
       ansible.builtin.command: >
         timeout 5 curl -o /dev/null -s -w "%{http_code}\n" https://www.google.com
       register: curl_result

@@ -1,3 +1,4 @@
 ---
 promtail_labels:
-  app: promtail
+  app.kubernetes.io/name: promtail
+  app.kubernetes.io/part-of: logging

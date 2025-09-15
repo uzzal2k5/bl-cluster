@@ -1,0 +1,23 @@
+{% for host in groups['kube_control_plane'] %}
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: loki-pv-chunks-{{ loop.index }}
+spec:
+  capacity:
+    storage: {{ loki_pv_size | default('10Gi') }}
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: "{{ loki_storage_class }}"
+  local:
+    path: /app/lib/loki/chunks
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - {{ host }}
+
+{% endfor %}

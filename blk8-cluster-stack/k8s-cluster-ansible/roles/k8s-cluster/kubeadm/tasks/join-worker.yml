@@ -48,19 +48,3 @@
     - set-node-roles
     - blk-cluster-setup
 
-#- name: JOIN WORKERS -> Label worker nodes with role
-#  kubernetes.core.k8s:
-#    api_version: v1
-#    kind: Node
-#    name: "{{ item }}"
-#    kubeconfig: /etc/kubernetes/admin.conf
-#    definition:
-#      metadata:
-#        labels:
-#          node-role.kubernetes.io/worker: ""
-#  loop: "{{ groups['kube_worker_node'] }}"
-#  delegate_to: "{{ groups['kube_control_plane'][0] }}"
-#  tags:
-#    - join-workers
-#    - set-node-roles
-#    - blk-cluster-setup
