@@ -1,3 +1,8 @@
+- name: Ensure common packages are installed
+  ansible.builtin.yum:
+    name: "{{ common_packages }}"
+    state: present
+
 - name: Download node_exporter
   ansible.builtin.get_url:
     url: "{{ node_exporter_pkg_url }}"

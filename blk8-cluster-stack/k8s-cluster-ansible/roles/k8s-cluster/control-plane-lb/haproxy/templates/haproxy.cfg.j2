@@ -51,6 +51,23 @@ frontend stats
   stats auth admin:{{ frontend_admin_password }}
 
 
+# Kubernetes Dashboard Ingress
+frontend https_frontend
+    bind *:443
+    mode tcp
+    default_backend dashboard_ingress_nodes
+
+backend dashboard_ingress_nodes
+    mode tcp
+    balance roundrobin
+
+    # Faster health checks
+    default-server inter 2s fall 2 rise 2 on-marked-down shutdown-sessions
+    {% for host in groups['kube_worker_node'] | default([]) %}
+    server {{ host }} {{ hostvars[host]['ansible_host'] }}:{{ ingress_listen_port }} check
+    {% endfor %}
+
+
 # 🔎 Stats kubernetes state Metrics
 frontend ksm_frontend
     bind *:8080

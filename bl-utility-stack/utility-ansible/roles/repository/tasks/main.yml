@@ -1,0 +1,71 @@
+#-----------------------------------------------
+#  Require Directory   [ Gitea ]
+#-----------------------------------------------
+- name: Ensure Gitea Data directory exists
+  ansible.builtin.file:
+    path: "{{ gitea_data }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+
+# Create Portainer Data Directory
+- name: Ensure Gitea DB directory exists
+  ansible.builtin.file:
+    path: "{{ gitea_db }}"
+    state: directory
+    mode: '0755'
+
+#-----------------------------------------------
+#  SYNC Gitea SRC
+#-----------------------------------------------
+- name: DEPLOY Gitea -> Synchronize Gitea to remote host
+  ansible.builtin.synchronize:
+    src: gitea
+    dest: "{{ utility_src_dir }}/"
+    recursive: yes
+    delete: no
+  tags:
+    - deploy-gitea
+
+- name: DEPLOY Gitea -> Synchronize Gitea to remote host
+  ansible.builtin.synchronize:
+    src: gitea
+    dest: "{{ utility_src_dir }}/"
+    recursive: yes
+    delete: no
+  tags:
+    - deploy-gitea
+
+- name: DEPLOY Gitea -> Synchronize Gitea to remote host
+  ansible.builtin.synchronize:
+    src: gitea
+    dest: "{{ utility_src_dir }}/"
+    recursive: yes
+    delete: no
+  tags:
+    - deploy-gitea
+
+- name: DEPLOY Gitea -> Run gitea secrets script
+  ansible.builtin.command: "bash secrets.sh"
+  args:
+    chdir: "{{ utility_src_dir }}/gitea/certs"
+  become: yes
+  ignore_errors: yes
+  tags:
+    - deploy-gitea
+
+- name: DEPLOY Gitea -> Pull images for Gitea Compose
+  ansible.builtin.command: podman-compose pull
+  args:
+    chdir: "{{ utility_src_dir }}/gitea"
+  tags:
+    - deploy-gitea
+
+- name: DEPLOY Gitea -> Run Gitea  Compose
+  ansible.builtin.command: podman-compose up -d
+  args:
+    chdir: "{{ utility_src_dir }}/gitea"
+  tags:
+    - deploy-gitea

@@ -1,0 +1,3 @@
+utility_src_dir: /opt/utility-container
+gitea_data: "/app/gitea/data"
+gitea_db: "/app/gitea/db"

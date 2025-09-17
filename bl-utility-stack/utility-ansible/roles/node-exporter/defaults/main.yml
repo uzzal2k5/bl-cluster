@@ -2,3 +2,6 @@
 # Default variables for Node Exporter deployment
 node_exporter_version: 1.8.2
 node_exporter_pkg_url: "https://github.com/prometheus/node_exporter/releases/download/v{{ node_exporter_version }}/node_exporter-{{ node_exporter_version }}.linux-amd64.tar.gz"
+common_packages:
+  - tar
+  - unzip

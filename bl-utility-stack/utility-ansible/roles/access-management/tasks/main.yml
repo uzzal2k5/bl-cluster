@@ -1,23 +1,7 @@
-- name: IDP [ Keycloak ] -> Ensure destination folder exists
-  ansible.builtin.file:
-    path: "{{ utility_src_dir }}"
-    state: directory
-    owner: root
-    group: root
-    mode: '0755'
-    recurse: yes
-  tags:
-    - deploy-keycloak
-
-
-- name: Fix permissions on /opt/keycloak
-  ansible.builtin.file:
-    path: "{{ utility_src_dir }}/keycloak"
-    owner: "root"
-    group: "root"
-    recurse: yes
-
-- name: IDP [ Keycloak ] -> Synchronize folder to remote host
+#-----------------------------------------------
+#  SYNC KEYCLOAK SRC
+#-----------------------------------------------
+- name: DEPLOY KEYCLOAK -> Synchronize keycloak to remote host
   ansible.builtin.synchronize:
     src: keycloak
     dest: "{{ utility_src_dir }}/"
@@ -26,28 +10,25 @@
   tags:
     - deploy-keycloak
 
+- name: DEPLOY KEYCLOAK -> Run keycloak secrets script
+  ansible.builtin.command: "bash secrets.sh"
+  args:
+    chdir: "{{ utility_src_dir }}/keycloak/certs"
+  become: yes
+  ignore_errors: yes
+  tags:
+    - deploy-keycloak
 
+- name: DEPLOY KEYCLOAK -> Pull images for keycloak Compose
+  ansible.builtin.command: podman-compose pull
+  args:
+    chdir: "{{ utility_src_dir }}/keycloak"
+  tags:
+    - deploy-keycloak
 
-
-#- name: IDP [ Keycloak ] -> Synchronize folder to remote host
-#  ansible.posix.synchronize:
-#    src: "{{ item.src }}"
-#    dest: "{{ item.dest }}"
-#    recursive: yes
-#    checksum: yes
-#  with_items:
-#    - { src: "keycloak", dest: "{{ utility_src_dir }}/keycloak" }
-
-#- name: IDP [ Keycloak ] ->  Pull images for Podman Compose
-#  ansible.builtin.command: podman-compose -f docker-compose.yml pull
-#  args:
-#    chdir: "{{ utility_src_dir }}/keycloak"
-#  async: 600
-#  poll: 10
-
-- name: IDP [ Keycloak ] ->  Run Podman Compose in the project directory
+- name: DEPLOY KEYCLOAK -> Run keycloak  Compose
   ansible.builtin.command: podman-compose up -d
   args:
     chdir: "{{ utility_src_dir }}/keycloak"
-
-
+  tags:
+    - deploy-keycloak

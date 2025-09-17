@@ -1,0 +1,11 @@
+- name: GITEA -> Install & Configure Gitea
+  hosts: utility_gitea_srv
+  become: yes
+  gather_facts: no
+  strategy: free
+  vars_files:
+    - ../group_vars/all/main.yml
+
+  roles:
+    - role: repository
+

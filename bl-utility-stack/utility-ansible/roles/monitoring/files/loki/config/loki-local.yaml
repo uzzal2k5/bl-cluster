@@ -8,7 +8,7 @@ server:
     cert_file: /run/secrets/blk-cert
     key_file: /run/secrets/blk-key
     #client_ca_file: /run/secrets/blk-ca
-    client_auth_type: RequireNoClientCert
+    client_auth_type: NoClientCert
 
 ingester:
   lifecycler:

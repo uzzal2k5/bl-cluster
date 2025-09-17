@@ -1,0 +1,71 @@
+version: "3.9"
+
+services:
+  gitea-db:
+    image: postgres:${pg_version}
+    container_name: gitea-postgres
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${postgres_db}
+      POSTGRES_USER: ${postgres_user}
+      POSTGRES_PASSWORD_FILE: /run/secrets/gitea_db_password
+      TZ: Asia/Dhaka
+    secrets:
+      - gitea_db_password
+    volumes:
+      - ./initdb/init-gitea-db.sh:/docker-entrypoint-initdb.d/init-gitea-db.sh:Z
+      - gitea_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - external_net
+  gitea:
+    image: gitea/gitea:latest
+    container_name: gitea
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - "${GITEA_HTTP_PORT}:3000"
+      - "${GITEA_SSH_PORT}:22"
+    volumes:
+      - "${GITEA_DATA}:/data"
+      - "${GITEA_CERTS}:/certs:Z"
+    environment:
+      USER_UID: 1000
+      USER_GID: 1000
+      GITEA__database__DB_TYPE: postgres
+      GITEA__database__HOST: postgres:${POSTGRES_PORT}
+      GITEA__database__NAME: ${postgres_db}
+      GITEA__database__USER: ${postgres_user}
+      GITEA__database__PASSWD_FILE: /run/secrets/gitea_db_password
+      GITEA__server__PROTOCOL: https
+      GITEA__server__DOMAIN: ${GITEA_DOMAIN}
+      GITEA__server__HTTP_PORT: ${GITEA_HTTP_PORT}
+      GITEA__server__CERT_FILE: /certs/blcert.crt
+      GITEA__server__KEY_FILE: /certs/blcert.key
+      GITEA__server__ROOT_URL: https://${GITEA_DOMAIN}:${GITEA_HTTP_PORT}/
+      TZ: Asia/Dhaka
+    networks:
+      - external_net
+
+# SECRETS MANAGEMENT
+secrets:
+  gitea_db_password:
+    external: true
+  jks_store_password:
+    external: true
+
+# VOLUME
+volumes:
+  gitea_postgres_data:
+
+# NETWORK
+networks:
+  external_net:
+    external: true

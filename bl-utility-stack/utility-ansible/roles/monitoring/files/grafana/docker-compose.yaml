@@ -5,7 +5,7 @@ services:
     image: ${grafana_img}:${grafana_version}
     container_name: ${gf_node_name}
     ports:
-      - "${ge_exp_port:-3000}:3000"
+      - "${gf_exp_port:-3000}:3000"
     env_file:
       - .env
     environment:

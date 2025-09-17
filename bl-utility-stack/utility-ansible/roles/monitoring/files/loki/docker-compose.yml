@@ -7,7 +7,7 @@ services:
     hostname: ${loki_hostname}
     ports:
       - "${loki_exp_port:-3100}:3100"
-      - "9096:9096"
+      - "${gprc_exp_port:-9096}:9096"
     env_file:
       - .env
     command: -config.file=/etc/loki/config/loki-local.yaml -config.expand-env=true

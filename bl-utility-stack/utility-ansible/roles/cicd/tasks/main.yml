@@ -39,6 +39,15 @@
   tags:
     - deploy-jenkins
 
+- name: DEPLOY JENKINS -> Run Jenkins secrets script
+  ansible.builtin.command: "bash secrets.sh"
+  args:
+    chdir: "{{ utility_src_dir }}/jenkins/certs"
+  become: yes
+  ignore_errors: yes
+  tags:
+    - deploy-jenkins
+
 - name: DEPLOY JENKINS -> Pull images for Jenkins Compose
   ansible.builtin.command: podman-compose pull
   args:

@@ -1,5 +1,5 @@
-- name: Install & Configure Keyclock
-  hosts: all
+- name: Install & Configure Access management [ keycloak ]
+  hosts: utility_idp_srv
   become: yes
   gather_facts: no
   strategy: free
@@ -7,5 +7,6 @@
     - ../group_vars/all/main.yml
 
   roles:
-    - ../roles/access-management
+    - role: access-management
+
 

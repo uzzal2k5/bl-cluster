@@ -4,13 +4,37 @@
 # -------------------------
 # Install Podman
 # -------------------------
-- name: Ensure required packages are installed
+- name: PODMAN -> Ensure required packages are installed
   ansible.builtin.yum:
     name: "{{ podman_packages }}"
     state: present
+- name: PODMAN ->  Create Podman storage directory
+  file:
+    path: "{{ podman_containers_graphroot }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0700'
+
+- name: PODMAN ->  Create Podman run directory
+  file:
+    path: "{{ podman_containers_runroot }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0700'
+
+- name: PODMAN ->  Create Podman API systemd service
+  ansible.builtin.template:
+    src: podman.service.j2
+    dest: /usr/lib/systemd/system/podman.service
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart Podman
 
 # Create Podman configuration directory
-- name: Create Podman config directory
+- name: PODMAN ->  Create Podman config directory
   ansible.builtin.file:
     path: "{{ podman_config_dir }}"
     state: directory
@@ -19,7 +43,7 @@
     mode: '0755'
 
 # Configure Podman registries
-- name: Deploy registry configuration
+- name: PODMAN ->  Deploy registry configuration
   ansible.builtin.template:
     src: registries.conf.j2
     dest: "{{ podman_config_dir }}/registries.conf"
@@ -29,7 +53,7 @@
   notify: Restart Podman
 
 # Configure Podman storage
-- name: Deploy storage configuration
+- name: PODMAN ->  Deploy storage configuration
   ansible.builtin.copy:
     src: podman-storage.conf
     dest: "{{ podman_storage_file }}"
@@ -39,7 +63,7 @@
   notify: Restart Podman
 
 # Enable IP forwarding
-- name: Enable IP forwarding
+- name: PODMAN ->  Enable IP forwarding
   ansible.builtin.sysctl:
     name: net.ipv4.ip_forward
     value: '1'
@@ -48,18 +72,18 @@
     reload: yes
 
 # Enable bridge netfilter
-- name: Enable bridge netfilter for iptables
+- name: PODMAN ->  Enable bridge netfilter for iptables
   ansible.builtin.copy:
     dest: /etc/modules-load.d/br_netfilter.conf
     content: "br_netfilter\n"
     mode: '0644'
 
-- name: Load br_netfilter kernel module
+- name: PODMAN ->   Load br_netfilter kernel module
   ansible.builtin.modprobe:
     name: br_netfilter
     state: present
 
-- name: Ensure bridge-nf-call-iptables is enabled
+- name: PODMAN ->  Ensure bridge-nf-call-iptables is enabled
   ansible.builtin.sysctl:
     name: net.bridge.bridge-nf-call-iptables
     value: '1'
@@ -70,12 +94,17 @@
 # -------------------------
 # Enable Podman socket (rootful)
 # -------------------------
-- name: Ensure podman socket service is enabled and running
+- name: PODMAN ->  Ensure podman socket service is enabled and running
   ansible.builtin.systemd:
     name: podman.socket
     enabled: yes
     state: started
 
+- name: PODMAN ->  Enable and start Podman API service
+  ansible.builtin.systemd:
+    name: podman.service
+    enabled: yes
+    state: started
 # -------------------------
 # Pre Requisite Packages [ Install]
 # -------------------------
@@ -86,10 +115,40 @@
     update_cache: yes
 
 # -------------------------
+# Prepare  Portainer Secret
+# -------------------------
+- name: PODMAN SECRET ->  Ensure containers.podman collection is present (informational)
+  ansible.builtin.debug:
+    msg: "Using containers.podman.podman_secret_info to read secret '{{ podman_secret_name }}'"
+  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
+
+- name: PODMAN SECRET -> Read Podman secret (show secret)
+  containers.podman.podman_secret_info:
+    name: "{{ podman_secret_name }}"
+    showsecret: true
+  register: podman_secret_info
+  failed_when: podman_secret_info is failed
+  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
+
+- name: PODMAN SECRET -> Set portainer admin password from podman secret (module output)
+  set_fact:
+    portainer_admin_password: "{{ (podman_secret_info.secrets[0].SecretData
+                                        if podman_secret_info.secrets is defined and podman_secret_info.secrets|length > 0 and podman_secret_info.secrets[0].SecretData is defined
+                                        else (podman_secret_info.secrets[0].Secret if podman_secret_info.secrets[0].Secret is defined else '')) }}"
+  when: podman_secret_info.secrets is defined and podman_secret_info.secrets|length > 0
+  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
+
+- name: PODMAN SECRET -> Fail if we couldn't retrieve a secret value
+  ansible.builtin.fail:
+    msg: "Could not read podman secret {{ podman_secret_name }} on host {{ inventory_hostname }}"
+  when: portainer_admin_password is not defined or portainer_admin_password == ''
+  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
+
+# -------------------------
 # Deploy Portainer with SSL
 # -------------------------
 # Create Portainer Data Directory
-- name: Create Portainer Data Directory
+- name: PORTAINER -> Create Portainer Data Directory
   ansible.builtin.file:
     path: "{{ portainer_data_dir }}"
     state: directory
@@ -98,8 +157,17 @@
     mode: '0755'
   delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
 
+- name: PORTAINER ->  Create bootstrap JSON for Portainer from template
+  template:
+    src: templates/portainer.json.j2
+    dest: "{{ portainer_data_dir }}/portainer.json"
+    owner: root
+    group: root
+    mode: '0644'
+  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
+
 # Create Portainer Data Directory
-- name: Ensure Portainer SSL certificate directory exists
+- name: PORTAINER ->  Ensure Portainer SSL certificate directory exists
   ansible.builtin.file:
     path: "{{ portainer_ssl_cert_dir }}"
     state: directory
@@ -107,41 +175,40 @@
   delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
 
 
-- name: Copy portainer.crt
+- name: PORTAINER -> Copy portainer.crt
   ansible.builtin.copy:
     src: portainer.crt
     dest: "{{ portainer_ssl_cert_dir }}/portainer.crt"
     mode: '0644'
   delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
 
-- name: Copy portainer.key
+- name: PORTAINER -> Copy portainer.key
   ansible.builtin.copy:
     src: portainer.key
     dest: "{{ portainer_ssl_cert_dir }}/portainer.key"
     mode: '0600'
   delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
 
-- name: Copy ca.crt
+- name: PORTAINER -> Copy ca.crt
   ansible.builtin.copy:
     src: ca.crt
     dest: "{{ portainer_ssl_cert_dir }}/ca.crt"
     mode: '0644'
   delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
 
-- name: Pull Portainer image
+- name: PORTAINER -> Pull Portainer image
   containers.podman.podman_image:
     name: "{{ portainer_image }}"
     state: present
   delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
 
-- name: Run Portainer container with HTTP  HTTPS and redirect
+- name: PORTAINER -> Run Portainer container with HTTP  HTTPS and redirect
   containers.podman.podman_container:
     name: portainer
     image: "{{ portainer_image }}"
     state: started
     hostname: "{{ portainer_hostname }}"
     ports:
-      - "9000:9000"
       - "9443:9443"
     volumes:
       - "/run/podman/podman.sock:/var/run/docker.sock:Z"
@@ -155,10 +222,11 @@
       --tlskey /certs/portainer.key
     restart_policy: unless-stopped
   delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
+  ignore_errors: true
   tags:
     - deploy-portainer
 
-- name: Generate systemd service for Portainer
+- name: PORTAINER -> Generate systemd service for Portainer
   containers.podman.podman_generate_systemd:
     name: portainer
     restart_policy: always
@@ -166,3 +234,21 @@
     - Reload systemd
     - Enable & start Portainer service
   delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
+
+# -------------------------
+# Keep Security Intact
+# -------------------------
+- name: Wait for Portainer to finish bootstrapping
+  uri:
+    url: "https://localhost:9443/api/status"
+    method: GET
+    validate_certs: no
+  register: portainer_status
+  retries: 15
+  delay: 5
+  until: portainer_status.status == 200
+
+- name: Remove bootstrap JSON (security cleanup)
+  file:
+    path: "{{ portainer_data_dir }}/portainer.json"
+    state: absent

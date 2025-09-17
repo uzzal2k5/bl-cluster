@@ -1,0 +1,17 @@
+{
+  "admin_password": "{{ portainer_admin_password | default('admin', true) }}",
+  "endpoints": [
+    {
+      "name": "local",
+      "url": "unix:///var/run/docker.sock",
+      "type": 1
+    }
+    {% for host in groups['utility_podman_srv'] %}
+    ,{
+      "name": "{{ host }}",
+      "url": "tcp://{{ hostvars[host].ansible_host }}:9090",
+      "type": 2
+    }
+    {% endfor %}
+  ]
+}

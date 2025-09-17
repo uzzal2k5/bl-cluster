@@ -61,6 +61,44 @@
     - deploy-monitoring-stack
     - deploy-prometheus
 
+#-----------------------------------------------
+#  SYNC GRAFANA SRC
+#-----------------------------------------------
+- name: DEPLOY GRAFANA -> Synchronize Grafana to remote host
+  ansible.builtin.synchronize:
+    src: grafana
+    dest: "{{ utility_src_dir }}/"
+    recursive: yes
+    delete: no
+  tags:
+    - deploy-monitoring-stack
+    - deploy-grafana
+
+- name: DEPLOY GRAFANA -> Run Grafana secrets script
+  ansible.builtin.command: "bash secrets.sh"
+  args:
+    chdir: "{{ utility_src_dir }}/grafana/certs"
+  become: yes
+  ignore_errors: yes
+  tags:
+    - deploy-monitoring-stack
+    - deploy-grafana
+
+- name: DEPLOY GRAFANA -> Pull images for Grafana Compose
+  ansible.builtin.command: podman-compose pull
+  args:
+    chdir: "{{ utility_src_dir }}/grafana"
+  tags:
+    - deploy-monitoring-stack
+    - deploy-grafana
+
+- name: DEPLOY GRAFANA -> Run Grafana  Compose
+  ansible.builtin.command: podman-compose up -d
+  args:
+    chdir: "{{ utility_src_dir }}/grafana"
+  tags:
+    - deploy-monitoring-stack
+    - deploy-grafana
 
 #-----------------------------------------------
 #  SYNC LOKI SRC
@@ -90,32 +128,3 @@
   tags:
     - deploy-monitoring-stack
     - deploy-loki
-
-#-----------------------------------------------
-#  SYNC GRAFANA SRC
-#-----------------------------------------------
-- name: DEPLOY GRAFANA -> Synchronize Grafana to remote host
-  ansible.builtin.synchronize:
-    src: grafana
-    dest: "{{ utility_src_dir }}/"
-    recursive: yes
-    delete: no
-  tags:
-    - deploy-monitoring-stack
-    - deploy-grafana
-
-- name: DEPLOY GRAFANA -> Pull images for Grafana Compose
-  ansible.builtin.command: podman-compose pull
-  args:
-    chdir: "{{ utility_src_dir }}/grafana"
-  tags:
-    - deploy-monitoring-stack
-    - deploy-grafana
-
-- name: DEPLOY GRAFANA -> Run Grafana  Compose
-  ansible.builtin.command: podman-compose up -d
-  args:
-    chdir: "{{ utility_src_dir }}/grafana"
-  tags:
-    - deploy-monitoring-stack
-    - deploy-grafana

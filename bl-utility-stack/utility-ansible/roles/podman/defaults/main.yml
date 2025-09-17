@@ -10,6 +10,8 @@ podman_packages:
   - buildah
   - skopeo
   - containers-common
+  - tar
+  - unzip
 
 # Container registries
 podman_registries:
@@ -26,15 +28,23 @@ pre_requisite_packages:
 podman_config_dir: "/etc/containers"
 podman_storage_file: "/etc/containers/storage.conf"
 
+# Storage config
+podman_containers_graphroot: /app/lib/containers
+podman_containers_runroot: /app/run/containers
+# Secret
+podman_secret_name: portainer_admin_password
+#podman_secret_name: /run/secrets/portainer_admin_password
+
+
+
 # Portainer settings
 portainer_data_dir: "/opt/portainer/data"
 portainer_image: "portainer/portainer-ce:2.33.1"
-portainer_hostname: cmvolutility01.banglalink.net
+portainer_hostname: cmk8sportainer.banglalink.net
 
 # SSL settings
 portainer_ssl_cert_dir: "/opt/portainer/certs"
 portainer_ssl_cert_file: "{{ portainer_ssl_cert_dir }}/portainer.crt"
 portainer_ssl_key_file: "{{ portainer_ssl_cert_dir }}/portainer.key"
 portainer_ssl_ca_file: "{{ portainer_ssl_cert_dir }}/ca.crt"
-
 

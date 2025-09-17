@@ -20,3 +20,5 @@ kube_control_planes: "{{ groups['kube_control_plane'] | default([]) }}"
 frontend_admin_password: DPEJrzitIczM
 #Kubernetes State Metrics
 cp_ksm_node_port: 30080
+
+ingress_listen_port: 30443
