@@ -24,12 +24,16 @@
       After=network.target
 
       [Service]
-      ExecStart=/usr/local/bin/node_exporter --web.listen-address=:9100
+      ExecStart=/usr/local/bin/node_exporter --web.listen-address=0.0.0.0:9100
       Restart=always
       User=nobody
 
       [Install]
       WantedBy=multi-user.target
+
+- name: Reload systemd to pick up new unit files
+  ansible.builtin.systemd:
+    daemon_reload: yes
 
 - name: Enable and start node_exporter
   ansible.builtin.systemd:

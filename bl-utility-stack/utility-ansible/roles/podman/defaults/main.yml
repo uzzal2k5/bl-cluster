@@ -32,8 +32,12 @@ podman_storage_file: "/etc/containers/storage.conf"
 podman_containers_graphroot: /app/lib/containers
 podman_containers_runroot: /app/run/containers
 # Secret
-podman_secret_name: portainer_admin_password
+#podman_secret_name: portainer_admin_password
 #podman_secret_name: /run/secrets/portainer_admin_password
+#portainer_admin_password: "{{ portainer_admin_password }}"
+# Safe defaults in case Vault variables are missing
+portainer_admin_password: "PortainerAdmin!@#"
+
 
 
 

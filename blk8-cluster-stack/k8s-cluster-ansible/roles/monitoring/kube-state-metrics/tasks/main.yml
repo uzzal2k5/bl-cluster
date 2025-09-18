@@ -1,3 +1,43 @@
+#------------------------------------------------
+# KSM NAMESPACE
+#------------------------------------------------
+- name: STATE METRICS ->  Create Namespace (ignore if exists)
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'ksm-namespace.yml.j2') | from_yaml }}"
+    wait: yes
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+#------------------------------------------------
+# KSM SERVICE ACCOUNT
+#------------------------------------------------
+- name: STATE METRICS ->  Create Service Account (ignore if exists)
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'ksm-sa.yml.j2') | from_yaml }}"
+    wait: yes
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+#------------------------------------------------
+# KSM CLUSTER ROLE
+#------------------------------------------------
+- name: STATE METRICS ->  Create Cluster Role [ RBAC ]
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'ksm-cluster-role.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+#------------------------------------------------
+# KSM CLUSTER ROLE BINDING
+#------------------------------------------------
+- name: STATE METRICS ->  Create Cluster Role  Binding [ RBAC ]
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'ksm-cluster-role-binding.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+#------------------------------------------------
+# KSM DEPLOYMENT
+#------------------------------------------------
 - name: STATE METRICS -> Deploy kube-state-metrics Deployment
   kubernetes.core.k8s:
     state: present
@@ -17,6 +57,7 @@
             labels:
               app: "{{ ksm_deployment_name }}"
           spec:
+            serviceAccountName: {{ ksm_service_account | default("ksm-sa") }}
             containers:
               - name: "{{ ksm_container_name }}"
                 image: "{{ ksm_image }}"
@@ -25,6 +66,9 @@
                     name: metrics
   when: inventory_hostname == groups['kube_control_plane'][0]
 
+#------------------------------------------------
+# KSM SERVICE [NodePort]
+#------------------------------------------------
 - name: STATE METRICS -> Deploy kube-state-metrics Service
   kubernetes.core.k8s:
     state: present

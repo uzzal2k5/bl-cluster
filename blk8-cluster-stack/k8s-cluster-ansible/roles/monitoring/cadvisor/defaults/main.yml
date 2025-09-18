@@ -1,0 +1,28 @@
+# Namespace where cAdvisor will be deployed
+cadvisor_namespace: monitoring
+cadvisor_service_account: cadvisor-service-account
+cadvisor_role_name: cadvisor-reader-role
+cadvisor_role_binding_name: cadvisor-reader-role-binding
+# DaemonSet settings
+cadvisor_ds_name: cadvisor
+cadvisor_image: "{{ registry_host }}/monitoring/cadvisor:latest"
+cadvisor_container_port: 8080
+cadvisor_container_name: cadvisor
+containerd_path: /app/lib/containerd
+
+# Service settings
+cadvisor_service_name: cadvisor-service
+# could be ClusterIP, LoadBalancer, NodePort
+cadvisor_service_type: NodePort
+cadvisor_service_port: 8080
+cadvisor_service_target_port: 8080
+cadvisor_service_node_port: 30091
+cadvisor_service_selector_app: cadvisor
+
+
+# Resource Limits
+cpu_limit: 100m
+memory_limit: 200Mi
+# Resource Requests
+cpu_request: 50m
+memory_request: 100Mi

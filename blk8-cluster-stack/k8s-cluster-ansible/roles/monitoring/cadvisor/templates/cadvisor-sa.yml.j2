@@ -1,0 +1,6 @@
+# templates/cadvisor-sa.yaml.j2
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ cadvisor_service_account | default('cadvisor-sa') }}
+  namespace: {{ cadvisor_namespace | default('monitoring') }}

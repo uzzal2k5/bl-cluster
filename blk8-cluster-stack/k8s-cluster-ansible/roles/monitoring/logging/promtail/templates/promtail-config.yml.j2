@@ -9,9 +9,13 @@ data:
       http_listen_port: {{ promtail_listen_port | default(9080) }}
       grpc_listen_port: {{ promtail_grpc_port | default(0) }}
     positions:
-      filename: /var/log/positions.yaml
+      filename: /var/log/positions/positions.yaml
     clients:
-      - url: {{ loki_url | default("http://loki.logging.svc.cluster.local:3100/loki/api/v1/push") }}
+      - url: {{ loki_url }}
+        tls_config:
+          insecure_skip_verify: true
+        batchsize: 1000
+        batchwait: 1s
     scrape_configs:
       - job_name: kubernetes
         static_configs:
@@ -20,3 +24,26 @@ data:
             labels:
               job: varlogs
               __path__: /var/log/**/*.log
+
+      # Scrape Kubernetes pods
+      - job_name: kubernetes-pods
+        kubernetes_sd_configs:
+          - role: pod
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_node_name]
+            target_label: __host__
+          - source_labels: [__meta_kubernetes_namespace]
+            target_label: namespace
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+          - source_labels: [__meta_kubernetes_container_name]
+            target_label: container
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            target_label: app
+          - action: replace
+            replacement: /var/log/pods/*$1/*.log
+            separator: /
+            source_labels:
+              - __meta_kubernetes_pod_uid
+              - __meta_kubernetes_container_name
+            target_label: __path__

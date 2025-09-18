@@ -88,6 +88,7 @@
             containers:
               - name: "{{ node_exporter_name }}"
                 image: "{{ node_exporter_image }}:v{{ node_exporter_version }}"
+                imagePullPolicy: Always
                 args:
                   - --path.rootfs=/rootfs
                   - --path.procfs=/host/proc
@@ -130,6 +131,8 @@
     url: "{{ node_exporter_pkg_url }}"
     dest: /tmp/node_exporter.tar.gz
   when: inventory_hostname in  groups['control_plane_lb']
+  tags:
+    - cplb-node-exporter
 
 - name: CP LB ->  Extract node_exporter
   ansible.builtin.unarchive:
@@ -138,6 +141,8 @@
     remote_src: true
     extra_opts: [--strip-components=1]
   when: inventory_hostname in  groups['control_plane_lb']
+  tags:
+    - cplb-node-exporter
 
 - name: CP LB ->  Create node_exporter systemd service
   ansible.builtin.copy:
@@ -148,13 +153,22 @@
       After=network.target
 
       [Service]
-      ExecStart=/usr/local/bin/node_exporter --web.listen-address=:9100
+      ExecStart=/usr/local/bin/node_exporter --web.listen-address=0.0.0.0:9100
       Restart=always
       User=nobody
 
       [Install]
       WantedBy=multi-user.target
   when: inventory_hostname in  groups['control_plane_lb']
+  tags:
+    - cplb-node-exporter
+
+- name: CP LB -> Reload systemd to pick up new unit files
+  ansible.builtin.systemd:
+    daemon_reload: yes
+  when: inventory_hostname in  groups['control_plane_lb']
+  tags:
+    - cplb-node-exporter
 
 - name: CP LB ->  Enable and start node_exporter
   ansible.builtin.systemd:
@@ -162,3 +176,5 @@
     enabled: true
     state: started
   when: inventory_hostname in  groups['control_plane_lb']
+  tags:
+    - cplb-node-exporter

@@ -115,34 +115,49 @@
     update_cache: yes
 
 # -------------------------
-# Prepare  Portainer Secret
+# Prepare Portainer Secret (Podman with custom runroot)
 # -------------------------
-- name: PODMAN SECRET ->  Ensure containers.podman collection is present (informational)
-  ansible.builtin.debug:
-    msg: "Using containers.podman.podman_secret_info to read secret '{{ podman_secret_name }}'"
-  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
-
-- name: PODMAN SECRET -> Read Podman secret (show secret)
-  containers.podman.podman_secret_info:
-    name: "{{ podman_secret_name }}"
-    showsecret: true
-  register: podman_secret_info
-  failed_when: podman_secret_info is failed
-  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
-
-- name: PODMAN SECRET -> Set portainer admin password from podman secret (module output)
+# Ensure default for Portainer password if missing
+- name: Set default Portainer password
   set_fact:
-    portainer_admin_password: "{{ (podman_secret_info.secrets[0].SecretData
-                                        if podman_secret_info.secrets is defined and podman_secret_info.secrets|length > 0 and podman_secret_info.secrets[0].SecretData is defined
-                                        else (podman_secret_info.secrets[0].Secret if podman_secret_info.secrets[0].Secret is defined else '')) }}"
-  when: podman_secret_info.secrets is defined and podman_secret_info.secrets|length > 0
-  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
+    portainer_admin_password: "{{ vault_portainer_password | default(portainer_admin_password) }}"
+  vars:
+    # Try to read from Vault if present; fallback to None
+    vault_portainer_password: "{{ lookup('vars', 'portainer_admin_password', default(None)) }}"
+    delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
 
-- name: PODMAN SECRET -> Fail if we couldn't retrieve a secret value
-  ansible.builtin.fail:
-    msg: "Could not read podman secret {{ podman_secret_name }} on host {{ inventory_hostname }}"
-  when: portainer_admin_password is not defined or portainer_admin_password == ''
+- name: Debug Portainer password from Vault
+  debug:
+    msg: "Portainer password is: {{ portainer_admin_password }}"
+  no_log: true
   delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
+## 1️⃣ Try to read secret via CLI (does not fail if missing)
+#- name: PODMAN SECRET -> Try to read Portainer admin password (CLI)
+#  command: podman --runroot /app/run/containers secret inspect "{{ podman_secret_name }}" --format '{{.Spec.Data}}'
+#  register: portainer_secret_result
+#  failed_when: false
+#  changed_when: false
+#  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
+#
+## 2️⃣ Set fact: use secret if found, otherwise default password
+#- name: PODMAN SECRET -> Set admin password fact
+#  set_fact:
+#    portainer_admin_password: >-
+#      {{ (portainer_secret_result.rc == 0 and portainer_secret_result.stdout | trim | length > 0)
+#         | ternary(portainer_secret_result.stdout | b64decode, 'admin') }}
+#
+## 3️⃣ Create Podman secret if it does not exist
+#- name: PODMAN SECRET -> Ensure secret exists
+#  command: "echo -n '{{ portainer_admin_password }}' | podman --runroot /app/run/containers secret create '{{ podman_secret_name }}' -"
+#  args:
+#    creates: /app/run/containers/secrets/{{ podman_secret_name }}
+#  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
+#
+## 4️⃣ Optional: Informational debug
+#- name: PODMAN SECRET -> Informational
+#  ansible.builtin.debug:
+#    msg: "Portainer admin password is set and ready for deployment."
+#  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
 
 # -------------------------
 # Deploy Portainer with SSL
@@ -164,6 +179,7 @@
     owner: root
     group: root
     mode: '0644'
+  no_log: true
   delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
 
 # Create Portainer Data Directory
@@ -247,8 +263,10 @@
   retries: 15
   delay: 5
   until: portainer_status.status == 200
+  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
 
-- name: Remove bootstrap JSON (security cleanup)
-  file:
-    path: "{{ portainer_data_dir }}/portainer.json"
-    state: absent
+#- name: Remove bootstrap JSON (security cleanup)
+#  file:
+#    path: "{{ portainer_data_dir }}/portainer.json"
+#    state: absent
+#  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"

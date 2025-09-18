@@ -7,6 +7,5 @@
   vars_files:
     - ../../roles/cluster-user/vars/cluster-user-vars.yml
   roles:
-    - role:
+    - role: cluster-user
 
-    - ../roles/cluster-user

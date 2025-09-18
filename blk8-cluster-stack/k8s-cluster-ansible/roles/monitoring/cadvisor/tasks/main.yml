@@ -1,0 +1,54 @@
+#------------------------------------------------
+# cAdvisor NAMESPACE
+#------------------------------------------------
+- name: cAdvisor ->  Create Namespace (ignore if exists)
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'cadvisor-namespace.yml.j2') | from_yaml }}"
+    wait: yes
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+#------------------------------------------------
+# cAdvisor SERVICE ACCOUNT
+#------------------------------------------------
+- name: cAdvisor ->  Create Service Account (ignore if exists)
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'cadvisor-sa.yml.j2') | from_yaml }}"
+    wait: yes
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+#------------------------------------------------
+# cAdvisor CLUSTER ROLE
+#------------------------------------------------
+- name: cAdvisor ->  Create Cluster Role [ RBAC ]
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'cadvisor-cluster-role.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+#------------------------------------------------
+# cAdvisor CLUSTER ROLE BINDING
+#------------------------------------------------
+- name: cAdvisor ->  Create Cluster Role  Binding [ RBAC ]
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'cadvisor-cluster-role-binding.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+#------------------------------------------------
+# cAdvisor DaemonSet
+#------------------------------------------------
+- name: cAdvisor ->  Deploy cAdvisor DaemonSet
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'cadvisor-daemonset.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+#------------------------------------------------
+# cAdvisor Service [NodePort]
+#------------------------------------------------
+- name: cAdvisor ->  Deploy cAdvisor Service [ NodePort ]
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'cadvisor-service.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"

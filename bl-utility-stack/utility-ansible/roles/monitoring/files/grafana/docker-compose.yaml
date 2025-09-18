@@ -16,6 +16,18 @@ services:
       GF_SERVER_CERT_KEY: ${gf_blk_key}
       GF_DATASOURCES_DEFAULT_TLS_SKIP_VERIFY: false
       GF_SERVER_ROOT_URL: ${gf_root_url}
+      # Keycloak Configure
+      GF_AUTH_GENERIC_OAUTH_ENABLED: true
+      GF_AUTH_GENERIC_OAUTH_NAME: Keycloak
+      GF_AUTH_GENERIC_OAUTH_ALLOW_SIGN_UP: true
+      GF_AUTH_GENERIC_OAUTH_CLIENT_ID: ${kc_auth_client}
+      GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: ${kc_auth_client_secret}
+      GF_AUTH_GENERIC_OAUTH_SCOPES: ${kc_auth_Scope}
+      GF_AUTH_GENERIC_OAUTH_AUTH_URL: ${kc_auth_url}
+      GF_AUTH_GENERIC_OAUTH_TOKEN_URL: ${kc_auth_token}
+      GF_AUTH_GENERIC_OAUTH_API_URL: ${kc_auth_api_url}
+      GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH: ${kc_auth_role_attribute_path}
+      GF_SECURITY_DISABLE_GRPC_TLS_VERIFY: true
       TZ: Asia/Dhaka
     volumes:
       - grafana-data:/var/lib/grafana

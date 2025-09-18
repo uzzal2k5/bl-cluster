@@ -108,6 +108,8 @@ ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/monitoring/02-loki.y
 # --- Promtail [ Promtail ]---------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/monitoring/03-promtail.yml
 
+# --- cAdvisor [ cAdvisor ]---------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/monitoring/04-cadvisor.yml
 
 # CICD *****************************************************************************************************************
 # --- ArgoCD ( )--------------------------------------------------------------------------------------------------------

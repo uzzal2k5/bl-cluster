@@ -5,9 +5,8 @@ global:
 scrape_configs:
   - job_name: 'prometheus-node'
     static_configs:
-      - targets: [ 'prometheus:9091' ]
+      - targets: ['prometheus:9090']
 
-  # Node Exporter [k8s cluster Node]
   - job_name: 'blk8s-node-exporters'
     static_configs:
       - targets:
@@ -19,14 +18,12 @@ scrape_configs:
           - 172.19.1.84:9100
           - 172.19.1.85:9100
 
-  # Node Exporter [Control Plane LB ]
   - job_name: 'cplb-node-exporters'
     static_configs:
       - targets:
           - 172.19.1.87:9100
           - 172.19.1.160:9100
 
-  # Utility Stack
   - job_name: 'utility-podman-srv'
     static_configs:
       - targets:
@@ -34,20 +31,20 @@ scrape_configs:
           - 172.19.1.152:9100
           - 172.19.1.153:9100
           - 172.19.1.154:9100
+
   - job_name: 'utility-lb-exporter'
     static_configs:
       - targets:
           - 172.19.1.155:9100
           - 172.19.1.156:9100
 
-  # Kubernetes State Metrics
   - job_name: 'kube-state-metrics'
     honor_timestamps: true
     scheme: http
     metrics_path: /metrics
     static_configs:
       - targets:
-          - 172.19.1.79:8080
+          - 172.19.1.79:30080
           - 172.19.1.80:30080
           - 172.19.1.81:30080
           - 172.19.1.82:30080
@@ -55,7 +52,7 @@ scrape_configs:
           - 172.19.1.84:30080
           - 172.19.1.85:30080
     relabel_configs:
-      - source_labels: [ __address__ ]
+      - source_labels: [__address__]
         target_label: instance
         regex: "(.*):.*"
         replacement: "$1"
@@ -63,3 +60,24 @@ scrape_configs:
       - target_label: cluster
         replacement: kubernetes
 
+
+  - job_name: 'cilium'
+    kubernetes_sd_configs:
+      - role: endpoints
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_service_label_k8s_app]
+        regex: cilium
+        action: keep
+
+  - job_name: 'k8s-cadvisor'
+    static_configs:
+      - targets:
+          - 172.19.1.79:30091
+          - 172.19.1.80:30091
+          - 172.19.1.81:30091
+          - 172.19.1.82:30091
+          - 172.19.1.83:30091
+          - 172.19.1.84:30091
+          - 172.19.1.85:30091
+    metrics_path: /metrics
+    scheme: http

@@ -106,3 +106,36 @@
     force: yes
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
   run_once: true
+
+#-------------------------
+# Jenkins
+#------------------------
+- name: ArgoCD [Jenkins ] ->  Create Service Account (ignore if exists)
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'jenkins-sa.yml.j2') | from_yaml }}"
+    wait: yes
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - jenkins-roles
+
+- name: ArgoCD [Jenkins ] ->  Create Role (ignore if exists)
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'jenkins-role.yml.j2') | from_yaml }}"
+    wait: yes
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - jenkins-roles
+
+- name: ArgoCD [Jenkins ] ->  Create Role Binding (ignore if exists)
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'jenkins-rolebinding.yml.j2') | from_yaml }}"
+    wait: yes
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - jenkins-roles

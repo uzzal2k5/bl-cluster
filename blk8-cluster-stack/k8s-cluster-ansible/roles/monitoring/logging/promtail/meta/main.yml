@@ -10,4 +10,4 @@ galaxy_info:
     - name: Kubernetes
       versions:
         - all
-dependencies: ["monitoring/logging/loki"]
+dependencies: [""]

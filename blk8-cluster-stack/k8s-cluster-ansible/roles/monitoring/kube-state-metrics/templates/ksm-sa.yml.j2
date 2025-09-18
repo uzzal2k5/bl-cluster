@@ -1,0 +1,6 @@
+# templates/ksm-sa.yaml.j2
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ ksm_service_account | default('ksm-sa') }}
+  namespace: {{ ksm_namespace | default('monitoring') }}

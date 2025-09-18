@@ -4,8 +4,6 @@ cluster_user_password: "k8S#@2025Drclu$t3r"
 # Include vault variables
 #ansible_ssh_pass: "{{ vault_ansible_ssh_pass }}"
 ansible_ssh_pass: "k8S#@2025Drclu$t3r"
-#ansible_become_pass: "{{ vault_ansible_become_pass }}"
-#ansible_become_pass: "$13WLtDq&K8$j3&4L0g2#"
 
 sudo_pass:  "$13WLtDq&K8$j3&4L0g2#"
 # ssh_connection

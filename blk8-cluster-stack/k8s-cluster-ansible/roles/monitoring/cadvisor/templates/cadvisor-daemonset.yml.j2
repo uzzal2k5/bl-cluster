@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: {{ cadvisor_ds_name | default("cadvisor") }}
+  namespace: {{ cadvisor_namespace | default("monitoring") }}
+  labels:
+    app: {{ cadvisor_ds_name | default("cadvisor") }}
+spec:
+  selector:
+    matchLabels:
+      app: {{ cadvisor_ds_name | default("cadvisor") }}
+  template:
+    metadata:
+      labels:
+        app: {{ cadvisor_ds_name | default("cadvisor") }}
+    spec:
+      serviceAccountName: {{ cadvisor_service_account | default("cadvisor-sa") }}
+      hostNetwork: true
+      hostPID: true
+      tolerations:
+        - key: "node-role.kubernetes.io/master"
+          effect: "NoSchedule"
+        - key: "node-role.kubernetes.io/control-plane"
+          effect: "NoSchedule"
+      containers:
+        - name: {{ cadvisor_container_name | default("cadvisor") }}
+          image: {{ cadvisor_image | default("gcr.io/cadvisor/cadvisor:latest") }}
+          imagePullPolicy: Always
+          args:
+            - --containerd=/run/containerd/containerd.sock
+          resources:
+            limits:
+              cpu: {{ cpu_limit | default("100m") }}
+              memory: {{ memory_limit | default("200Mi") }}
+            requests:
+              cpu: {{ cpu_request | default("50m") }}
+              memory: {{ memory_request | default("100Mi") }}
+          ports:
+            - containerPort: {{ cadvisor_container_port | default(8080) }}
+              name: http
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - name: dev-kmsg
+              mountPath: /dev/kmsg
+              readOnly: true
+            - name: rootfs
+              mountPath: /rootfs:ro
+            - name: var-run
+              mountPath: /var/run:ro
+            - name: sys
+              mountPath: /sys:ro
+            - name: containerd
+              mountPath: /app/lib/containerd:ro
+            - name: containerd-socket
+              mountPath: /run/containerd/containerd.sock
+              readOnly: true
+      volumes:
+        - name: dev-kmsg
+          hostPath:
+            path: /dev/kmsg
+            type: CharDevice
+        - name: rootfs
+          hostPath:
+            path: /
+        - name: var-run
+          hostPath:
+            path: /var/run
+        - name: sys
+          hostPath:
+            path: /sys
+        - name: containerd
+          hostPath:
+            path: {{ containerd_path | default("/app/lib/containerd") }}
+        - name: containerd-socket
+          hostPath:
+            path: /run/containerd/containerd.sock
+            type: Socket
