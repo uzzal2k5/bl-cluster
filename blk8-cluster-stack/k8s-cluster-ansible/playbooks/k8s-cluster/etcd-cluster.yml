@@ -4,7 +4,7 @@
   strategy: free
   gather_facts: yes
   vars_files:
-    - ../../group_vars/all.yml
+    - ../../group_vars/all/main.yml
   roles:
     - role: etcd
 

@@ -2,7 +2,7 @@
   hosts: kube_control_plane[0]:kube_control_plane[1:]
   gather_facts: yes
   vars_files:
-    - ../../group_vars/all.yml
+    - ../../group_vars/all/main.yml
   tasks:
     - name: Include kubeadm role for joining control-plane nodes
       include_tasks: ../../roles/k8s-cluster/kubeadm/tasks/join-control-plane-nodes.yml

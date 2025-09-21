@@ -114,3 +114,8 @@ ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/cicd/00-argocd.yml
 # CLEANUP **************************************************************************************************************
 # --- RESET (kubeadm )--------------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/cleanup/99-cleanup.yml
+
+
+
+#RBAC--------
+ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/rbac/create-roles.yml

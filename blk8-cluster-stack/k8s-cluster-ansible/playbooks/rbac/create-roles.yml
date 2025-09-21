@@ -1,0 +1,24 @@
+- hosts: kube_control_plane[0]
+  gather_facts: yes
+
+  roles:
+    - role: rbac
+      vars:
+        # Namespace-based user-role assignments
+        # Groups: read-write, read-only
+        rbac_users:
+          - user: tahmid
+            group: read-write
+            namespace: dev
+          - user: shafiqul
+            group: read-only
+            namespace: dev
+          - user: auditor
+            group: read-only
+            namespace: staging
+
+        # Cluster-admin settings (cluster-wide)
+        rbac_enable_cluster_admin: true
+        rbac_cluster_admin_users:
+          - blkopsadmin
+          - shafiq

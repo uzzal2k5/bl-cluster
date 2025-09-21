@@ -4,7 +4,7 @@
   gather_facts: yes
   strategy: free
   vars_files:
-    - ../../group_vars/all.yml
+    - ../../group_vars/all/main.yml
     - ../../roles/k8s-cluster/kubelet-config/pkg/vars/common-vars.yml
   roles:
     - role: k8s-cluster/kubelet-config

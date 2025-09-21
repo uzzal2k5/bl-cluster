@@ -1,0 +1,316 @@
+##########################################################
+# Ensure directories exist
+##########################################################
+- name: Ensure directories exist
+  file:
+    path: "{{ item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - "{{ kubeconfig_dir }}"
+    - "{{ pki_dir }}"
+  tags:
+    - rbac
+    - always
+    - dirs
+
+##########################################################
+# Ensure namespaces exist
+##########################################################
+- name: Ensure all namespaces exist (for namespaced roles)
+  kubernetes.core.k8s:
+    api_version: v1
+    kind: Namespace
+    name: "{{ item }}"
+    state: present
+  loop: "{{ rbac_users | selectattr('group','in',['read-write','read-only']) | map(attribute='namespace') | unique | list }}"
+  loop_control:
+    loop_var: item
+  tags:
+    - rbac
+    - namespace
+    - always
+
+
+##########################################################
+# Ensure roles exist per namespace
+##########################################################
+- name: Ensure read-write roles exist per namespace
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'role-readwrite.yml.j2') }}"
+  loop: "{{ rbac_users | selectattr('group','equalto','read-write') | map(attribute='namespace') | unique | list }}"
+  loop_control:
+    loop_var: ns_name
+  vars:
+    namespace: "{{ ns_name }}"
+  tags:
+    - rbac
+    - roles
+    - read-write
+
+- name: Ensure read-only roles exist per namespace
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'role-readonly.yml.j2') }}"
+  loop: "{{ rbac_users | selectattr('group','equalto','read-only') | map(attribute='namespace') | unique | list }}"
+  loop_control:
+    loop_var: ns_name
+  vars:
+    namespace: "{{ ns_name }}"
+  tags:
+    - rbac
+    - roles
+    - read-only
+
+
+##########################################################
+# Bind users dynamically to namespace roles
+##########################################################
+- name: Ensure read-write bindings exist
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'rolebinding-readwrite.yml.j2', vars={'item': item}) }}"
+  loop: "{{ rbac_users | selectattr('group','equalto','read-write') | list }}"
+  loop_control:
+    loop_var: item
+  tags:
+    - rbac
+    - binding
+    - read-write
+
+
+
+- name: Ensure read-only bindings exist
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'rolebinding-readonly.yml.j2', vars={'item': item}) }}"
+  loop: "{{ rbac_users | selectattr('group', 'equalto', 'read-only') | list }}"
+  loop_control:
+    loop_var: item
+  tags:
+    - rbac
+    - binding
+    - read-only
+
+
+##########################################################
+# Bind cluster-admin users
+##########################################################
+- name: Ensure cluster-admin bindings exist
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'cluster-admin-rolebinding.yml.j2') }}"
+  loop: "{{ rbac_cluster_admin_users }}"
+  loop_control:
+    loop_var: item
+  when: rbac_enable_cluster_admin | bool
+  tags:
+    - rbac
+    - cluster-admin
+    - binding
+
+
+
+##########################################################
+# Generate certificates and kubeconfigs for namespace users
+##########################################################
+- name: Create PKI directories for namespace users
+  file:
+    path: "{{ pki_dir }}/{{ item.user }}"
+    state: directory
+    mode: '0755'
+  loop: "{{ rbac_users }}"
+  loop_control:
+    loop_var: item
+  tags:
+    - rbac
+    - pki
+    - user
+
+- name: Generate private key for namespace users
+  openssl_privatekey:
+    path: "{{ pki_dir }}/{{ item.user }}/{{ item.user }}.key"
+    size: 2048
+  loop: "{{ rbac_users }}"
+  loop_control:
+    loop_var: item
+  tags:
+    - rbac
+    - pki
+    - user
+
+- name: Generate CSR for namespace users
+  openssl_csr:
+    path: "{{ pki_dir }}/{{ item.user }}/{{ item.user }}.csr"
+    privatekey_path: "{{ pki_dir }}/{{ item.user }}/{{ item.user }}.key"
+    common_name: "{{ item.user }}"
+  loop: "{{ rbac_users }}"
+  loop_control:
+    loop_var: item
+  tags:
+    - rbac
+    - pki
+    - user
+
+- name: Sign CSR with cluster CA for namespace users
+  command: >
+    openssl x509 -req
+    -in {{ pki_dir }}/{{ item.user }}/{{ item.user }}.csr
+    -CA /etc/kubernetes/pki/ca.crt
+    -CAkey /etc/kubernetes/pki/ca.key
+    -CAcreateserial
+    -out {{ pki_dir }}/{{ item.user }}/{{ item.user }}.crt
+    -days {{ access_period }}
+  args:
+    creates: "{{ pki_dir }}/{{ item.user }}/{{ item.user }}.crt"
+  loop: "{{ rbac_users }}"
+  loop_control:
+    loop_var: item
+  tags:
+    - rbac
+    - pki
+    - user
+
+- name: Create Kubeconfig directories for namespace users
+  file:
+    path: "{{ kubeconfig_dir }}/{{ item.user }}"
+    state: directory
+    mode: '0755'
+  loop: "{{ rbac_users }}"
+  loop_control:
+    loop_var: item
+  tags:
+    - rbac
+    - kubeconfig
+    - user
+
+- name: Generate kubeconfig credentials for namespace users
+  command: >
+    kubectl config set-credentials {{ item.user }}
+    --client-certificate={{ pki_dir }}/{{ item.user }}/{{ item.user }}.crt
+    --client-key={{ pki_dir }}/{{ item.user }}/{{ item.user }}.key
+    --kubeconfig={{ kubeconfig_dir }}/{{ item.user }}/{{ item.user }}.conf
+  args:
+    creates: "{{ kubeconfig_dir }}/{{ item.user }}/{{ item.user }}.conf"
+  loop: "{{ rbac_users }}"
+  loop_control:
+    loop_var: item
+  ignore_errors: yes
+  tags:
+    - rbac
+    - kubeconfig
+    - user
+
+- name: Set cluster info in kubeconfig for namespace users
+  command: >
+    kubectl config set-cluster kubernetes
+    --server=https://{{ api_server }}:6443
+    --certificate-authority=/etc/kubernetes/pki/ca.crt
+    --embed-certs=true
+    --kubeconfig={{ kubeconfig_dir }}/{{ item.user }}/{{ item.user }}.conf
+  loop: "{{ rbac_users }}"
+  loop_control:
+    loop_var: item
+  tags:
+    - rbac
+    - kubeconfig
+    - user
+
+##########################################################
+# Generate certificates and kubeconfigs for cluster-admin users
+##########################################################
+- name: Create PKI directories for cluster-admin users
+  file:
+    path: "{{ pki_dir }}/{{ item }}"
+    state: directory
+    mode: '0755'
+  loop: "{{ rbac_cluster_admin_users }}"
+  when: rbac_enable_cluster_admin | bool
+  tags:
+    - rbac
+    - pki
+    - cluster-admin
+
+- name: Generate private keys for cluster-admin users
+  openssl_privatekey:
+    path: "{{ pki_dir }}/{{ item }}/{{ item }}.key"
+    size: 2048
+  loop: "{{ rbac_cluster_admin_users }}"
+  when: rbac_enable_cluster_admin | bool
+  tags:
+    - rbac
+    - pki
+    - cluster-admin
+
+- name: Generate CSR for cluster-admin users
+  openssl_csr:
+    path: "{{ pki_dir }}/{{ item }}/{{ item }}.csr"
+    privatekey_path: "{{ pki_dir }}/{{ item }}/{{ item }}.key"
+    common_name: "{{ item }}"
+  loop: "{{ rbac_cluster_admin_users }}"
+  when: rbac_enable_cluster_admin | bool
+  tags:
+    - rbac
+    - pki
+    - cluster-admin
+
+- name: Sign CSR with cluster CA for cluster-admin users
+  command: >
+    openssl x509 -req
+    -in {{ pki_dir }}/{{ item }}/{{ item }}.csr
+    -CA /etc/kubernetes/pki/ca.crt
+    -CAkey /etc/kubernetes/pki/ca.key
+    -CAcreateserial
+    -out {{ pki_dir }}/{{ item }}/{{ item }}.crt
+    -days {{ access_period }}
+  args:
+    creates: "{{ pki_dir }}/{{ item }}/{{ item }}.crt"
+  loop: "{{ rbac_cluster_admin_users }}"
+  when: rbac_enable_cluster_admin | bool
+  tags:
+    - rbac
+    - pki
+    - cluster-admin
+
+- name: Create Kubeconfig directories for cluster-admin users
+  file:
+    path: "{{ kubeconfig_dir }}/{{ item }}"
+    state: directory
+    mode: '0755'
+  loop: "{{ rbac_cluster_admin_users }}"
+  when: rbac_enable_cluster_admin | bool
+  tags:
+    - rbac
+    - kubeconfig
+    - cluster-admin
+
+- name: Generate kubeconfig credentials for cluster-admin users
+  command: >
+    kubectl config set-credentials {{ item }}
+    --client-certificate={{ pki_dir }}/{{ item }}/{{ item }}.crt
+    --client-key={{ pki_dir }}/{{ item }}/{{ item }}.key
+    --kubeconfig={{ kubeconfig_dir }}/{{ item }}/{{ item }}.conf
+  args:
+    creates: "{{ kubeconfig_dir }}/{{ item }}/{{ item }}.conf"
+  loop: "{{ rbac_cluster_admin_users }}"
+  when: rbac_enable_cluster_admin | bool
+  ignore_errors: yes
+  tags:
+    - rbac
+    - kubeconfig
+    - cluster-admin
+
+- name: Set cluster info in kubeconfig for cluster-admin users
+  command: >
+    kubectl config set-cluster kubernetes
+    --server=https://{{ api_server }}:6443
+    --certificate-authority=/etc/kubernetes/pki/ca.crt
+    --embed-certs=true
+    --kubeconfig={{ kubeconfig_dir }}/{{ item }}/{{ item }}.conf
+  loop: "{{ rbac_cluster_admin_users }}"
+  when: rbac_enable_cluster_admin | bool
+  tags:
+    - rbac
+    - kubeconfig
+    - cluster-admin

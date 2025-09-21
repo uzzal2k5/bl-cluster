@@ -7,7 +7,7 @@
   collections:
     - community.kubernetes
   vars_files:
-    - ../../group_vars/all.yml
+    - ../../group_vars/all/main.yml
     - ../../roles/k8s-cluster/cni/cilium/vars/cilium-vars.yml
   roles:
     - role: k8s-cluster/cni/cilium
