@@ -15,7 +15,16 @@
   tags:
   - containerd-install
   - blk-cluster-setup
-
+- name: Ensure containerd config directory exists
+  file:
+    path: /etc/containerd
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  tags:
+    - containerd-install
+    - blk-cluster-setup
 - name: CRI [Containerd] -> Install containerd only (no Docker)
   ansible.builtin.dnf:
     name: "{{ containerd_pkg }}"
