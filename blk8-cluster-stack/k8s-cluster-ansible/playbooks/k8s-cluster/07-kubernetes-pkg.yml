@@ -5,7 +5,6 @@
   strategy: free
   vars_files:
     - ../../group_vars/all/main.yml
-    - ../../roles/k8s-cluster/kubernetes-pkg/vars/kubernetes-vars.yml
   roles:
     - role: k8s-cluster/kubernetes-pkg
 

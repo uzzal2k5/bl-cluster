@@ -1,7 +1,0 @@
-data
-./data/*
-
-common/log/*
-ansible.log
-
-data

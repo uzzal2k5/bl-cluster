@@ -1,4 +1,0 @@
-- !policy
-  id: my-app
-  body:
-    - !variable db-password

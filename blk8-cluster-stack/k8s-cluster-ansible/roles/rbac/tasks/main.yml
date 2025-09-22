@@ -1,7 +1,7 @@
 ##########################################################
-# Ensure directories exist
+# Ensure directories exist [config]
 ##########################################################
-- name: Ensure directories exist
+- name: RBAC CONFIG -> Ensure directories exist
   file:
     path: "{{ item }}"
     state: directory
@@ -17,15 +17,15 @@
 ##########################################################
 # Ensure namespaces exist
 ##########################################################
-- name: Ensure all namespaces exist (for namespaced roles)
+- name: RBAC CONFIG -> Ensure all namespaces exist (for namespaced roles)
   kubernetes.core.k8s:
     api_version: v1
     kind: Namespace
-    name: "{{ item }}"
+    name: "{{ ns_item }}"
     state: present
   loop: "{{ rbac_users | selectattr('group','in',['read-write','read-only']) | map(attribute='namespace') | unique | list }}"
   loop_control:
-    loop_var: item
+    loop_var: ns_item
   tags:
     - rbac
     - namespace
@@ -157,8 +157,8 @@
   command: >
     openssl x509 -req
     -in {{ pki_dir }}/{{ item.user }}/{{ item.user }}.csr
-    -CA /etc/kubernetes/pki/ca.crt
-    -CAkey /etc/kubernetes/pki/ca.key
+    -CA {{ ca_cert_path }}
+    -CAkey {{ ca_cert_key_path }}
     -CAcreateserial
     -out {{ pki_dir }}/{{ item.user }}/{{ item.user }}.crt
     -days {{ access_period }}
@@ -185,28 +185,11 @@
     - kubeconfig
     - user
 
-- name: Generate kubeconfig credentials for namespace users
-  command: >
-    kubectl config set-credentials {{ item.user }}
-    --client-certificate={{ pki_dir }}/{{ item.user }}/{{ item.user }}.crt
-    --client-key={{ pki_dir }}/{{ item.user }}/{{ item.user }}.key
-    --kubeconfig={{ kubeconfig_dir }}/{{ item.user }}/{{ item.user }}.conf
-  args:
-    creates: "{{ kubeconfig_dir }}/{{ item.user }}/{{ item.user }}.conf"
-  loop: "{{ rbac_users }}"
-  loop_control:
-    loop_var: item
-  ignore_errors: yes
-  tags:
-    - rbac
-    - kubeconfig
-    - user
-
 - name: Set cluster info in kubeconfig for namespace users
-  command: >
-    kubectl config set-cluster kubernetes
+  ansible.builtin.command: >
+    /usr/local/bin/kubectl config set-cluster kubernetes
     --server=https://{{ api_server }}:6443
-    --certificate-authority=/etc/kubernetes/pki/ca.crt
+    --certificate-authority={{ ca_cert_path }}
     --embed-certs=true
     --kubeconfig={{ kubeconfig_dir }}/{{ item.user }}/{{ item.user }}.conf
   loop: "{{ rbac_users }}"
@@ -216,6 +199,40 @@
     - rbac
     - kubeconfig
     - user
+
+
+- name: Set Kubernetes user credentials with embedded certs
+  ansible.builtin.command: >
+    /usr/local/bin/kubectl config set-credentials {{ item.user }}
+    --client-certificate={{ pki_dir }}/{{ item.user }}/{{ item.user }}.crt
+    --client-key={{ pki_dir }}/{{ item.user }}/{{ item.user }}.key
+    --embed-certs=true
+    --kubeconfig={{ kubeconfig_dir }}/{{ item.user }}/{{ item.user }}.conf
+  loop: "{{ rbac_users }}"
+  loop_control:
+    loop_var: item
+  register: set_credentials_result
+  tags:
+    - rbac
+    - kubeconfig
+    - user
+
+
+- name: Set Kubernetes context for the user
+  ansible.builtin.command: >
+    /usr/local/bin/kubectl config set-context {{ item.user }}-context
+    --cluster={{ cluster_name }}
+    --namespace={{ item.namespace }}
+    --user={{ item.user }}
+    --kubeconfig={{ kubeconfig_dir }}/{{ item.user }}/{{ item.user }}.conf
+  loop: "{{ rbac_users }}"
+  loop_control:
+    loop_var: item
+  tags:
+    - rbac
+    - kubeconfig
+    - user
+
 
 ##########################################################
 # Generate certificates and kubeconfigs for cluster-admin users
@@ -259,8 +276,8 @@
   command: >
     openssl x509 -req
     -in {{ pki_dir }}/{{ item }}/{{ item }}.csr
-    -CA /etc/kubernetes/pki/ca.crt
-    -CAkey /etc/kubernetes/pki/ca.key
+    -CA {{ ca_cert_path }}
+    -CAkey {{ ca_cert_key_path }}
     -CAcreateserial
     -out {{ pki_dir }}/{{ item }}/{{ item }}.crt
     -days {{ access_period }}
@@ -285,11 +302,29 @@
     - kubeconfig
     - cluster-admin
 
+- name: Set cluster info in kubeconfig for cluster-admin users
+  ansible.builtin.command: >
+    /usr/local/bin/kubectl config set-cluster {{ cluster_name }}
+    --server=https://{{ api_server }}:6443
+    --certificate-authority={{ ca_cert_path }}
+    --embed-certs=true
+    --kubeconfig={{ kubeconfig_dir }}/{{ item }}/{{ item }}.conf
+  loop: "{{ rbac_cluster_admin_users }}"
+  loop_control:
+    loop_var: item
+  when: rbac_enable_cluster_admin | bool
+  tags:
+    - rbac
+    - kubeconfig
+    - cluster-admin
+
+
 - name: Generate kubeconfig credentials for cluster-admin users
-  command: >
-    kubectl config set-credentials {{ item }}
+  ansible.builtin.command: >
+    /usr/local/bin/kubectl config set-credentials {{ item }}
     --client-certificate={{ pki_dir }}/{{ item }}/{{ item }}.crt
     --client-key={{ pki_dir }}/{{ item }}/{{ item }}.key
+    --embed-certs=true
     --kubeconfig={{ kubeconfig_dir }}/{{ item }}/{{ item }}.conf
   args:
     creates: "{{ kubeconfig_dir }}/{{ item }}/{{ item }}.conf"
@@ -301,12 +336,12 @@
     - kubeconfig
     - cluster-admin
 
-- name: Set cluster info in kubeconfig for cluster-admin users
-  command: >
-    kubectl config set-cluster kubernetes
-    --server=https://{{ api_server }}:6443
-    --certificate-authority=/etc/kubernetes/pki/ca.crt
-    --embed-certs=true
+- name: Set context in kubeconfig for cluster-admin users
+  ansible.builtin.command: >
+    /usr/local/bin/kubectl config set-context {{ item }}-context
+    --cluster={{ cluster_name }}
+    --namespace=default
+    --user={{ item }}
     --kubeconfig={{ kubeconfig_dir }}/{{ item }}/{{ item }}.conf
   loop: "{{ rbac_cluster_admin_users }}"
   when: rbac_enable_cluster_admin | bool

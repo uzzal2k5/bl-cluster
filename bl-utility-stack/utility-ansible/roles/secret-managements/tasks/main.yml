@@ -1,11 +1,52 @@
-- name:  SECRETS -> Copy bash script to remote host
-  ansible.builtin.copy:
-    src: secret-managements.sh
-    dest: /tmp/secret-managements.sh
-    mode: '0755'
+- name: SECRETS -> Ensure base secrets directory exists
+  ansible.builtin.file:
+    path: "{{ temp_dir }}/certs"
+    state: directory
+    owner: root
+    group: root
+    mode: '0750'
+  tags:
+    - secrets
+    - podman
 
-- name: SECRETS ->  Execute the bash script on remote host
-  ansible.builtin.command: /tmp/secret-managements.sh
-  environment:
-    PATH: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-  #ignore_errors: yes
+- name: SECRETS -> Copy certs directory to temp location
+  ansible.builtin.copy:
+    src: certs/
+    dest: "{{ temp_dir }}/certs/"
+    owner: root
+    group: root
+    mode: '0640'
+  tags:
+    - secrets
+    - podman
+
+- name: SECRETS -> Generate Podman secrets creation script
+  ansible.builtin.template:
+    src: podman-secrets.sh.j2
+    dest: "{{ temp_dir }}/create-podman-secrets.sh"
+    owner: root
+    group: root
+    mode: '0750'
+  tags:
+    - secrets
+    - podman
+
+- name: SECRETS -> Execute Podman secrets creation script
+  ansible.builtin.shell: "/bin/bash {{ temp_dir }}/create-podman-secrets.sh"
+  args:
+    chdir: "{{ temp_dir }}"
+    creates: "/app/run/containers/storage/secrets"
+  register: secrets_script
+  changed_when: secrets_script.rc == 0
+  tags:
+    - secrets
+    - podman
+
+- name: SECRETS -> Remove temporary directory after success
+  ansible.builtin.file:
+    path: "{{ temp_dir }}"
+    state: absent
+  when: secrets_script is succeeded
+  tags:
+    - secrets
+    - podman

@@ -7,5 +7,6 @@
     - ../group_vars/all/main.yml
 
   roles:
-    - ../roles/podman-network
+    - role: podman-network
+
 

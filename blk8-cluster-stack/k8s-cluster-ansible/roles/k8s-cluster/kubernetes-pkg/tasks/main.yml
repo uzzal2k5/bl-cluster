@@ -15,8 +15,6 @@
     force: yes
   tags:
     - install-kubernetes-pkg
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
 - name: Kuberenetes PKG Install -> Import Kubernetes GPG key
@@ -25,8 +23,6 @@
     key: https://prod-cdn.packages.k8s.io/repositories/isv:/kubernetes:/core:/stable:/{{ k8s_version }}/rpm/repodata/repomd.xml.key
   tags:
     - install-kubernetes-pkg
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
 - name: Kubernetes PKG Install -> Import Kubernetes GPG key
@@ -38,24 +34,18 @@
     - https://packages.cloud.google.com/yum/doc/rpm-package-key.gpg
   tags:
     - install-kubernetes-pkg
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
 - name: Kubernetes PKG Install -> Clean dnf metadata
   ansible.builtin.command: dnf clean all
   tags:
     - install-kubernetes-pkg
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
 - name: Kubernetes PKG Install -> Clean and refresh DNF metadata
   ansible.builtin.command: dnf makecache --refresh
   tags:
     - install-kubernetes-pkg
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
 - name: Kubernetes PKG Install -> Install Kubernetes packages
@@ -66,8 +56,6 @@
   notify: restart kubelet
   tags:
     - install-kubernetes-pkg
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
 - name: Kuberenetes PKG Install -> Validate Kubernetes packages installation
@@ -77,8 +65,6 @@
   ignore_errors: yes
   tags:
     - install-kubernetes-pkg
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
 - name: Kuberenetes PKG Install -> Show Kubernetes packages status
@@ -86,8 +72,6 @@
     var: kube_packages.results
   tags:
     - install-kubernetes-pkg
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
 - name: Kuberenetes PKG Install -> Fail if any Kubernetes package is missing
@@ -97,8 +81,6 @@
   when: item.rc != 0
   tags:
     - install-kubernetes-pkg
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
 - name: Kuberenetes PKG Install -> Enable and start kubelet service
@@ -109,7 +91,47 @@
   notify: restart kubelet
   tags:
     - install-kubernetes-pkg
-    - configure-kube-master
-    - configure-kube-worker
+    - blk-cluster-setup
+
+#Install and configure Kubectl
+- name: KUBECTL -> Download kubectl v1.33.4
+  ansible.builtin.get_url:
+    url: "{{ kubectl_pkg_url }}"
+    dest: /tmp/kubectl
+    mode: '0755'
+    force: yes
+  tags:
+    - install-kubectl
+    - blk-cluster-setup
+
+- name: KUBECTL ->  Move kubectl to /usr/local/bin
+  ansible.builtin.command: mv /tmp/kubectl /usr/local/bin/kubectl
+  args:
+    creates: /usr/local/bin/kubectl
+  tags:
+    - install-kubectl
+    - blk-cluster-setup
+
+- name: Refresh shell command hash
+  ansible.builtin.shell: hash -r
+  args:
+    executable: /bin/bash
+  tags:
+    - install-kubectl
+    - blk-cluster-setup
+
+- name: KUBECTL -> Verify kubectl installation
+  ansible.builtin.command: /usr/local/bin/kubectl version --client
+  register: kubectl_version
+  changed_when: false
+  tags:
+    - install-kubectl
+    - blk-cluster-setup
+
+- name: KUBECTL -> Show kubectl version
+  ansible.builtin.debug:
+    msg: "{{ kubectl_version.stdout }}"
+  tags:
+    - install-kubectl
     - blk-cluster-setup
 

@@ -15,7 +15,9 @@
     kubeadm_worker_join_cmd: "{{ worker_join_cmd.stdout }}"
   run_once: true
   ignore_errors: yes
-
+  tags:
+    - join-workers
+    - blk-cluster-setup
 
 - name:  JOIN WORKERS -> Execute Join Command on Worker Nodes
   command: "{{ hostvars[groups['kube_control_plane'][0]]['kubeadm_worker_join_cmd'] }} --ignore-preflight-errors=all"
@@ -36,9 +38,10 @@
 
 - name: JOIN WORKERS -> Label worker nodes with role
   ansible.builtin.command: >
-    kubectl label node {{ item }} node-role.kubernetes.io/worker=""
+    /usr/local/bin/kubectl label node {{ groups['kube_worker_node'] }} node-role.kubernetes.io/worker=""
     --overwrite
-  loop: "{{ groups['kube_worker_node'] }}"
+  #loop: "{{ groups['kube_worker_node'] }}"
+  become: yes
   register: label_result
   changed_when: "'labeled' in label_result.stdout or 'configured' in label_result.stdout"
   failed_when: false

@@ -1,92 +1,94 @@
 
-k8s-cluster-ansible/
-├── ansible.cfg
-├── inventory/
-│   └── bldr/
-│       ├── hosts.yaml           # Inventory file with groups like etcd, masters, workers
-│       └── group_vars/
-│           ├── all.yaml         # Variables common to all hosts
-│           ├── kube_control_plane.yaml
-│           ├── kube_node.yaml
-│           └── etcd.yaml
-├── roles/
-│   ├── common/                  # System setup: firewalls, time sync, etc.
-│   │   ├── tasks/
-│   │   ├── handlers/
-│   │   └── templates/
-│   ├── etcd/                    # etcd installation/configuration
-│   ├── kubernetes_master/       # Control plane setup
-│   ├── kubernetes_node/         # Worker node setup
-│   ├── networking/              # Calico/Flannel configuration
-│   ├── loadbalancer/            # HAProxy or Keepalived role
-│   └── certs/                   # TLS, kubeconfigs, cert-manager if needed
-├── playbooks/
-│   ├── 01-prepare-nodes.yaml
-│   ├── 02-setup-etcd.yaml
-│   ├── 03-setup-masters.yaml
-│   ├── 04-setup-workers.yaml
-│   ├── 05-configure-networking.yaml
-│   └── 99-cleanup.yaml
-├── files/                       # Static files (e.g., scripts, configs)
-├── templates/                   # Jinja2 templates
-├── group_vars/                 # Global group vars fallback
-│   └── all.yaml
-├── host_vars/                  # Per-host specific vars (optional)
-├── requirements.yml            # Role dependencies (Galaxy or Git)
-└── playbook.yaml
+
+
+        k8s-cluster-ansible/
+        ├── ansible.cfg
+        ├── inventory/
+        │   └── bldr/
+        │       ├── hosts.yaml           # Inventory file with groups like etcd, masters, workers
+        │       └── group_vars/
+        │           ├── all.yaml         # Variables common to all hosts
+        │           ├── kube_control_plane.yaml
+        │           ├── kube_node.yaml
+        │           └── etcd.yaml
+        ├── roles/
+        │   ├── common/                  # System setup: firewalls, time sync, etc.
+        │   │   ├── tasks/
+        │   │   ├── handlers/
+        │   │   └── templates/
+        │   ├── etcd/                    # etcd installation/configuration
+        │   ├── kubernetes_master/       # Control plane setup
+        │   ├── kubernetes_node/         # Worker node setup
+        │   ├── networking/              # Calico/Flannel configuration
+        │   ├── loadbalancer/            # HAProxy or Keepalived role
+        │   └── certs/                   # TLS, kubeconfigs, cert-manager if needed
+        ├── playbooks/
+        │   ├── 01-prepare-nodes.yaml
+        │   ├── 02-setup-etcd.yaml
+        │   ├── 03-setup-masters.yaml
+        │   ├── 04-setup-workers.yaml
+        │   ├── 05-configure-networking.yaml
+        │   └── 99-cleanup.yaml
+        ├── files/                       # Static files (e.g., scripts, configs)
+        ├── templates/                   # Jinja2 templates
+        ├── group_vars/                 # Global group vars fallback
+        │   └── all.yaml
+        ├── host_vars/                  # Per-host specific vars (optional)
+        ├── requirements.yml            # Role dependencies (Galaxy or Git)
+        └── playbook.yaml
 
 
 
-💡 Tips:
-Replace ubuntu in ansible_user with your actual SSH username.
+### 💡 Tips:
+    - Replace ubuntu in ansible_user with your actual SSH username.
 
-Update control_plane_endpoint with your load balancer or virtual IP if using HA.
+    - Update control_plane_endpoint with your load balancer or virtual IP if using HA.
 
-pod_network_cidr should match your CNI plugin (e.g., Calico or Flannel).
+    - pod_network_cidr should match your CNI plugin (e.g., Calico or Flannel).
 
-If you're using kubespray, it will override some of these with its own vars.
-
-
-
-k8s-cluster-ansible/
-├── inventory/
-│   └── bldr/
-│       ├── hosts.yaml
-│       └── group_vars/
-│           └── etcd.yaml
-├── playbooks/
-│   └── src/
-│       └── etcd-source.yml
-        └── control-plane-source.yml
-├── roles/
-│   ├── common/
-│   ├── certs/
-│   ├── networking/
-│   ├── loadbalancer/
-│   └── src/
-│       └── etcd_source/
-│       │    ├── defaults/
-│       │    │   └── main.yml
-│       │    ├── files/
-│       │    │   └── install-deps.sh  # optional
-│       │    ├── tasks/
-│       │    │   └── main.yml
-│       │    └── templates/
-│       │        └── etcd.service.j2
-        └── k8s_control_plane_source/
-        │           ├── defaults/
-        │           │   └── main.yml
-        │           ├── files/
-        │           │   └── install-deps.sh  # optional
-        │           ├── tasks/
-        │           │   └── main.yml
-        │           └── templates/
-        │               └── kube-apiserver.yaml.j2
-                        └── kube-controller-manager.yaml.j2
-                        └── kube-scheduler.yaml.j2
+    - If you're using kubespray, it will override some of these with its own vars.
 
 
-Steps to follow -
+
+        k8s-cluster-ansible/
+        ├── inventory/
+        │   └── bldr/
+        │       ├── hosts.yaml
+        │       └── group_vars/
+        │           └── etcd.yaml
+        ├── playbooks/
+        │   └── src/
+        │       └── etcd-source.yml
+                └── control-plane-source.yml
+        ├── roles/
+        │   ├── common/
+        │   ├── certs/
+        │   ├── networking/
+        │   ├── loadbalancer/
+        │   └── src/
+        │       └── etcd_source/
+        │       │    ├── defaults/
+        │       │    │   └── main.yml
+        │       │    ├── files/
+        │       │    │   └── install-deps.sh  # optional
+        │       │    ├── tasks/
+        │       │    │   └── main.yml
+        │       │    └── templates/
+        │       │        └── etcd.service.j2
+                └── k8s_control_plane_source/
+                │           ├── defaults/
+                │           │   └── main.yml
+                │           ├── files/
+                │           │   └── install-deps.sh  # optional
+                │           ├── tasks/
+                │           │   └── main.yml
+                │           └── templates/
+                │               └── kube-apiserver.yaml.j2
+                                └── kube-controller-manager.yaml.j2
+                                └── kube-scheduler.yaml.j2
+
+
+## Steps to follow -
     - create  cluster user
     - server preparation - all
     - common packages installation

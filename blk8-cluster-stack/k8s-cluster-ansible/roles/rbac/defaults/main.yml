@@ -19,3 +19,7 @@ api_server: "cmk8sapi.banglalink.net"
 
 # Access Period [ Certificate validation in days eg; 10, 30 180, 365 etc ]
 access_period: 365
+
+cluster_name: kubernetes
+ca_cert_path: /etc/kubernetes/pki/ca.crt
+ca_cert_key_path: /etc/kubernetes/pki/ca.key
