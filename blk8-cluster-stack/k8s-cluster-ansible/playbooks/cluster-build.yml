@@ -59,9 +59,6 @@
 - name: MONITORING -> Install kubernetes state metrics
   import_playbook: monitoring/01-kubernetes-state-metrics.yml
 
-- name: MONITORING -> Install Loki
-  import_playbook: monitoring/02-loki.yml
-
 - name: MONITORING -> Install Promtail
   import_playbook: monitoring/03-promtail.yml
 
