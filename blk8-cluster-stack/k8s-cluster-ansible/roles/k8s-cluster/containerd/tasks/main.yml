@@ -99,6 +99,7 @@
   when: private_registry_enable | bool
   tags:
     - containerd-config
+    - private-registry
     - blk-cluster-setup
 
 - name: CRI [Containerd] -> Ensure containerd systemd override directory exists

@@ -14,13 +14,13 @@
   ignore_errors: false
   when: inventory_hostname in  groups['kube_control_plane']
 
-- name: CIS ->  Create a marker file after successful execution
-  file:
-    path: /usr/local/bin/cis_kubeconfig_files_done
-    state: touch
-    become: yes
-  when: "inventory_hostname in  groups['kube_worker_node'] and (cis_kubeconfig_files_result.rc | default(0)) == 0"
-
+#- name: CIS ->  Create a marker file after successful execution
+#  file:
+#    path: /usr/local/bin/cis_kubeconfig_files_done
+#    state: touch
+#    become: yes
+#  when: "inventory_hostname in  groups['kube_worker_node'] and (cis_kubeconfig_files_result.rc | default(0)) == 0"
+#
 
 #---On Control Plane
 - name: CIS -> Copy cis-pki-files-permission.sh to remote nodes
@@ -38,11 +38,11 @@
   ignore_errors: false
   when: inventory_hostname in  groups['kube_control_plane']
 
-- name: Create a marker file after successful execution
-  file:
-    path: /usr/local/bin/cis-pki-files-done
-    state: touch
-  when: "inventory_hostname in  groups['kube_worker_node'] and (cis_pki_files_result.rc | default(0)) == 0"
+#- name: Create a marker file after successful execution
+#  file:
+#    path: /usr/local/bin/cis-pki-files-done
+#    state: touch
+#  when: "inventory_hostname in  groups['kube_worker_node'] and (cis_pki_files_result.rc | default(0)) == 0"
 
 
 # Control Plane etcd data directory
@@ -92,10 +92,10 @@
   ignore_errors: false
   when: inventory_hostname in  groups['kube_worker_node']
 
-- name: Create a marker file after successful execution
-  file:
-    path: /usr/local/bin/cis_worker_files_done
-    state: touch
-  when: "inventory_hostname in  groups['kube_worker_node'] and (cis_worker_files_result.rc | default(0)) == 0"
-
-
+#- name: Create a marker file after successful execution
+#  file:
+#    path: /usr/local/bin/cis_worker_files_done
+#    state: touch
+#  when: "inventory_hostname in  groups['kube_worker_node'] and (cis_worker_files_result.rc | default(0)) == 0"
+#
+#

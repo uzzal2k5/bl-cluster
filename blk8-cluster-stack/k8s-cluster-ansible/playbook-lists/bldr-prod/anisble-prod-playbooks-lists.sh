@@ -74,6 +74,12 @@ ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/09-contr
 # --- Worker Join ( )---------------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/10-kube-worker-join.yml
 
+# --- Worker Label  ( ROLE )---------------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/worker-label.yml
+
+# --- Worker DRAIN  ( DELETE WORKER )---------------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/worker-drain.yml
+
 # ---CNI ( cilium)------------------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/11-cni-configure.yml
 

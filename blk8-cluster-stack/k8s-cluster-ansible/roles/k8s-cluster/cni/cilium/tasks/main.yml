@@ -9,8 +9,6 @@
   tags:
     - cni-cilium-hosts-config
     - cni-cilium-deploy
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
 
@@ -24,8 +22,6 @@
   tags:
     - cni-cilium-hosts-config
     - cni-cilium-deploy
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
 # Deploy CNI [ Cilium ] Start from here
@@ -37,8 +33,6 @@
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
   tags:
     - cni-cilium-deploy
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
 - name: CNI -> Download Cilium CLI
@@ -49,8 +43,6 @@
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
   tags:
     - cni-cilium-deploy
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
 - name: CNI -> Extract Cilium CLI
@@ -61,8 +53,6 @@
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
   tags:
     - cni-cilium-deploy
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
 - name: CNI -> Move binary into place
@@ -74,8 +64,6 @@
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
   tags:
     - cni-cilium-deploy
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
 # Check if Cilium is already installed
@@ -86,8 +74,6 @@
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
   tags:
     - cni-cilium-deploy
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
 # Uninstall Cilium if it exists
@@ -103,8 +89,6 @@
   until: (cilium_uninstall.rc | default(1)) == 0
   tags:
     - cni-cilium-deploy
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
 # Remove Cilium Leftover
@@ -116,8 +100,6 @@
   become: yes
   tags:
     - cni-cilium-deploy
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
 - name: Restart kubelet service
@@ -127,8 +109,6 @@
     enabled: yes
   tags:
     - cni-cilium-deploy
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 ## Install Cilium
 #- name: CNI -> Install Cilium
@@ -161,6 +141,7 @@
 
 # Install Cilium
 - name: CNI -> Install Cilium
+  become: true
   ansible.builtin.command: >
     /usr/local/bin/cilium install \
     --version {{ cni_version }} \
@@ -172,10 +153,13 @@
     --set gatewayAPI.enabled=true \
     --set gatewayAPI.envoy.enabled=true \
     --set namespace=kube-system \
-    --set operator-image={{ private_registry }}/cilium/operator-generic:{{ cni_version }} \
-    --set hubble-relay-image={{ private_registry }}/cilium/hubble-relay:{{ cni_version }} \
-    --set cilium-image={{ private_registry }}/cilium/cilium:{{ cni_version }} \
-    --set kubeProxyReplacement={{ kube_proxy_replacement }}
+    --set operator-image={{ registry_host }}/cni/cilium/operator-generic:v{{ cni_version }} \
+    --set hubble-relay-image={{ registry_host }}/cni/cilium/hubble-relay:v{{ cni_version }} \
+    --set cilium-image={{ registry_host }}/cni/cilium/cilium:v{{ cni_version }} \
+    --set image.pullPolicy=Always \
+    --set kubeProxyReplacement={{ kube_proxy_replacement }} \
+    --set kubeconfig.caData="$(base64 -w0 /etc/kubernetes/pki/ca.crt)"
+#    --set kubeconfig.insecureSkipTLSVerify=true
   environment:
     KUBECONFIG: /etc/kubernetes/admin.conf
   register: cilium_install

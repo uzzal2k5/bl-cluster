@@ -1,0 +1,33 @@
+- name: DRAIN WORKER -> Drain worker node
+  command: kubectl drain {{ item }} --ignore-daemonsets --delete-emptydir-data
+  loop: "{{ groups['kube_worker_node'] }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  ignore_errors: yes
+  tags:
+    - reset-worker
+
+- name: DRAIN WORKER -> Delete worker node from cluster
+  command: kubectl delete node {{ item }}
+  loop: "{{ groups['kube_worker_node'] }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  ignore_errors: yes
+  tags:
+    - reset-worker
+
+- name: DRAIN WORKER -> Reset Kubernetes on worker node
+  ansible.builtin.command: kubeadm reset -f
+  loop: "{{ groups['kube_worker_node'] }}"
+  become: yes
+  ignore_errors: yes
+  tags:
+    - reset-worker
+
+- name: DRAIN WORKER -> Remove Kubernetes configuration directory
+  ansible.builtin.file:
+    path: /etc/kubernetes
+    state: absent
+  loop: "{{ groups['kube_worker_node'] }}"
+  become: yes
+  ignore_errors: yes
+  tags:
+    - reset-worker

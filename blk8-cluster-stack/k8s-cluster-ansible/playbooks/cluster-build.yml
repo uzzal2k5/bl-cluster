@@ -36,6 +36,8 @@
 - name: Kubernetes Worker Join (kube Worker  join)
   import_playbook: k8s-cluster/10-kube-worker-join.yml
 
+- name: Kubernetes Worker Label (kube Worker  ROLE )
+  import_playbook: k8s-cluster/worker-label.yml
 # CNI - CILIUM - [ NOT RUN KUBE_PROXY ]
 - name: K8S CLUSTER -> Configure CNI ( CNI -> Cilium )
   import_playbook: k8s-cluster/11-cni-configure.yml
@@ -61,11 +63,6 @@
 
 - name: MONITORING -> Install Promtail
   import_playbook: monitoring/03-promtail.yml
-
-# CONFIGURE RBAC TO PROVIDE ACCESS TO CLUSTER
-#- name: Configure RBAC ( RBAC Role )
-#  import_playbook: k8s-cluster/14-rbac-configure.yml
-
 
 ## DASHBOARD
 #- name: Kubernetes Dashboard

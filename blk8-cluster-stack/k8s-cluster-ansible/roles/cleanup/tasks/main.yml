@@ -137,11 +137,15 @@
 
 
 # Reset Firewalld
-- name: Reload firewalld to flush runtime config
+- name: Reload firewalld if running
   ansible.builtin.command: firewall-cmd --reload
+  when: ansible_facts.services['firewalld.service'].state == "running"
+  ignore_errors: yes
+
 
 - name: Set default zone to public
   ansible.builtin.command: firewall-cmd --set-default-zone=public
+  ignore_errors: yes
 
 - name: Remove all rich rules from public zone
   ansible.builtin.shell: |
@@ -150,6 +154,7 @@
     done
   args:
     executable: /bin/bash
+  ignore_errors: yes
 
 - name: Remove all direct rules
   ansible.builtin.shell: |
@@ -158,13 +163,16 @@
     done
   args:
     executable: /bin/bash
+  ignore_errors: yes
 
 - name: Ensure SSH is allowed in public zone
   ansible.builtin.command: firewall-cmd --permanent --zone=public --add-service=ssh
-
-- name: Reload firewalld after cleanup
+  ignore_errors: yes
+  
+- name: Reload firewalld if running
   ansible.builtin.command: firewall-cmd --reload
-
+  when: ansible_facts.services['firewalld.service'].state == "running"
+  ignore_errors: yes
 
 - name: Flush all firewalld ports, services, and rules
   ansible.builtin.shell: |
@@ -182,6 +190,7 @@
   args:
     executable: /bin/bash
   become: true
+  ignore_errors: yes
 
 - name: Stop firewalld
   ansible.builtin.service:

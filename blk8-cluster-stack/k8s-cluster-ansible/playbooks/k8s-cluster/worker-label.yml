@@ -1,0 +1,6 @@
+- name: JOIN WORKERS -> Label worker nodes with role
+  hosts: kube_control_plane[0]
+  gather_facts: no
+  strategy: linear
+  roles:
+    - role: k8s-cluster/worker-label

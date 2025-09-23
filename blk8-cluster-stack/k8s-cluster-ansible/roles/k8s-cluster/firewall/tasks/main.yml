@@ -160,9 +160,9 @@
 
 
 # Apply  Reboot OS
-- name: FIREWALL -> Reboot only this host
-  ansible.builtin.reboot:
-    reboot_timeout: 30
-  delegate_to: "{{ inventory_hostname }}"
+#- name: FIREWALL -> Reboot only this host
+#  ansible.builtin.reboot:
+#    reboot_timeout: 30
+#  delegate_to: "{{ inventory_hostname }}"
 
 

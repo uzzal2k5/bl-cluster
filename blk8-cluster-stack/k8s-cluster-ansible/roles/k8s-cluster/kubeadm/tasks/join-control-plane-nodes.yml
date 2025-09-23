@@ -62,7 +62,7 @@
 
 # JOIN
 - name: JOIN CONTROL PLANE -> Join other control plane nodes
-  command: "{{ hostvars[groups['kube_control_plane'][0]]['kubeadm_cp_join_cmd'] | default('') }} --ignore-preflight-errors=all"
+  command: "{{ hostvars[groups['kube_control_plane'][1]]['kubeadm_cp_join_cmd'] | default('') }} --ignore-preflight-errors=all"
   become: yes
   when: >
     inventory_hostname != groups['kube_control_plane'][0]

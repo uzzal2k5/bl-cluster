@@ -1,0 +1,22 @@
+# Set  Node Label [ worker ROLE ]
+- name: WORKER ROLE -> Label each worker node
+  ansible.builtin.command: >
+     /usr/local/bin/kubectl label node {{ item }} node-role.kubernetes.io/worker="" --overwrite
+  loop: "{{ groups['kube_worker_node'] }}"
+  register: label_result
+  changed_when: "'labeled' in label_result.stdout or 'configured' in label_result.stdout"
+  failed_when: false
+  tags:
+    - set-node-roles
+    - blk-cluster-setup
+
+#
+#- name: WORKER ROLE ->  Label worker nodes with role
+#  k8s:
+#    api_version: v1
+#    kind: Node
+#    name: "{{ item }}"
+#    labels:
+#      node-role.kubernetes.io/worker: ""
+#    kubeconfig: /etc/kubernetes/admin.conf
+#  loop: "{{ groups['kube_worker_node'] }}"

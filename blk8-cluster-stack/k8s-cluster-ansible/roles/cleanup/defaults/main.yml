@@ -9,11 +9,11 @@ etcd_data_dir: /var/lib/etcd
 kubernetes_pkg:
   - kubelet-1.33.4
   - kubeadm-1.33.4
-  - kubectl-1.33.4
   - cri-tools
   - kubernetes-cni
 k8s_dirs:
   - /var/lib/etcd
+  - /app/lib
   - /var/lib/containerd
   - /etc/containerd
   - /etc/cni
