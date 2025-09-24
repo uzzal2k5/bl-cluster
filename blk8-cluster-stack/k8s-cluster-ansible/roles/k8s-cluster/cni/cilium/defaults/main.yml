@@ -1,11 +1,14 @@
 #  v0.18.1
-hubble_version: "0.13.3"
+hubble_ui: "0.13.3"
 cni_version: "1.18.2"
 cilium_version: "0.18.2"
 cilium_url: "https://github.com/cilium/cilium-cli/releases/download/v{{ cilium_version }}/cilium-linux-amd64.tar.gz"
+
 
 # kube-proxy replacement option :  true [ to disable kube-proxy ], false [ keep kube-proxy ]
 kube_proxy_replacement: "true"
 cni_download_dir: "/usr/local/bin"
 
-private_registry: "registry.local:5000"
+#private_registry: "registry.local:5000"
+#private_registry: "cmvolimgrepo01.banglalink.net/cni"
+

@@ -1,5 +1,4 @@
 containerd_cgroup_driver: systemd
 kubelet_service_dir: "/etc/systemd/system/kubelet.service.d"
-#kubelet_config: /etc/kubernetes/kubelet.conf
 kubelet_config_file: "/var/lib/kubelet/config.yaml"
 containerd_config_toml_path: "/etc/containerd/config.toml"

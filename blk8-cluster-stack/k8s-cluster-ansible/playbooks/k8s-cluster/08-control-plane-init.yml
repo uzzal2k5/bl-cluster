@@ -8,5 +8,5 @@
   vars_files:
     - ../../group_vars/all/main.yml
   roles:
-    - role: k8s-cluster/kubeadm
+    - role: k8s-cluster/kubeadm/kubeadm-init
 

@@ -5,11 +5,5 @@
   strategy: linear
   vars_files:
     - ../../group_vars/all/main.yml
-  tasks:
-    - name: Include kubeadm role for joining control-plane nodes
-#      include_tasks: ../../roles/k8s-cluster/kubeadm/tasks/join-worker.yml
-      import_tasks: ../../roles/k8s-cluster/kubeadm/tasks/join-worker.yml
-#      tags:
-#        - join-workers
-#        - set-node-roles
-#        - blk-cluster-setup
+  roles:
+    - role: k8s-cluster/kubeadm/worker-join

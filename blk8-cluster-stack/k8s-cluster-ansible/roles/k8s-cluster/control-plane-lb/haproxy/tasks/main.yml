@@ -29,6 +29,7 @@
   tags:
     - blk-cluster-setup
 
+# HAPROXY
 - name: Template HAProxy config
   ansible.builtin.template:
     src: haproxy.cfg.j2
@@ -57,7 +58,15 @@
   tags:
     - blk-cluster-setup
 
+- name: Deploy HAProxy systemd service
+  template:
+    src: haproxy.service.j2
+    dest: /usr/lib/systemd/system/haproxy.service
+    owner: root
+    group: root
+    mode: '0644'
 
+# KEEPALIVED
 - name: Template Keepalived config
   ansible.builtin.template:
     src: keepalived.conf.j2
@@ -77,6 +86,12 @@
     enabled: true
   tags:
     - blk-cluster-setup
+
+
+- name: Reload systemd daemon
+  ansible.builtin.systemd:
+    daemon_reload: yes
+
 
 - name: Ensure HAProxy is running and enabled
   ansible.builtin.service:

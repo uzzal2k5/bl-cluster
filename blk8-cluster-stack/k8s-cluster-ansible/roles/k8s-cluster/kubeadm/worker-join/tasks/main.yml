@@ -10,15 +10,6 @@
     - join-workers
     - blk-cluster-setup
 
-- name: JOIN WORKERS -> Remove Kubernetes configuration directory
-  ansible.builtin.file:
-    path: /etc/kubernetes
-    state: absent
-  become: yes
-  ignore_errors: true
-  tags:
-    - reset-node
-
 - name: JOIN WORKERS ->  Save worker join command as fact
   set_fact:
     kubeadm_worker_join_cmd: "{{ worker_join_cmd.stdout }}"

@@ -8,5 +8,3 @@ chrony_servers:
   - "3.pool.ntp.org"
 
 
-#chrony_allow_network: "172.19.1.0/24"
-

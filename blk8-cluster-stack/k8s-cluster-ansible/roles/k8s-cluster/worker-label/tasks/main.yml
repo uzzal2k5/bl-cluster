@@ -10,13 +10,3 @@
     - set-node-roles
     - blk-cluster-setup
 
-#
-#- name: WORKER ROLE ->  Label worker nodes with role
-#  k8s:
-#    api_version: v1
-#    kind: Node
-#    name: "{{ item }}"
-#    labels:
-#      node-role.kubernetes.io/worker: ""
-#    kubeconfig: /etc/kubernetes/admin.conf
-#  loop: "{{ groups['kube_worker_node'] }}"

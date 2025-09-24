@@ -33,6 +33,7 @@
   tags:
     - cleanup
     - reset-cluster
+
 - name: Execute reset.sh
   ansible.builtin.shell: "yes | bash {{ cleanup_script }}"
   become: yes
@@ -137,9 +138,15 @@
 
 
 # Reset Firewalld
+- name: Gather service facts
+  ansible.builtin.service_facts:
+  ignore_errors: yes
+
 - name: Reload firewalld if running
-  ansible.builtin.command: firewall-cmd --reload
-  when: ansible_facts.services['firewalld.service'].state == "running"
+  ansible.builtin.systemd:
+    name: firewalld
+    state: reloaded
+  when: "'firewalld.service' in ansible_facts.services and ansible_facts.services['firewalld.service'].state == 'running'"
   ignore_errors: yes
 
 

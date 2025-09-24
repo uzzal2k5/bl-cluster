@@ -1,0 +1,5 @@
+- name: Execute immediate reboot
+  ansible.builtin.command: reboot now
+  async: 1
+  poll: 0
+  ignore_errors: yes

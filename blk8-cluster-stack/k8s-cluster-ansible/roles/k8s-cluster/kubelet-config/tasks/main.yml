@@ -1,5 +1,3 @@
-
-
 - name: Ensure kubelet knows the containerd CRI socket
   ansible.builtin.file:
     path: /etc/default/kubelet
@@ -11,8 +9,7 @@
     - blk-cluster-setup
     - kubelet-config
     - kubelet-cri-config
-    - configure-kube-master
-    - configure-kube-worker
+
 
 - name: Set containerd CRI socket in kubelet defaults
   ansible.builtin.lineinfile:
@@ -27,8 +24,7 @@
     - blk-cluster-setup
     - kubelet-config
     - kubelet-cri-config
-    - configure-kube-master
-    - configure-kube-worker
+
 - name: Ensure kubelet drop-in directory exists
   file:
     path: "{{ kubelet_service_dir }}"
@@ -38,8 +34,7 @@
     - blk-cluster-setup
     - kubelet-config
     - kubelet-cri-config
-    - configure-kube-master
-    - configure-kube-worker
+
 
 - name: Configure kubelet to use containerd and systemd cgroup driver
   copy:
@@ -57,8 +52,7 @@
     - blk-cluster-setup
     - kubelet-config
     - kubelet-cri-config
-    - configure-kube-master
-    - configure-kube-worker
+
 
 #auto-configures kubelet’s cgroup driver in /var/lib/kubelet/config.yaml to match containerd.
 - name: Ensure kubelet config directory exists
@@ -72,8 +66,7 @@
     - blk-cluster-setup
     - kubelet-config
     - kubelet-cri-config
-    - configure-kube-master
-    - configure-kube-worker
+
 
 - name: Ensure kubelet config file exists
   ansible.builtin.copy:
@@ -90,8 +83,7 @@
     - blk-cluster-setup
     - kubelet-config
     - kubelet-cgroup-driver-config
-    - configure-kube-master
-    - configure-kube-worker
+
 
 - name: Update cgroup driver in kubelet config if needed
   ansible.builtin.lineinfile:
@@ -103,8 +95,6 @@
     - blk-cluster-setup
     - kubelet-config
     - kubelet-cgroup-driver-config
-    - configure-kube-master
-    - configure-kube-worker
 
 
 - name: Deploy crictl.yaml for containerd
@@ -122,8 +112,7 @@
     - containerd-config
     - containerd-install-and-config
     - configure-kube-master
-    - configure-kube-worker
-    - blk-cluster-setup
+
 
 - name: Reload systemd daemon
   command: systemctl daemon-reexec
@@ -135,8 +124,7 @@
     - blk-cluster-setup
     - kubelet-config
     - kubelet-cgroup-driver-config
-    - configure-kube-master
-    - configure-kube-worker
+
 - name: Ensure containerd is running and enabled
   ansible.builtin.systemd:
     name: containerd
@@ -145,9 +133,8 @@
   tags:
     - containerd-config
     - containerd-install-and-config
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
+
 - name: Fix permissions on containerd socket
   ansible.builtin.file:
     path: "{{ cri_socket }}"
@@ -157,9 +144,8 @@
   tags:
     - containerd-install
     - containerd-install-and-config
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
+
 - name: Verify containerd is running
   command: crictl --runtime-endpoint unix://{{ cri_socket }} info
   register: crictl_info
@@ -169,8 +155,6 @@
     - blk-cluster-setup
     - kubelet-config
     - kubelet-cgroup-driver-config
-    - configure-kube-master
-    - configure-kube-worker
 
 - name: Print containerd runtime info
   debug:

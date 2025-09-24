@@ -66,78 +66,28 @@
     - cni-cilium-deploy
     - blk-cluster-setup
 
-# Check if Cilium is already installed
-- name: Check if Cilium is installed
-  ansible.builtin.command: kubectl get ds cilium -n kube-system
-  register: cilium_check
-  ignore_errors: true
-  delegate_to: "{{ groups['kube_control_plane'][0] }}"
-  tags:
-    - cni-cilium-deploy
-    - blk-cluster-setup
 
-# Uninstall Cilium if it exists
-- name: Uninstall existing Cilium
-  ansible.builtin.command: /usr/local/bin/cilium uninstall --kubeconfig /etc/kubernetes/admin.conf
-  when: cilium_check.rc == 0
-  ignore_errors: yes
-  register: cilium_uninstall
-  delegate_to: "{{ groups['kube_control_plane'][0] }}"
-  changed_when: "'Uninstalled' in (cilium_uninstall.stdout | default(''))"
-  retries: 3
-  delay: 15
-  until: (cilium_uninstall.rc | default(1)) == 0
-  tags:
-    - cni-cilium-deploy
-    - blk-cluster-setup
-
-# Remove Cilium Leftover
-- name: Remove leftover Cilium directories and socket safely
+- name: "CNI -> Step 1: Uninstall existing Cilium"
   ansible.builtin.shell: |
-    rm -rf /var/lib/cilium 2>/dev/null
-    rm -rf /var/run/cilium 2>/dev/null || true
-    rm -f /var/run/cilium/cilium.sock 2>/dev/null || true
+    echo "🔹 Step 1: Uninstalling existing Cilium..."
+    /usr/local/bin/cilium uninstall --wait || true
   become: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  ignore_errors: yes
   tags:
     - cni-cilium-deploy
     - blk-cluster-setup
 
-- name: Restart kubelet service
-  ansible.builtin.systemd:
-    name: kubelet
-    state: restarted
-    enabled: yes
+- name: "CNI -> Step 2: Cleanup residual Cilium state"
+  ansible.builtin.shell: |
+    echo "🔹 Step 2: Cleaning up residual state..."
+    /usr/local/bin/cilium cleanup --force || true
+  become: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  ignore_errors: yes
   tags:
     - cni-cilium-deploy
     - blk-cluster-setup
-## Install Cilium
-#- name: CNI -> Install Cilium
-#  ansible.builtin.command: >
-#    /usr/local/bin/cilium install
-#    --version {{ cni_version }}
-#    --set ipam.mode=kubernetes
-#    --set ipam.operator.clusterPoolIPv4PodCIDRList={{ kube_pod_subnet }}
-#    --set routingMode=native
-#    --set ip-masq-agent=false
-#    --set enable-ipv4-masquerade=true
-#    --set ipv4-native-routing-cidr={{ kube_pod_subnet }}
-#    --set kubeProxyReplacement={{ kube_proxy_replacement }}
-#  environment:
-#    KUBECONFIG: /etc/kubernetes/admin.conf
-#  register: cilium_install
-#  changed_when: >
-#    (('installed' in (cilium_install.stdout | default(''))) or
-#     ('installed' in (cilium_install.stderr | default(''))))
-#  retries: 3
-#  delay: 15
-#  until: (cilium_install.rc | default(1)) == 0
-#  run_once: true
-#  delegate_to: "{{ groups['kube_control_plane'][0] }}"
-#  tags:
-#    - cni-cilium-deploy
-#    - configure-kube-master
-#    - configure-kube-worker
-#    - blk-cluster-setup
 
 # Install Cilium
 - name: CNI -> Install Cilium
@@ -145,6 +95,7 @@
   ansible.builtin.command: >
     /usr/local/bin/cilium install \
     --version {{ cni_version }} \
+    --namespace kube-system \
     --set ipam.mode=kubernetes \
     --set hubble.enabled=true \
     --set hubble.relay.enabled=true  \
@@ -152,14 +103,13 @@
     --set serviceMesh.enabled=true \
     --set gatewayAPI.enabled=true \
     --set gatewayAPI.envoy.enabled=true \
-    --set namespace=kube-system \
-    --set operator-image={{ registry_host }}/cni/cilium/operator-generic:v{{ cni_version }} \
-    --set hubble-relay-image={{ registry_host }}/cni/cilium/hubble-relay:v{{ cni_version }} \
-    --set cilium-image={{ registry_host }}/cni/cilium/cilium:v{{ cni_version }} \
+    --set operator-image=cilium/operator-generic:{{ cni_version }} \
+    --set hubble-relay-image=cilium/hubble-relay:{{ cni_version }} \
+    --set cilium-image=cilium/cilium:{{ cni_version }} \
+    --set hubble-ui-image=cilium/hubble-ui:{{ cni_version }} \
     --set image.pullPolicy=Always \
     --set kubeProxyReplacement={{ kube_proxy_replacement }} \
-    --set kubeconfig.caData="$(base64 -w0 /etc/kubernetes/pki/ca.crt)"
-#    --set kubeconfig.insecureSkipTLSVerify=true
+    --wait
   environment:
     KUBECONFIG: /etc/kubernetes/admin.conf
   register: cilium_install
@@ -173,8 +123,6 @@
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
   tags:
     - cni-cilium-deploy
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
 - name: CNI -> Verify Cilium status
@@ -188,6 +136,4 @@
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
   tags:
     - cni-cilium-deploy
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup

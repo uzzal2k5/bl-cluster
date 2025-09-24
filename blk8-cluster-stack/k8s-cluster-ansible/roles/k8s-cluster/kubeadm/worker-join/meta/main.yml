@@ -1,6 +1,6 @@
 ---
 galaxy_info:
-  role_name: kubeadm
+  role_name: kubeadm/worker-join
   author: Md Shafiqul Islam
   description: >
     Bootstraps and configures Kubernetes control plane nodes including

@@ -1,5 +1,5 @@
 - name: DRAIN WORKERS -> Drain worker nodes with role
-  hosts: kube_control_plane[0]:kube_control_plane[1:]
+  hosts: kube_control_plane[0]:kube_worker_node
   gather_facts: no
   strategy: linear
   roles:

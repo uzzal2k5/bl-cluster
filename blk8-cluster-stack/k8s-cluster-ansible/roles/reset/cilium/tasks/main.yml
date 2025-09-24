@@ -1,0 +1,62 @@
+# Reset Cilium
+- name: RESET CILIUM -> Copy reset-cilium.sh to target nodes
+  ansible.builtin.copy:
+    src: reset-cilium.sh
+    dest: "{{ cleanup_script }}"
+    mode: '0755'
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - cleanup
+    - reset-cluster
+
+- name: RESET CILIUM ->  Execute reset-cilium.sh
+  ansible.builtin.shell: "yes | bash {{ cleanup_script }}"
+  become: yes
+  args:
+    executable: /bin/bash
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - cleanup
+    - reset-cluster
+  register: cleanup_result
+  ignore_errors: yes
+
+- name: RESET CILIUM ->  Show cleanup output
+  ansible.builtin.debug:
+    var: cleanup_result.stdout_lines
+  tags:
+    - cleanup
+    - reset-cluster
+
+
+# Remove Cilium & Hubble Images From Nodes
+- name: REMOVE CILIUM IMAGES -> Remove Cilium and Hubble images (containerd)
+  ansible.builtin.shell: |
+    ctr -n k8s.io images list | awk '/cilium|hubble/ {print $1}' | xargs -r ctr -n k8s.io images rm
+  args:
+    warn: false
+  register: ctr_cleanup
+  failed_when: false
+  changed_when: ctr_cleanup.stdout != ""
+  when: ansible_facts.services["containerd.service"] is defined or
+    ansible_facts.services["cri-containerd.service"] is defined
+
+- name: REMOVE CILIUM IMAGES ->  Remove Cilium/Hubble images (containerd)
+  ansible.builtin.shell: |
+    images=$(ctr -n k8s.io images list | awk '/cilium|hubble/ {print $1}')
+    if [ -n "$images" ]; then
+      echo "[INFO] Removing containerd images: $images"
+      for img in $images; do
+        ctr -n k8s.io images rm "$img" || true
+      done
+    else
+      echo "[INFO] No Cilium/Hubble images found in containerd"
+    fi
+  register: ctr_cleanup
+  changed_when: ctr_cleanup.stdout != ""
+  failed_when: false
+  delegate_to: "{{ inventory_hostname }}"
+  when: ansible_facts.services["containerd.service"] is defined or
+    ansible_facts.services["cri-containerd.service"] is defined

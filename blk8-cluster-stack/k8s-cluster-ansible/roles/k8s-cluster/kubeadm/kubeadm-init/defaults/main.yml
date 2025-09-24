@@ -9,7 +9,6 @@ kube_cluster_ip: "{{hostvars[inventory_hostname]['ansible_facts'][kube_cluster_i
 node_name: "{{ groups['kube_control_plane'][0] }}"
 
 
-kube_cluster_name: kubernetes
 kubeadm_cfg_dir: "/etc/kubernetes"
 kube_cert_dir: "{{ kubeadm_cfg_dir }}/pki"
 kube_timeout: 4m0s

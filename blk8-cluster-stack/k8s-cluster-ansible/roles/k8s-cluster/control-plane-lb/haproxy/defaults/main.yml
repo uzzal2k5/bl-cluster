@@ -22,3 +22,7 @@ frontend_admin_password: DPEJrzitIczM
 cp_ksm_node_port: 30080
 
 ingress_listen_port: 30443
+# HAProxy Config
+haproxy_config_path: /etc/haproxy/haproxy.cfg
+haproxy_pidfile: /run/haproxy.pid
+haproxy_cfgdir: /etc/haproxy/conf.d

@@ -1,0 +1,6 @@
+- name: Reboot the server immediately
+  hosts: all
+  become: yes
+  strategy: free
+  roles:
+    - role: reboot

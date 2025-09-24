@@ -1,0 +1,2 @@
+kubeadm_cfg_dir: "/etc/kubernetes"
+kube_cert_dir: "{{ kubeadm_cfg_dir }}/pki"

@@ -31,6 +31,12 @@ ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/cluster-build.yml -t
 
 
 # ROLE BASIS PLAYBOOKS *************************************************************************************************
+# --- SSH Connectivity Check -------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/reboot/reboot-server.yml
+
+
+#============================================_SETUP============================================
+
 # --- SSH Setup --------------------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/ssh/ssh-setup.yml --ask-pass
 # --- SSH Connectivity Check -------------------------------------------------------------------------------------------
@@ -47,14 +53,15 @@ ansible-playbook   -i inventory/bldr-prod/hosts.yml   playbooks/k8s-cluster/01-c
 # --- Chrony (NTP) -----------------------------------------------------------------------------------------------------
 ansible-playbook   -i inventory/bldr-prod/hosts.yml   playbooks/k8s-cluster/02-chrony-config.yml
 
-# --- Private Registry--------------------------------------------------------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/03-private-registry.yml
 
 # --- Containerd--------------------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/04-containerd.yml
 
-# --- etcd [EXTERNAL ETCD CLUSTER ]-------------------------------------------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/etcd-cluster.yml
+# --- kubernetes pkg----------------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/07-kubernetes-pkg.yml
+
+## --- etcd [EXTERNAL ETCD CLUSTER ]-------------------------------------------------------------------------------------
+#ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/etcd-cluster.yml
 
 # --- kubelet config----------------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/05-kubelet-config.yml
@@ -62,8 +69,6 @@ ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/05-kubel
 # --- Control Plane LB--------------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/06-control-plane-lb.yml
 
-# --- kubernetes pkg----------------------------------------------------------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/07-kubernetes-pkg.yml
 
 # --- Control Plane (kubeadm init)--------------------------------------------------------------------------------------
 ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/08-control-plane-init.yml
@@ -77,11 +82,10 @@ ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/10-kube-
 # --- Worker Label  ( ROLE )---------------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/worker-label.yml
 
-# --- Worker DRAIN  ( DELETE WORKER )---------------------------------------------------------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/worker-drain.yml
 
 # ---CNI ( cilium)------------------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/11-cni-configure.yml
+
 
 # --- CIS Permission ( )------------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/12-cis-file-permissions.yml
@@ -89,15 +93,13 @@ ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/12-cis-f
 # --- Ingress Controller [ Nginx Ingress ] -----------------------------------------------------------------------------
 ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/13-ingress-controller.yml
 
-# --- RBAC ( )----------------------------------------------------------------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/k8s-cluster/14-rbac-configure.yml
 
 # --- Firewall [ Firewalld ]--------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/15-firewall-configure.yml
 
 
-# --- RBAC ( )----------------------------------------------------------------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/16-k8s-dashboard.yml
+## --- RBAC ( )----------------------------------------------------------------------------------------------------------
+#ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/16-k8s-dashboard.yml
 
 
 
@@ -108,8 +110,6 @@ ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/monitoring/00-node-e
 # --- STATE METRICS ( KSM)----------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/monitoring/01-kubernetes-state-metrics.yml
 
-# --- Loki [ Grafana Loki ]---------------------------------------------------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/monitoring/02-loki.yml
 
 # --- Promtail [ Promtail ]---------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/monitoring/03-promtail.yml
@@ -123,10 +123,22 @@ ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/cicd/00-argocd.yml
 
 
 
-# CLEANUP **************************************************************************************************************
-# --- RESET (kubeadm )--------------------------------------------------------------------------------------------------
-ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/cleanup/99-cleanup.yml
 
 
 #RBAC--------
 ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/rbac/create-roles.yml
+
+
+#===========================================END CLUSTER =======================================
+
+
+
+
+
+# CLEANUP *******************RESET*******************************************************************************************
+# --- RESET (kubeadm )--------------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/cleanup/99-cleanup.yml
+
+
+## --- Worker DRAIN  ( DELETE WORKER )---------------------------------------------------------------------------------------------------
+#ansible-playbook -i inventory/bldr-prod/hosts.yml playbooks/k8s-cluster/worker-drain.yml

@@ -12,7 +12,7 @@
 
 - name: JOIN CONTROL PLANE -> Copy OIDC CA certificate
   ansible.builtin.copy:
-    src: "../../roles/k8s-cluster/kubeadm/files/keycloak-ca.crt"
+    src: "keycloak-ca.crt"
     dest: "{{ kube_cert_dir }}/keycloak-ca.crt"
     owner: root
     group: root

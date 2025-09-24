@@ -1,0 +1,6 @@
+- name: Reset the Cilium
+  hosts: kube_control_plane:kube_worker_node
+  become: yes
+  strategy: free
+  roles:
+    - role: reset/cilium

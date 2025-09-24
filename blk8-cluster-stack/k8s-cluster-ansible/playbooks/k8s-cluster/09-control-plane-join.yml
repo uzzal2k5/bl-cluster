@@ -3,9 +3,7 @@
   gather_facts: yes
   vars_files:
     - ../../group_vars/all/main.yml
-  tasks:
-    - name: Include kubeadm role for joining control-plane nodes
-      include_tasks: ../../roles/k8s-cluster/kubeadm/tasks/join-control-plane-nodes.yml
-      vars:
-        kube_cert_dir: "/etc/kubernetes/pki"
-        role_path: "{{ role_path }}"
+  roles:
+    - role: k8s-cluster/kubeadm/control-plane-join
+
+
