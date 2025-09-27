@@ -1,0 +1,107 @@
+---
+- name: Execute all Kubernetes cluster playbooks
+  hosts: localhost
+  gather_facts: no
+  vars:
+    k8s_playbooks:
+      # SSH Checks
+      - name: "SSH -> Check Connectivity"
+        file: ssh/check-connectivity.yml
+        tags: ["ssh"]
+
+      # K8S Core Setup
+      - name: "Install Common Packages"
+        file: k8s-cluster/00-common-pkg.yml
+        tags: ["k8s-core"]
+
+      - name: "Common Node Preparation"
+        file: k8s-cluster/01-common-preparation.yml
+        tags: ["k8s-core"]
+
+      - name: "Configure Chrony"
+        file: k8s-cluster/02-chrony-config.yml
+        tags: ["k8s-core"]
+
+      - name: "Install Containerd"
+        file: k8s-cluster/04-containerd.yml
+        tags: ["k8s-core"]
+
+      - name: "Install Kubernetes Packages"
+        file: k8s-cluster/07-kubernetes-pkg.yml
+        tags: ["k8s-core"]
+
+      - name: "Configure Kubelet"
+        file: k8s-cluster/05-kubelet-config.yml
+        tags: ["k8s-core"]
+
+      - name: "Configure HAProxy Load Balancer"
+        file: k8s-cluster/06-control-plane-lb.yml
+        tags: ["k8s-core"]
+
+      - name: "Control Plane Initialization"
+        file: k8s-cluster/08-control-plane-init.yml
+        tags: ["k8s-core"]
+
+      - name: "Join Additional Control Plane Nodes"
+        file: k8s-cluster/09-control-plane-join.yml
+        tags: ["k8s-core"]
+
+      - name: "Join Worker Nodes"
+        file: k8s-cluster/10-kube-worker-join.yml
+        tags: ["k8s-core"]
+
+      - name: "Label Worker Roles"
+        file: k8s-cluster/worker-label.yml
+        tags: ["k8s-core"]
+
+      - name: "Configure CNI (Cilium)"
+        file: k8s-cluster/11-cni-configure.yml
+        tags: ["k8s-core"]
+
+      - name: "CIS Benchmark File Permissions"
+        file: k8s-cluster/12-cis-file-permissions.yml
+        tags: ["k8s-core"]
+
+      - name: "Install Ingress Controller"
+        file: k8s-cluster/13-ingress-controller.yml
+        tags: ["k8s-core"]
+
+      - name: "Configure Firewalld / NFTables"
+        file: k8s-cluster/15-firewall-configure.yml
+        tags: ["k8s-core"]
+
+      # CI/CD
+      - name: "Install ArgoCD"
+        file: cicd/00-argocd.yml
+        tags: ["cicd"]
+
+      # Monitoring
+      - name: "Install Node Exporter"
+        file: monitoring/00-node-exporter.yml
+        tags: ["monitoring"]
+
+      - name: "Install Kubernetes State Metrics"
+        file: monitoring/01-kubernetes-state-metrics.yml
+        tags: ["monitoring"]
+
+      - name: "Install Promtail"
+        file: monitoring/03-promtail.yml
+        tags: ["monitoring"]
+
+      # Optional Dashboard
+      # - name: "Kubernetes Dashboard"
+      #   file: k8s-cluster/16-k8s-dashboard.yml
+      #   tags: ["k8s-core"]
+
+      # RBAC
+      - name: "Create RBAC Roles"
+        file: rbac/create-roles.yml
+        tags: ["rbac"]
+
+  tasks:
+    - name: Run all playbooks in sequence
+      include_playbook: "{{ item.file }}"
+      loop: "{{ k8s_playbooks }}"
+      loop_control:
+        label: "{{ item.name }}"
+      tags: "{{ item.tags }}"

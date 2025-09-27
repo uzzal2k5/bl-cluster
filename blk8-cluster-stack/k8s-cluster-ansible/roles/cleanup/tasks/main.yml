@@ -34,13 +34,13 @@
     - cleanup
     - reset-cluster
 
-- name: Execute reset.sh
+- name: Execute reset.sh safely
   ansible.builtin.shell: "yes | bash {{ cleanup_script }}"
   become: yes
   args:
     executable: /bin/bash
   environment:
-    KUBECONFIG: /etc/kubernetes/admin.conf
+    KUBECONFIG:  "{{ '/etc/kubernetes/admin.conf' if inventory_hostname in groups['kube_control_plane'] else '/dev/null' }}"
   tags:
     - cleanup
     - reset-cluster

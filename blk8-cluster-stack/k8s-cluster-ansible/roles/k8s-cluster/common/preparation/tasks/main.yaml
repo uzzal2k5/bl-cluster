@@ -1,13 +1,30 @@
-- name: Disable swap immediately
+- name: SELINUX -> Temporarily disable SELinux enforcement
+  ansible.builtin.command:
+    cmd: setenforce 0
+  when: ansible_selinux.status == "enabled"
+  tags:
+    - selinux-set-permissive
+    - blk-cluster-setup
+
+
+- name: SELINUX ->  Permanently set SELinux to permissive mode
+  ansible.builtin.replace:
+    path: /etc/selinux/config
+    regexp: '^SELINUX=enforcing'
+    replace: "SELINUX={{ k8s_selinux_state }}"
+  notify: restart systemd-selinux
+  tags:
+    - selinux-set-permissive
+    - blk-cluster-setup
+
+- name: SWAP [ fstab ] -> Disable swap immediately
   ansible.builtin.command: swapoff -a
   become: true
   tags:
     - server-preparation
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
-- name: Ensure swap is disabled permanently in /etc/fstab
+- name: SWAP [ fstab ] ->  Ensure swap is disabled permanently in /etc/fstab
   ansible.builtin.replace:
     path: /etc/fstab
     regexp: '^\s*([^#]\S+\s+\S+\s+swap\s+\S+\s+\S+\s+\S+)'
@@ -15,11 +32,9 @@
   become: true
   tags:
     - server-preparation
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
-- name: Validate swap is disabled (swapon --summary should be empty)
+- name: SWAP [ fstab ]-> Validate swap is disabled (swapon --summary should be empty)
   ansible.builtin.command: swapon --summary
   register: swap_status
   changed_when: false
@@ -27,11 +42,9 @@
   become: true
   tags:
     - server-preparation
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
-- name: Configure required kernel modules for Kubernetes
+- name: KERNEL [ modules-load.d ] -> Configure required kernel modules for Kubernetes
   ansible.builtin.copy:
     dest: /etc/modules-load.d/k8s.conf
     content: |
@@ -43,11 +56,9 @@
   become: true
   tags:
     - server-preparation
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
-- name: Load kernel modules immediately
+- name: KERNEL [ modules-load.d ] -> Load kernel modules immediately
   ansible.builtin.modprobe:
     name: "{{ item }}"
     state: present
@@ -57,11 +68,9 @@
   become: true
   tags:
     - server-preparation
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
-- name: Validate kernel modules config file content
+- name: KERNEL [ modules-load.d ]-> Validate kernel modules config file content
   ansible.builtin.shell: cat /etc/modules-load.d/k8s.conf
   register: modules_load
   changed_when: false
@@ -69,11 +78,9 @@
   become: true
   tags:
     - server-preparation
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
-- name: Configure sysctl parameters for Kubernetes networking
+- name: IP_FORWARD [ sysctl ] -> Configure sysctl parameters for Kubernetes networking
   ansible.builtin.copy:
     dest: /etc/sysctl.d/k8s.conf
     content: |
@@ -86,11 +93,9 @@
   become: true
   tags:
     - server-preparation
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
-- name: Validate sysctl config file content
+- name: IP_FORWARD [ sysctl ] ->  Validate sysctl config file content
   ansible.builtin.shell: cat /etc/sysctl.d/k8s.conf
   register: sysctl_conf
   changed_when: false
@@ -101,20 +106,16 @@
   become: true
   tags:
     - server-preparation
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
-- name: Apply sysctl settings from all config files
+- name: IP_FORWARD [ sysctl ] ->  Apply sysctl settings from all config files
   ansible.builtin.command: sysctl --system
   become: true
   tags:
     - server-preparation
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 
-- name: Validate sysctl parameters applied
+- name: IP_FORWARD [ sysctl ] ->  Validate sysctl parameters applied
   ansible.builtin.shell: |
     sysctl net.bridge.bridge-nf-call-iptables | grep -q '= 1' &&
     sysctl net.ipv4.ip_forward | grep -q '= 1' &&
@@ -125,7 +126,5 @@
   become: true
   tags:
     - server-preparation
-    - configure-kube-master
-    - configure-kube-worker
     - blk-cluster-setup
 

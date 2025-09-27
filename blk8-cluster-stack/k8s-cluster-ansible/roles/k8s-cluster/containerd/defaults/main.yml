@@ -8,6 +8,7 @@ containerd_dependencies:
   - lvm2
   - yum-utils
 
+containerd_repo_url: "https://download.docker.com/linux/centos/docker-ce.repo"
 containerd_version: 1.7.27
 containerd_pkg: "containerd.io"
 containerd_root: /app/lib/containerd

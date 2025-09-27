@@ -1,5 +1,20 @@
 
 
+**✅ Ansible Configuration [`ansible.cfg`]**
+
+This configuration is optimized for:
+
+- **Project-level logging** (`log_path`)
+
+- **Key-based SSH connections** (`remote_user`, `timeout`, `host_key_checking=False`)
+
+- **Cleaner playbook runs** (`stdout_callback=yaml`, `deprecation_warnings=False`)
+
+- **Faster execution by disabling automatic facts** (`gathering=explicit`)
+
+- **Vault automation** (`vault_password_file`)
+
+**✅ Project Structure [ `Banglalink`]**  
 
         k8s-cluster-ansible/
         ├── ansible.cfg

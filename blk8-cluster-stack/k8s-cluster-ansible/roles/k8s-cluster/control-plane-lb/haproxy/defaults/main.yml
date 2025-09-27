@@ -1,5 +1,4 @@
 # roles/loadbalancer/defaults/main.yml
-
 # HAProxy listen port
 haproxy_listen_port: 6443
 haproxy_port: 6443

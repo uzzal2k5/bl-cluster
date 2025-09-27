@@ -1,75 +1,85 @@
 ---
-# CHECK & VALIDATE SSH CONNECTION - [ NODES ]
-- name:  SSH -> Check Connectivity
+# ================================
+# Kubernetes Cluster Setup Playbook
+# ================================
+
+# 1️⃣ Check SSH Connectivity on All Nodes
+- name: SSH -> Check Connectivity
   import_playbook: ssh/check-connectivity.yml
 
-# PREPARE NODES & CONFIGURE K8S CLUSTER
-- name: K8S CLUSTER -> Run Common Setup - PKG
+# 2️⃣ Prepare Nodes & Configure Base Packages
+- name: K8S Cluster -> Install Common Packages
   import_playbook: k8s-cluster/00-common-pkg.yml
 
-- name: K8S CLUSTER -> Run Common Preparation
+- name: K8S Cluster -> Common Node Preparation
   import_playbook: k8s-cluster/01-common-preparation.yml
 
-- name: K8S CLUSTER -> Run Chrony Configuration
+- name: K8S Cluster -> Configure Chrony
   import_playbook: k8s-cluster/02-chrony-config.yml
 
-- name: K8S CLUSTER -> Install Containerd PKG
+# 3️⃣ Install Container Runtime
+- name: K8S Cluster -> Install Containerd
   import_playbook: k8s-cluster/04-containerd.yml
 
-- name: K8S CLUSTER -> Install Kubernetes PKG
+# 4️⃣ Install Kubernetes Packages & Configure Kubelet
+- name: K8S Cluster -> Install Kubernetes Packages
   import_playbook: k8s-cluster/07-kubernetes-pkg.yml
 
-- name: K8S CLUSTER -> Configure kubelet
+- name: K8S Cluster -> Configure Kubelet
   import_playbook: k8s-cluster/05-kubelet-config.yml
 
-- name: K8S CLUSTER -> Configure Load Balancer (HAProxy)
+# 5️⃣ Configure Load Balancer for Control Plane
+- name: K8S Cluster -> Configure HAProxy Load Balancer
   import_playbook: k8s-cluster/06-control-plane-lb.yml
 
-
-
-- name: K8S CLUSTER -> Control Plane Init (kubeadm init)
+# 6️⃣ Initialize & Join Control Plane Nodes
+- name: K8S Cluster -> Control Plane Initialization
   import_playbook: k8s-cluster/08-control-plane-init.yml
 
-- name: K8S CLUSTER -> Control Plane Join (kubeadm CP join)
+- name: K8S Cluster -> Join Additional Control Plane Nodes
   import_playbook: k8s-cluster/09-control-plane-join.yml
 
-- name: Kubernetes Worker Join (kube Worker  join)
+# 7️⃣ Join Worker Nodes & Label Roles
+- name: K8S Cluster -> Join Worker Nodes
   import_playbook: k8s-cluster/10-kube-worker-join.yml
 
-- name: Kubernetes Worker Label (kube Worker  ROLE )
+- name: K8S Cluster -> Label Worker Roles
   import_playbook: k8s-cluster/worker-label.yml
-# CNI - CILIUM - [ NOT RUN KUBE_PROXY ]
-- name: K8S CLUSTER -> Configure CNI ( CNI -> Cilium )
+
+# 8️⃣ Configure CNI Networking (Cilium)
+- name: K8S Cluster -> Configure CNI (Cilium)
   import_playbook: k8s-cluster/11-cni-configure.yml
 
-# SET FILE PERMISSION BASED ON CIS -
-- name: K8S CLUSTER -> CIS Benchmark Check
+# 9️⃣ Apply CIS Benchmark File Permissions
+- name: K8S Cluster -> CIS Benchmark File Permissions
   import_playbook: k8s-cluster/12-cis-file-permissions.yml
 
-# CLUSTER INGRESS CONTROLLER
-- name: K8S CLUSTER -> Ingress Controller
+# 🔟 Deploy Cluster Ingress Controller
+- name: K8S Cluster -> Install Ingress Controller
   import_playbook: k8s-cluster/13-ingress-controller.yml
 
-# ArgoCD - CICD
+# 1️⃣1️⃣ Install ArgoCD for CI/CD
 - name: CICD -> Install ArgoCD
   import_playbook: cicd/00-argocd.yml
 
-# MONITORING ENABLE
-- name: MONITORING -> Install Node-Exporter
+# 1️⃣2️⃣ Monitoring Stack
+- name: Monitoring -> Install Node Exporter
   import_playbook: monitoring/00-node-exporter.yml
 
-- name: MONITORING -> Install kubernetes state metrics
+- name: Monitoring -> Install Kubernetes State Metrics
   import_playbook: monitoring/01-kubernetes-state-metrics.yml
 
-- name: MONITORING -> Install Promtail
+- name: Monitoring -> Install Promtail
   import_playbook: monitoring/03-promtail.yml
 
-## DASHBOARD
-#- name: Kubernetes Dashboard
-#  import_playbook: k8s-cluster/16-k8s-dashboard.yml
+# 1️⃣3️⃣ Optional Dashboard
+# - name: Kubernetes Dashboard
+#   import_playbook: k8s-cluster/16-k8s-dashboard.yml
 
+# 1️⃣4️⃣ RBAC Setup
+- name: RBAC -> Create Roles
+  import_playbook: rbac/create-roles.yml
 
-#  CLUSTER FIREWALL
-- name: K8S CLUSTER -> Install Firewalld nftables
+# 1️⃣5️⃣ Configure Cluster Firewall
+- name: K8S Cluster -> Configure Firewalld / NFTables
   import_playbook: k8s-cluster/15-firewall-configure.yml
-

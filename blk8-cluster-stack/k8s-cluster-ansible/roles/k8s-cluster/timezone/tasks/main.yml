@@ -1,0 +1,4 @@
+
+- name: TIMEZONE -> Set timezone for each host
+  ansible.builtin.timezone:
+    name: "{{ timezone }}"

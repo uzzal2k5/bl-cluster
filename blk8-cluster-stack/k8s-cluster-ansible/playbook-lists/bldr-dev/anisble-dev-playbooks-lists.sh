@@ -13,7 +13,7 @@ ansible all -i inventory/bldr-dev/hosts.yml -m ping --vault-password-file .vault
 ansible all -i inventory/bldr-dev/hosts.yml -m ping
 ansible all -i inventory/bldr-dev/hosts.yml -m ping
 ansible-playbook -i inventory/bldr-dev/hosts.yml -m command -a "whoami" --become
-ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/check-connectivity.yml
+ansible-playbook -i inventory/bldr-dev/hosts.yml playbooks/ssh/check-connectivity.yml
 ansible-playbook -i inventory/bldr-dev/hosts.yml   playbooks/ansible_user/create-cluster-user.yml
 
 

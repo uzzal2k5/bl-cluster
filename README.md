@@ -1,7 +1,7 @@
 ## Runtime: https://kubernetes.io/docs/setup/production-environment/container-runtimes/
      - roles/common/preparation
      - elk-stack
-     -secret-manager/conjur
+     - secret-manager/conjur
      - repository/harbor
 
 ## Official Documents
