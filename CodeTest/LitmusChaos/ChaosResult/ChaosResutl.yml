@@ -1,0 +1,18 @@
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosResult
+metadata:
+  name: pod-delete-nginx
+  namespace: litmus
+spec:
+  experimentName: pod-delete
+  engineName: pod-delete-nginx
+  appInfo:
+    appName: nginx
+    appKind: deeployment
+status:
+  experimentStatus:
+    verdict: Pass
+    failStep: ""
+    failReason: ""
+  experimentPod: pod-delete-nginx-runner
+  lastUpdateTime: "2025-09-28T12:00:00Z"

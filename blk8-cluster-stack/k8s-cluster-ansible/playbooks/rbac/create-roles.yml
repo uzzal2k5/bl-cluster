@@ -18,8 +18,7 @@
             namespace: kube-system
 
         # Cluster-admin settings (cluster-wide)
-        rbac_enable_cluster_admin: false
+        rbac_enable_cluster_admin: true
         rbac_cluster_admin_users:
           - blkopsadmin
-          - shafiq
 

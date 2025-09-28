@@ -102,6 +102,48 @@
     - private-registry
     - blk-cluster-setup
 
+# Configure Public Registry
+- name: CRI [Public Registry] -> Configure Public Registry
+  block:
+    - name: CRI [Quay Registry] -> Create registry host directory
+      file:
+        path: "{{ registry_config_path }}/quay.io"
+        state: directory
+        mode: '0755'
+        owner: root
+        group: root
+
+    - name: CRI [Quay Registry] -> Configure Public Registry
+      template:
+        src: quay/hosts.toml.j2
+        dest: "{{ registry_config_path }}/quay.io/hosts.toml"
+        owner: root
+        group: root
+        mode: 0644
+
+    - name: CRI [Docker Registry ] -> Create registry host directory
+      file:
+        path: "{{ registry_config_path }}/docker.io"
+        state: directory
+        mode: '0755'
+        owner: root
+        group: root
+
+    - name: CRI [Docker Registry ] -> Configure Public Registry
+      template:
+        src: docker/hosts.toml.j2
+        dest: "{{ registry_config_path }}/docker.io/hosts.toml"
+        owner: root
+        group: root
+        mode: 0644
+
+  notify:
+    - Restart containerd
+  tags:
+    - containerd-config
+    - public-registry
+    - blk-cluster-setup
+
 - name: CRI [Containerd] -> Ensure containerd systemd override directory exists
   file:
     path: /etc/systemd/system/containerd.service.d
