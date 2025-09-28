@@ -6,3 +6,4 @@ role-strategy
 credentials-binding
 docker-plugin
 email-ext
+matrix-auth

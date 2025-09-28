@@ -1,0 +1,714 @@
+2025-09-28 10:10:01,273 p=3871 u=uzzal n=ansible INFO| [DEPRECATION WARNING]: community.general.yaml has been deprecated. The plugin has been superseded by the the option `result_format=yaml` in callback plugin ansible.builtin.default from ansible-core 2.13 onwards.
+ This feature will be removed from community.general in version 12.0.0. Deprecation warnings can be disabled by setting deprecation_warnings=False in ansible.cfg.
+2025-09-28 10:10:01,282 p=3871 u=uzzal n=ansible INFO| PLAY [Install & Configure Access management [ keycloak ]] **********************************************************************************************************************************************************
+2025-09-28 10:10:02,168 p=3871 u=uzzal n=ansible INFO| TASK [access-management : DEPLOY KEYCLOAK -> Synchronize keycloak to remote host] **********************************************************************************************************************************
+2025-09-28 10:10:02,168 p=3871 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-09-28 10:10:02,461 p=3871 u=uzzal n=ansible INFO| TASK [access-management : DEPLOY KEYCLOAK -> Run keycloak secrets script] ******************************************************************************************************************************************
+2025-09-28 10:10:02,464 p=3871 u=uzzal n=ansible INFO| fatal: [cmvolutility03.banglalink.net]: UNREACHABLE! => changed=false 
+  msg: |-
+    Failed to connect to the host via ssh: Authorized users only. All activity may be monitored and reported.
+  
+    +--------------------------------------------------------------------------------------+
+    | THIS SYSTEM AND ALL SOFTWARE INSTALLED, CONFIGURED AND RUNNING BELONGS TO BANGLALINK |
+    | SYSTEM IS MAINTAINED BY BANGLALINK PLATFORM SERVICE TEAM                                         |
+    | ALL YOUR ACTIONS IN THE SYSTEM ARE BEING ACTIVELY MONITORED.                         |
+    +--------------------------------------------------------------------------------------+
+    blkadmin@172.19.1.153: Permission denied (publickey,gssapi-keyex,gssapi-with-mic,password).
+  unreachable: true
+2025-09-28 10:10:02,465 p=3871 u=uzzal n=ansible INFO| NO MORE HOSTS LEFT *************************************************************************************************************************************************************************************************
+2025-09-28 10:10:02,466 p=3871 u=uzzal n=ansible INFO| PLAY RECAP *********************************************************************************************************************************************************************************************************
+2025-09-28 10:10:02,466 p=3871 u=uzzal n=ansible INFO| cmvolutility03.banglalink.net : ok=1    changed=0    unreachable=1    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 10:10:09,542 p=3900 u=uzzal n=ansible INFO| [DEPRECATION WARNING]: community.general.yaml has been deprecated. The plugin has been superseded by the the option `result_format=yaml` in callback plugin ansible.builtin.default from ansible-core 2.13 onwards.
+ This feature will be removed from community.general in version 12.0.0. Deprecation warnings can be disabled by setting deprecation_warnings=False in ansible.cfg.
+2025-09-28 10:10:09,547 p=3900 u=uzzal n=ansible INFO| PLAY [all] *********************************************************************************************************************************************************************************************************
+2025-09-28 10:10:09,551 p=3900 u=uzzal n=ansible INFO| TASK [Gathering Facts] *********************************************************************************************************************************************************************************************
+2025-09-28 10:10:12,242 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-09-28 10:10:12,639 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net]
+2025-09-28 10:10:12,659 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-09-28 10:10:12,660 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net]
+2025-09-28 10:10:13,050 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net]
+2025-09-28 10:10:14,408 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net]
+2025-09-28 10:10:14,417 p=3900 u=uzzal n=ansible INFO| TASK [Check current user with become] ******************************************************************************************************************************************************************************
+2025-09-28 10:10:15,384 p=3900 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 10:10:15,491 p=3900 u=uzzal n=ansible INFO| changed: [cmvolutility01.banglalink.net]
+2025-09-28 10:10:15,491 p=3900 u=uzzal n=ansible INFO| changed: [cmvolutilitylb01.banglalink.net]
+2025-09-28 10:10:15,491 p=3900 u=uzzal n=ansible INFO| changed: [cmvolutility03.banglalink.net]
+2025-09-28 10:10:15,554 p=3900 u=uzzal n=ansible INFO| changed: [cmvolutility04.banglalink.net]
+2025-09-28 10:10:16,349 p=3900 u=uzzal n=ansible INFO| changed: [cmvolutilitylb02.banglalink.net]
+2025-09-28 10:10:16,360 p=3900 u=uzzal n=ansible INFO| TASK [Show user] ***************************************************************************************************************************************************************************************************
+2025-09-28 10:10:16,379 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net] => 
+  msg: User is root
+2025-09-28 10:10:16,386 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net] => 
+  msg: User is root
+2025-09-28 10:10:16,392 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net] => 
+  msg: User is root
+2025-09-28 10:10:16,398 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net] => 
+  msg: User is root
+2025-09-28 10:10:16,399 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net] => 
+  msg: User is root
+2025-09-28 10:10:16,405 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net] => 
+  msg: User is root
+2025-09-28 10:10:16,406 p=3900 u=uzzal n=ansible INFO| PLAY [Verify connectivity to all hosts] ****************************************************************************************************************************************************************************
+2025-09-28 10:10:16,409 p=3900 u=uzzal n=ansible INFO| TASK [Gathering Facts] *********************************************************************************************************************************************************************************************
+2025-09-28 10:10:18,184 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net]
+2025-09-28 10:10:18,185 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-09-28 10:10:18,185 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-09-28 10:10:18,208 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net]
+2025-09-28 10:10:18,228 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net]
+2025-09-28 10:10:19,811 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net]
+2025-09-28 10:10:19,818 p=3900 u=uzzal n=ansible INFO| TASK [Ping all hosts] **********************************************************************************************************************************************************************************************
+2025-09-28 10:10:20,749 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-09-28 10:10:20,793 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net]
+2025-09-28 10:10:20,793 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net]
+2025-09-28 10:10:20,793 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-09-28 10:10:20,856 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net]
+2025-09-28 10:10:21,643 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net]
+2025-09-28 10:10:21,653 p=3900 u=uzzal n=ansible INFO| TASK [Check SSH connectivity] **************************************************************************************************************************************************************************************
+2025-09-28 10:10:22,565 p=3900 u=uzzal n=ansible INFO| changed: [cmvolutilitylb01.banglalink.net]
+2025-09-28 10:10:22,676 p=3900 u=uzzal n=ansible INFO| changed: [cmvolutility01.banglalink.net]
+2025-09-28 10:10:22,676 p=3900 u=uzzal n=ansible INFO| changed: [cmvolutility04.banglalink.net]
+2025-09-28 10:10:22,677 p=3900 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 10:10:22,715 p=3900 u=uzzal n=ansible INFO| changed: [cmvolutility03.banglalink.net]
+2025-09-28 10:10:23,721 p=3900 u=uzzal n=ansible INFO| changed: [cmvolutilitylb02.banglalink.net]
+2025-09-28 10:10:23,731 p=3900 u=uzzal n=ansible INFO| TASK [Show SSH result] *********************************************************************************************************************************************************************************************
+2025-09-28 10:10:23,753 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net] => 
+  msg: SSH to cmvolutility01.banglalink.net successful, logged in as root
+2025-09-28 10:10:23,762 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net] => 
+  msg: SSH to cmvolutility02.banglalink.net successful, logged in as root
+2025-09-28 10:10:23,768 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net] => 
+  msg: SSH to cmvolutility03.banglalink.net successful, logged in as root
+2025-09-28 10:10:23,776 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net] => 
+  msg: SSH to cmvolutility04.banglalink.net successful, logged in as root
+2025-09-28 10:10:23,776 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net] => 
+  msg: SSH to cmvolutilitylb01.banglalink.net successful, logged in as root
+2025-09-28 10:10:23,782 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net] => 
+  msg: SSH to cmvolutilitylb02.banglalink.net successful, logged in as root
+2025-09-28 10:10:23,783 p=3900 u=uzzal n=ansible INFO| PLAY [Test Internet connectivity with timeout] *********************************************************************************************************************************************************************
+2025-09-28 10:10:23,787 p=3900 u=uzzal n=ansible INFO| TASK [Check HTTP status of Google (skip if >5s)] *******************************************************************************************************************************************************************
+2025-09-28 10:10:25,227 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net]
+2025-09-28 10:10:25,228 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net]
+2025-09-28 10:10:25,369 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-09-28 10:10:25,393 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net]
+2025-09-28 10:10:26,346 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net]
+2025-09-28 10:10:26,383 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-09-28 10:10:26,394 p=3900 u=uzzal n=ansible INFO| TASK [Display HTTP status code] ************************************************************************************************************************************************************************************
+2025-09-28 10:10:26,440 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 10:10:26,446 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 10:10:26,451 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 10:10:26,452 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 10:10:26,455 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 10:10:26,460 p=3900 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 10:10:26,461 p=3900 u=uzzal n=ansible INFO| PLAY RECAP *********************************************************************************************************************************************************************************************************
+2025-09-28 10:10:26,461 p=3900 u=uzzal n=ansible INFO| cmvolutility01.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 10:10:26,461 p=3900 u=uzzal n=ansible INFO| cmvolutility02.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 10:10:26,461 p=3900 u=uzzal n=ansible INFO| cmvolutility03.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 10:10:26,461 p=3900 u=uzzal n=ansible INFO| cmvolutility04.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 10:10:26,461 p=3900 u=uzzal n=ansible INFO| cmvolutilitylb01.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 10:10:26,461 p=3900 u=uzzal n=ansible INFO| cmvolutilitylb02.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 10:10:29,382 p=4227 u=uzzal n=ansible INFO| [DEPRECATION WARNING]: community.general.yaml has been deprecated. The plugin has been superseded by the the option `result_format=yaml` in callback plugin ansible.builtin.default from ansible-core 2.13 onwards.
+ This feature will be removed from community.general in version 12.0.0. Deprecation warnings can be disabled by setting deprecation_warnings=False in ansible.cfg.
+2025-09-28 10:10:29,388 p=4227 u=uzzal n=ansible INFO| PLAY [Install & Configure Access management [ keycloak ]] **********************************************************************************************************************************************************
+2025-09-28 10:10:30,442 p=4227 u=uzzal n=ansible INFO| TASK [access-management : DEPLOY KEYCLOAK -> Synchronize keycloak to remote host] **********************************************************************************************************************************
+2025-09-28 10:10:30,442 p=4227 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-09-28 10:10:31,839 p=4227 u=uzzal n=ansible INFO| TASK [access-management : DEPLOY KEYCLOAK -> Run keycloak secrets script] ******************************************************************************************************************************************
+2025-09-28 10:10:31,841 p=4227 u=uzzal n=ansible INFO| fatal: [cmvolutility03.banglalink.net]: FAILED! => changed=true 
+  cmd:
+  - bash
+  - secrets.sh
+  delta: '0:00:00.121691'
+  end: '2025-09-28 10:10:33.798436'
+  msg: non-zero return code
+  rc: 125
+  start: '2025-09-28 10:10:33.676745'
+  stderr: |-
+    Error: kc_db_password: secret name in use
+    Error: kc_admin_password: secret name in use
+    Error: p12_store_password: secret name in use
+    Error: jks_store_password: secret name in use
+    Error: keycloak-keystore: secret name in use
+  stderr_lines: <omitted>
+  stdout: ''
+  stdout_lines: <omitted>
+2025-09-28 10:10:31,841 p=4227 u=uzzal n=ansible INFO| ...ignoring
+2025-09-28 10:10:43,748 p=4227 u=uzzal n=ansible INFO| TASK [access-management : DEPLOY KEYCLOAK -> Pull images for keycloak Compose] *************************************************************************************************************************************
+2025-09-28 10:10:43,749 p=4227 u=uzzal n=ansible INFO| changed: [cmvolutility03.banglalink.net]
+2025-09-28 10:10:46,414 p=4227 u=uzzal n=ansible INFO| TASK [access-management : DEPLOY KEYCLOAK -> Run keycloak  Compose] ************************************************************************************************************************************************
+2025-09-28 10:10:46,414 p=4227 u=uzzal n=ansible INFO| changed: [cmvolutility03.banglalink.net]
+2025-09-28 10:10:46,426 p=4227 u=uzzal n=ansible INFO| PLAY RECAP *********************************************************************************************************************************************************************************************************
+2025-09-28 10:10:46,426 p=4227 u=uzzal n=ansible INFO| cmvolutility03.banglalink.net : ok=4    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=1   
+2025-09-28 11:22:08,826 p=5211 u=uzzal n=ansible INFO| [DEPRECATION WARNING]: community.general.yaml has been deprecated. The plugin has been superseded by the the option `result_format=yaml` in callback plugin ansible.builtin.default from ansible-core 2.13 onwards. This feature will be removed from community.general in 
+version 12.0.0. Deprecation warnings can be disabled by setting deprecation_warnings=False in ansible.cfg.
+2025-09-28 11:22:08,833 p=5211 u=uzzal n=ansible INFO| PLAY [all] *******************************************************************************************************************************************************************************************************************************************************************
+2025-09-28 11:22:08,838 p=5211 u=uzzal n=ansible INFO| TASK [Gathering Facts] *******************************************************************************************************************************************************************************************************************************************************
+2025-09-28 11:22:10,591 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net]
+2025-09-28 11:22:10,600 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net]
+2025-09-28 11:22:10,609 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-09-28 11:22:10,609 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net]
+2025-09-28 11:22:10,611 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-09-28 11:22:12,273 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net]
+2025-09-28 11:22:12,280 p=5211 u=uzzal n=ansible INFO| TASK [Check current user with become] ****************************************************************************************************************************************************************************************************************************************
+2025-09-28 11:22:12,842 p=5211 u=uzzal n=ansible INFO| changed: [cmvolutility04.banglalink.net]
+2025-09-28 11:22:12,844 p=5211 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:22:12,847 p=5211 u=uzzal n=ansible INFO| changed: [cmvolutility01.banglalink.net]
+2025-09-28 11:22:12,867 p=5211 u=uzzal n=ansible INFO| changed: [cmvolutility03.banglalink.net]
+2025-09-28 11:22:12,903 p=5211 u=uzzal n=ansible INFO| changed: [cmvolutilitylb01.banglalink.net]
+2025-09-28 11:22:13,353 p=5211 u=uzzal n=ansible INFO| changed: [cmvolutilitylb02.banglalink.net]
+2025-09-28 11:22:13,366 p=5211 u=uzzal n=ansible INFO| TASK [Show user] *************************************************************************************************************************************************************************************************************************************************************
+2025-09-28 11:22:13,387 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net] => 
+  msg: User is root
+2025-09-28 11:22:13,394 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net] => 
+  msg: User is root
+2025-09-28 11:22:13,400 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net] => 
+  msg: User is root
+2025-09-28 11:22:13,409 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net] => 
+  msg: User is root
+2025-09-28 11:22:13,410 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net] => 
+  msg: User is root
+2025-09-28 11:22:13,415 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net] => 
+  msg: User is root
+2025-09-28 11:22:13,416 p=5211 u=uzzal n=ansible INFO| PLAY [Verify connectivity to all hosts] **************************************************************************************************************************************************************************************************************************************
+2025-09-28 11:22:13,420 p=5211 u=uzzal n=ansible INFO| TASK [Gathering Facts] *******************************************************************************************************************************************************************************************************************************************************
+2025-09-28 11:22:14,695 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-09-28 11:22:14,701 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net]
+2025-09-28 11:22:14,703 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net]
+2025-09-28 11:22:14,703 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net]
+2025-09-28 11:22:15,822 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net]
+2025-09-28 11:22:15,826 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-09-28 11:22:15,831 p=5211 u=uzzal n=ansible INFO| TASK [Ping all hosts] ********************************************************************************************************************************************************************************************************************************************************
+2025-09-28 11:22:16,473 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-09-28 11:22:16,473 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net]
+2025-09-28 11:22:16,479 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-09-28 11:22:16,482 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net]
+2025-09-28 11:22:16,486 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net]
+2025-09-28 11:22:16,977 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net]
+2025-09-28 11:22:16,990 p=5211 u=uzzal n=ansible INFO| TASK [Check SSH connectivity] ************************************************************************************************************************************************************************************************************************************************
+2025-09-28 11:22:17,632 p=5211 u=uzzal n=ansible INFO| changed: [cmvolutility01.banglalink.net]
+2025-09-28 11:22:17,633 p=5211 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:22:17,658 p=5211 u=uzzal n=ansible INFO| changed: [cmvolutility04.banglalink.net]
+2025-09-28 11:22:17,669 p=5211 u=uzzal n=ansible INFO| changed: [cmvolutility03.banglalink.net]
+2025-09-28 11:22:17,670 p=5211 u=uzzal n=ansible INFO| changed: [cmvolutilitylb01.banglalink.net]
+2025-09-28 11:22:18,118 p=5211 u=uzzal n=ansible INFO| changed: [cmvolutilitylb02.banglalink.net]
+2025-09-28 11:22:18,128 p=5211 u=uzzal n=ansible INFO| TASK [Show SSH result] *******************************************************************************************************************************************************************************************************************************************************
+2025-09-28 11:22:18,148 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net] => 
+  msg: SSH to cmvolutility01.banglalink.net successful, logged in as root
+2025-09-28 11:22:18,154 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net] => 
+  msg: SSH to cmvolutility02.banglalink.net successful, logged in as root
+2025-09-28 11:22:18,160 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net] => 
+  msg: SSH to cmvolutility03.banglalink.net successful, logged in as root
+2025-09-28 11:22:18,168 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net] => 
+  msg: SSH to cmvolutility04.banglalink.net successful, logged in as root
+2025-09-28 11:22:18,168 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net] => 
+  msg: SSH to cmvolutilitylb01.banglalink.net successful, logged in as root
+2025-09-28 11:22:18,173 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net] => 
+  msg: SSH to cmvolutilitylb02.banglalink.net successful, logged in as root
+2025-09-28 11:22:18,175 p=5211 u=uzzal n=ansible INFO| PLAY [Test Internet connectivity with timeout] *******************************************************************************************************************************************************************************************************************************
+2025-09-28 11:22:18,179 p=5211 u=uzzal n=ansible INFO| TASK [Check HTTP status of Google (skip if >5s)] *****************************************************************************************************************************************************************************************************************************
+2025-09-28 11:22:19,326 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-09-28 11:22:19,399 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net]
+2025-09-28 11:22:19,414 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net]
+2025-09-28 11:22:19,470 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-09-28 11:22:19,679 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net]
+2025-09-28 11:22:20,507 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net]
+2025-09-28 11:22:20,516 p=5211 u=uzzal n=ansible INFO| TASK [Display HTTP status code] **********************************************************************************************************************************************************************************************************************************************
+2025-09-28 11:22:20,545 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 11:22:20,552 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 11:22:20,559 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 11:22:20,559 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 11:22:20,562 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 11:22:20,567 p=5211 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 11:22:20,568 p=5211 u=uzzal n=ansible INFO| PLAY RECAP *******************************************************************************************************************************************************************************************************************************************************************
+2025-09-28 11:22:20,568 p=5211 u=uzzal n=ansible INFO| cmvolutility01.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 11:22:20,568 p=5211 u=uzzal n=ansible INFO| cmvolutility02.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 11:22:20,568 p=5211 u=uzzal n=ansible INFO| cmvolutility03.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 11:22:20,568 p=5211 u=uzzal n=ansible INFO| cmvolutility04.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 11:22:20,568 p=5211 u=uzzal n=ansible INFO| cmvolutilitylb01.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 11:22:20,568 p=5211 u=uzzal n=ansible INFO| cmvolutilitylb02.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 11:22:52,640 p=5546 u=uzzal n=ansible INFO| [DEPRECATION WARNING]: community.general.yaml has been deprecated. The plugin has been superseded by the the option `result_format=yaml` in callback plugin ansible.builtin.default from ansible-core 2.13 onwards. This feature will be removed from community.general in 
+version 12.0.0. Deprecation warnings can be disabled by setting deprecation_warnings=False in ansible.cfg.
+2025-09-28 11:22:52,646 p=5546 u=uzzal n=ansible INFO| PLAY [MONITORING STACK -> Install & Configure Prometheus & Grafana] **********************************************************************************************************************************************************************************************************
+2025-09-28 11:22:53,503 p=5546 u=uzzal n=ansible INFO| TASK [monitoring : UTILITY CONTAINER -> Utility Container Source Directory] **************************************************************************************************************************************************************************************************
+2025-09-28 11:22:53,504 p=5546 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:22:54,609 p=5546 u=uzzal n=ansible INFO| TASK [monitoring : UTILITY CONTAINER NETWORK -> Check if external Podman network exists] *************************************************************************************************************************************************************************************
+2025-09-28 11:22:54,609 p=5546 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:22:54,631 p=5546 u=uzzal n=ansible INFO| TASK [monitoring : UTILITY CONTAINER NETWORK -> Print message if network does not exist] *************************************************************************************************************************************************************************************
+2025-09-28 11:22:54,631 p=5546 u=uzzal n=ansible INFO| skipping: [cmvolutility02.banglalink.net]
+2025-09-28 11:22:55,147 p=5546 u=uzzal n=ansible INFO| TASK [monitoring : DEPLOY PROMETHEUS -> Synchronize folder to remote host] ***************************************************************************************************************************************************************************************************
+2025-09-28 11:22:55,147 p=5546 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:23:00,252 p=5546 u=uzzal n=ansible INFO| TASK [monitoring : DEPLOY PROMETHEUS -> Pull images for prometheus Compose] **************************************************************************************************************************************************************************************************
+2025-09-28 11:23:00,252 p=5546 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:23:02,155 p=5546 u=uzzal n=ansible INFO| TASK [monitoring : DEPLOY PROMETHEUS -> Run Podman Compose in the project directory] *****************************************************************************************************************************************************************************************
+2025-09-28 11:23:02,156 p=5546 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:23:02,635 p=5546 u=uzzal n=ansible INFO| TASK [monitoring : DEPLOY GRAFANA -> Synchronize Grafana to remote host] *****************************************************************************************************************************************************************************************************
+2025-09-28 11:23:02,636 p=5546 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:23:03,616 p=5546 u=uzzal n=ansible INFO| TASK [monitoring : DEPLOY GRAFANA -> Run Grafana secrets script] *************************************************************************************************************************************************************************************************************
+2025-09-28 11:23:03,618 p=5546 u=uzzal n=ansible INFO| fatal: [cmvolutility02.banglalink.net]: FAILED! => changed=true 
+  cmd:
+  - bash
+  - secrets.sh
+  delta: '0:00:00.118666'
+  end: '2025-09-28 11:23:05.717833'
+  msg: non-zero return code
+  rc: 125
+  start: '2025-09-28 11:23:05.599167'
+  stderr: |-
+    Error: gf_admin_password: secret name in use
+    Error: blk-ca: secret name in use
+    Error: blk-cert: secret name in use
+    Error: blk-key: secret name in use
+  stderr_lines: <omitted>
+  stdout: ''
+  stdout_lines: <omitted>
+2025-09-28 11:23:03,618 p=5546 u=uzzal n=ansible INFO| ...ignoring
+2025-09-28 11:23:07,966 p=5546 u=uzzal n=ansible INFO| TASK [monitoring : DEPLOY GRAFANA -> Pull images for Grafana Compose] ********************************************************************************************************************************************************************************************************
+2025-09-28 11:23:07,967 p=5546 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:23:09,352 p=5546 u=uzzal n=ansible INFO| TASK [monitoring : DEPLOY GRAFANA -> Run Grafana  Compose] *******************************************************************************************************************************************************************************************************************
+2025-09-28 11:23:09,352 p=5546 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:23:09,960 p=5546 u=uzzal n=ansible INFO| TASK [monitoring : DEPLOY LOKI -> Synchronize Loki to remote host] ***********************************************************************************************************************************************************************************************************
+2025-09-28 11:23:09,960 p=5546 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:23:14,373 p=5546 u=uzzal n=ansible INFO| TASK [monitoring : DEPLOY LOKI -> Pull images for Loki Compose] **************************************************************************************************************************************************************************************************************
+2025-09-28 11:23:14,374 p=5546 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:23:17,565 p=5546 u=uzzal n=ansible INFO| TASK [monitoring : DEPLOY LOKI -> Run Loki  Compose] *************************************************************************************************************************************************************************************************************************
+2025-09-28 11:23:17,567 p=5546 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:23:17,578 p=5546 u=uzzal n=ansible INFO| PLAY RECAP *******************************************************************************************************************************************************************************************************************************************************************
+2025-09-28 11:23:17,578 p=5546 u=uzzal n=ansible INFO| cmvolutility02.banglalink.net : ok=12   changed=12   unreachable=0    failed=0    skipped=1    rescued=0    ignored=1   
+2025-09-28 11:27:10,069 p=5741 u=uzzal n=ansible INFO| [DEPRECATION WARNING]: community.general.yaml has been deprecated. The plugin has been superseded by the the option `result_format=yaml` in callback plugin ansible.builtin.default from ansible-core 2.13 
+onwards. This feature will be removed from community.general in version 12.0.0. Deprecation warnings can be disabled by setting deprecation_warnings=False in ansible.cfg.
+2025-09-28 11:27:10,078 p=5741 u=uzzal n=ansible INFO| PLAY [MONITORING STACK -> Install & Configure Prometheus & Grafana] ***********************************************************************************************************************************************
+2025-09-28 11:27:10,227 p=5741 u=uzzal n=ansible INFO| TASK [monitoring : UTILITY CONTAINER -> Utility Container Source Directory] ***************************************************************************************************************************************
+2025-09-28 11:27:10,227 p=5741 u=uzzal n=ansible INFO| fatal: [cmvolutility02.banglalink.net]: UNREACHABLE! => changed=false 
+  msg: |-
+    Failed to connect to the host via ssh: Authorized users only. All activity may be monitored and reported.
+  
+    +--------------------------------------------------------------------------------------+
+    | THIS SYSTEM AND ALL SOFTWARE INSTALLED, CONFIGURED AND RUNNING BELONGS TO BANGLALINK |
+    | SYSTEM IS MAINTAINED BY BANGLALINK PLATFORM SERVICE TEAM                                         |
+    | ALL YOUR ACTIONS IN THE SYSTEM ARE BEING ACTIVELY MONITORED.                         |
+    +--------------------------------------------------------------------------------------+
+    blkadmin@172.19.1.152: Permission denied (publickey,gssapi-keyex,gssapi-with-mic,password).
+  unreachable: true
+2025-09-28 11:27:10,229 p=5741 u=uzzal n=ansible INFO| NO MORE HOSTS LEFT ************************************************************************************************************************************************************************************************
+2025-09-28 11:27:10,229 p=5741 u=uzzal n=ansible INFO| PLAY RECAP ********************************************************************************************************************************************************************************************************
+2025-09-28 11:27:10,229 p=5741 u=uzzal n=ansible INFO| cmvolutility02.banglalink.net : ok=0    changed=0    unreachable=1    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 11:27:13,913 p=5746 u=uzzal n=ansible INFO| [DEPRECATION WARNING]: community.general.yaml has been deprecated. The plugin has been superseded by the the option `result_format=yaml` in callback plugin ansible.builtin.default from ansible-core 2.13 
+onwards. This feature will be removed from community.general in version 12.0.0. Deprecation warnings can be disabled by setting deprecation_warnings=False in ansible.cfg.
+2025-09-28 11:27:13,918 p=5746 u=uzzal n=ansible INFO| PLAY [all] ********************************************************************************************************************************************************************************************************
+2025-09-28 11:27:13,922 p=5746 u=uzzal n=ansible INFO| TASK [Gathering Facts] ********************************************************************************************************************************************************************************************
+2025-09-28 11:27:15,434 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net]
+2025-09-28 11:27:15,482 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net]
+2025-09-28 11:27:15,558 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-09-28 11:27:15,583 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-09-28 11:27:15,640 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net]
+2025-09-28 11:27:16,970 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net]
+2025-09-28 11:27:16,978 p=5746 u=uzzal n=ansible INFO| TASK [Check current user with become] *****************************************************************************************************************************************************************************
+2025-09-28 11:27:17,609 p=5746 u=uzzal n=ansible INFO| changed: [cmvolutility03.banglalink.net]
+2025-09-28 11:27:17,609 p=5746 u=uzzal n=ansible INFO| changed: [cmvolutilitylb01.banglalink.net]
+2025-09-28 11:27:17,609 p=5746 u=uzzal n=ansible INFO| changed: [cmvolutility04.banglalink.net]
+2025-09-28 11:27:17,618 p=5746 u=uzzal n=ansible INFO| changed: [cmvolutility01.banglalink.net]
+2025-09-28 11:27:18,102 p=5746 u=uzzal n=ansible INFO| changed: [cmvolutilitylb02.banglalink.net]
+2025-09-28 11:27:18,696 p=5746 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:27:18,707 p=5746 u=uzzal n=ansible INFO| TASK [Show user] **************************************************************************************************************************************************************************************************
+2025-09-28 11:27:18,729 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net] => 
+  msg: User is root
+2025-09-28 11:27:18,735 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net] => 
+  msg: User is root
+2025-09-28 11:27:18,743 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net] => 
+  msg: User is root
+2025-09-28 11:27:18,749 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net] => 
+  msg: User is root
+2025-09-28 11:27:18,750 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net] => 
+  msg: User is root
+2025-09-28 11:27:18,755 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net] => 
+  msg: User is root
+2025-09-28 11:27:18,756 p=5746 u=uzzal n=ansible INFO| PLAY [Verify connectivity to all hosts] ***************************************************************************************************************************************************************************
+2025-09-28 11:27:18,760 p=5746 u=uzzal n=ansible INFO| TASK [Gathering Facts] ********************************************************************************************************************************************************************************************
+2025-09-28 11:27:19,924 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net]
+2025-09-28 11:27:19,939 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-09-28 11:27:19,968 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net]
+2025-09-28 11:27:19,971 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-09-28 11:27:20,063 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net]
+2025-09-28 11:27:21,032 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net]
+2025-09-28 11:27:21,038 p=5746 u=uzzal n=ansible INFO| TASK [Ping all hosts] *********************************************************************************************************************************************************************************************
+2025-09-28 11:27:21,678 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-09-28 11:27:21,680 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-09-28 11:27:21,681 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net]
+2025-09-28 11:27:21,683 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net]
+2025-09-28 11:27:21,722 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net]
+2025-09-28 11:27:22,182 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net]
+2025-09-28 11:27:22,193 p=5746 u=uzzal n=ansible INFO| TASK [Check SSH connectivity] *************************************************************************************************************************************************************************************
+2025-09-28 11:27:22,845 p=5746 u=uzzal n=ansible INFO| changed: [cmvolutility03.banglalink.net]
+2025-09-28 11:27:22,862 p=5746 u=uzzal n=ansible INFO| changed: [cmvolutilitylb01.banglalink.net]
+2025-09-28 11:27:22,862 p=5746 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:27:22,878 p=5746 u=uzzal n=ansible INFO| changed: [cmvolutility04.banglalink.net]
+2025-09-28 11:27:22,908 p=5746 u=uzzal n=ansible INFO| changed: [cmvolutility01.banglalink.net]
+2025-09-28 11:27:23,916 p=5746 u=uzzal n=ansible INFO| changed: [cmvolutilitylb02.banglalink.net]
+2025-09-28 11:27:23,927 p=5746 u=uzzal n=ansible INFO| TASK [Show SSH result] ********************************************************************************************************************************************************************************************
+2025-09-28 11:27:23,946 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net] => 
+  msg: SSH to cmvolutility01.banglalink.net successful, logged in as root
+2025-09-28 11:27:23,955 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net] => 
+  msg: SSH to cmvolutility02.banglalink.net successful, logged in as root
+2025-09-28 11:27:23,960 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net] => 
+  msg: SSH to cmvolutility03.banglalink.net successful, logged in as root
+2025-09-28 11:27:23,969 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net] => 
+  msg: SSH to cmvolutility04.banglalink.net successful, logged in as root
+2025-09-28 11:27:23,969 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net] => 
+  msg: SSH to cmvolutilitylb01.banglalink.net successful, logged in as root
+2025-09-28 11:27:23,974 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net] => 
+  msg: SSH to cmvolutilitylb02.banglalink.net successful, logged in as root
+2025-09-28 11:27:23,976 p=5746 u=uzzal n=ansible INFO| PLAY [Test Internet connectivity with timeout] ********************************************************************************************************************************************************************
+2025-09-28 11:27:23,979 p=5746 u=uzzal n=ansible INFO| TASK [Check HTTP status of Google (skip if >5s)] ******************************************************************************************************************************************************************
+2025-09-28 11:27:25,146 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-09-28 11:27:25,147 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net]
+2025-09-28 11:27:25,164 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-09-28 11:27:25,174 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net]
+2025-09-28 11:27:25,201 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net]
+2025-09-28 11:27:26,324 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net]
+2025-09-28 11:27:26,335 p=5746 u=uzzal n=ansible INFO| TASK [Display HTTP status code] ***********************************************************************************************************************************************************************************
+2025-09-28 11:27:26,364 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 11:27:26,371 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 11:27:26,377 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 11:27:26,377 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 11:27:26,380 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 11:27:26,385 p=5746 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 11:27:26,386 p=5746 u=uzzal n=ansible INFO| PLAY RECAP ********************************************************************************************************************************************************************************************************
+2025-09-28 11:27:26,386 p=5746 u=uzzal n=ansible INFO| cmvolutility01.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 11:27:26,386 p=5746 u=uzzal n=ansible INFO| cmvolutility02.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 11:27:26,386 p=5746 u=uzzal n=ansible INFO| cmvolutility03.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 11:27:26,386 p=5746 u=uzzal n=ansible INFO| cmvolutility04.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 11:27:26,386 p=5746 u=uzzal n=ansible INFO| cmvolutilitylb01.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 11:27:26,386 p=5746 u=uzzal n=ansible INFO| cmvolutilitylb02.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 11:27:40,059 p=6082 u=uzzal n=ansible INFO| [DEPRECATION WARNING]: community.general.yaml has been deprecated. The plugin has been superseded by the the option `result_format=yaml` in callback plugin ansible.builtin.default from ansible-core 2.13 
+onwards. This feature will be removed from community.general in version 12.0.0. Deprecation warnings can be disabled by setting deprecation_warnings=False in ansible.cfg.
+2025-09-28 11:27:40,065 p=6082 u=uzzal n=ansible INFO| PLAY [MONITORING STACK -> Install & Configure Prometheus & Grafana] ***********************************************************************************************************************************************
+2025-09-28 11:27:40,731 p=6082 u=uzzal n=ansible INFO| TASK [monitoring : UTILITY CONTAINER -> Utility Container Source Directory] ***************************************************************************************************************************************
+2025-09-28 11:27:40,731 p=6082 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:27:41,404 p=6082 u=uzzal n=ansible INFO| TASK [monitoring : UTILITY CONTAINER NETWORK -> Check if external Podman network exists] **************************************************************************************************************************
+2025-09-28 11:27:41,404 p=6082 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:27:41,425 p=6082 u=uzzal n=ansible INFO| TASK [monitoring : UTILITY CONTAINER NETWORK -> Print message if network does not exist] **************************************************************************************************************************
+2025-09-28 11:27:41,425 p=6082 u=uzzal n=ansible INFO| skipping: [cmvolutility02.banglalink.net]
+2025-09-28 11:27:42,072 p=6082 u=uzzal n=ansible INFO| TASK [monitoring : DEPLOY PROMETHEUS -> Synchronize folder to remote host] ****************************************************************************************************************************************
+2025-09-28 11:27:42,072 p=6082 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:27:46,355 p=6082 u=uzzal n=ansible INFO| TASK [monitoring : DEPLOY PROMETHEUS -> Pull images for prometheus Compose] ***************************************************************************************************************************************
+2025-09-28 11:27:46,356 p=6082 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:27:47,726 p=6082 u=uzzal n=ansible INFO| TASK [monitoring : DEPLOY PROMETHEUS -> Run Podman Compose in the project directory] ******************************************************************************************************************************
+2025-09-28 11:27:47,726 p=6082 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:27:48,224 p=6082 u=uzzal n=ansible INFO| TASK [monitoring : DEPLOY GRAFANA -> Synchronize Grafana to remote host] ******************************************************************************************************************************************
+2025-09-28 11:27:48,224 p=6082 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:27:48,984 p=6082 u=uzzal n=ansible INFO| TASK [monitoring : DEPLOY GRAFANA -> Run Grafana secrets script] **************************************************************************************************************************************************
+2025-09-28 11:27:48,986 p=6082 u=uzzal n=ansible INFO| fatal: [cmvolutility02.banglalink.net]: FAILED! => changed=true 
+  cmd:
+  - bash
+  - secrets.sh
+  delta: '0:00:00.154151'
+  end: '2025-09-28 11:27:51.120171'
+  msg: non-zero return code
+  rc: 125
+  start: '2025-09-28 11:27:50.966020'
+  stderr: |-
+    Error: gf_admin_password: secret name in use
+    Error: blk-ca: secret name in use
+    Error: blk-cert: secret name in use
+    Error: blk-key: secret name in use
+  stderr_lines: <omitted>
+  stdout: ''
+  stdout_lines: <omitted>
+2025-09-28 11:27:48,986 p=6082 u=uzzal n=ansible INFO| ...ignoring
+2025-09-28 11:27:53,406 p=6082 u=uzzal n=ansible INFO| TASK [monitoring : DEPLOY GRAFANA -> Pull images for Grafana Compose] *********************************************************************************************************************************************
+2025-09-28 11:27:53,407 p=6082 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:27:54,745 p=6082 u=uzzal n=ansible INFO| TASK [monitoring : DEPLOY GRAFANA -> Run Grafana  Compose] ********************************************************************************************************************************************************
+2025-09-28 11:27:54,745 p=6082 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:27:55,469 p=6082 u=uzzal n=ansible INFO| TASK [monitoring : DEPLOY LOKI -> Synchronize Loki to remote host] ************************************************************************************************************************************************
+2025-09-28 11:27:55,469 p=6082 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:27:59,714 p=6082 u=uzzal n=ansible INFO| TASK [monitoring : DEPLOY LOKI -> Pull images for Loki Compose] ***************************************************************************************************************************************************
+2025-09-28 11:27:59,715 p=6082 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:28:02,513 p=6082 u=uzzal n=ansible INFO| TASK [monitoring : DEPLOY LOKI -> Run Loki  Compose] **************************************************************************************************************************************************************
+2025-09-28 11:28:02,514 p=6082 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 11:28:02,523 p=6082 u=uzzal n=ansible INFO| PLAY RECAP ********************************************************************************************************************************************************************************************************
+2025-09-28 11:28:02,523 p=6082 u=uzzal n=ansible INFO| cmvolutility02.banglalink.net : ok=12   changed=12   unreachable=0    failed=0    skipped=1    rescued=0    ignored=1   
+2025-09-28 14:00:14,216 p=8342 u=uzzal n=ansible INFO| Reading ciphertext input from stdin
+2025-09-28 14:13:05,815 p=8533 u=uzzal n=ansible INFO| [DEPRECATION WARNING]: community.general.yaml has been deprecated. The plugin has been superseded by the the option `result_format=yaml` in callback plugin ansible.builtin.default from ansible-core 2.13 onwards. This feature will 
+be removed from community.general in version 12.0.0. Deprecation warnings can be disabled by setting deprecation_warnings=False in ansible.cfg.
+2025-09-28 14:13:05,823 p=8533 u=uzzal n=ansible INFO| PLAY [all] *****************************************************************************************************************************************************************************************************************************
+2025-09-28 14:13:05,828 p=8533 u=uzzal n=ansible INFO| TASK [Gathering Facts] *****************************************************************************************************************************************************************************************************************
+2025-09-28 14:13:07,357 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net]
+2025-09-28 14:13:07,421 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net]
+2025-09-28 14:13:07,436 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-09-28 14:13:07,451 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net]
+2025-09-28 14:13:07,495 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-09-28 14:13:08,829 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net]
+2025-09-28 14:13:08,836 p=8533 u=uzzal n=ansible INFO| TASK [Check current user with become] **************************************************************************************************************************************************************************************************
+2025-09-28 14:13:09,434 p=8533 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 14:13:09,447 p=8533 u=uzzal n=ansible INFO| changed: [cmvolutilitylb01.banglalink.net]
+2025-09-28 14:13:09,454 p=8533 u=uzzal n=ansible INFO| changed: [cmvolutility04.banglalink.net]
+2025-09-28 14:13:09,469 p=8533 u=uzzal n=ansible INFO| changed: [cmvolutility03.banglalink.net]
+2025-09-28 14:13:09,469 p=8533 u=uzzal n=ansible INFO| changed: [cmvolutility01.banglalink.net]
+2025-09-28 14:13:10,029 p=8533 u=uzzal n=ansible INFO| changed: [cmvolutilitylb02.banglalink.net]
+2025-09-28 14:13:10,040 p=8533 u=uzzal n=ansible INFO| TASK [Show user] ***********************************************************************************************************************************************************************************************************************
+2025-09-28 14:13:10,061 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net] => 
+  msg: User is root
+2025-09-28 14:13:10,070 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net] => 
+  msg: User is root
+2025-09-28 14:13:10,076 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net] => 
+  msg: User is root
+2025-09-28 14:13:10,082 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net] => 
+  msg: User is root
+2025-09-28 14:13:10,083 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net] => 
+  msg: User is root
+2025-09-28 14:13:10,090 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net] => 
+  msg: User is root
+2025-09-28 14:13:10,091 p=8533 u=uzzal n=ansible INFO| PLAY [Verify connectivity to all hosts] ************************************************************************************************************************************************************************************************
+2025-09-28 14:13:10,095 p=8533 u=uzzal n=ansible INFO| TASK [Gathering Facts] *****************************************************************************************************************************************************************************************************************
+2025-09-28 14:13:11,199 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net]
+2025-09-28 14:13:11,213 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-09-28 14:13:11,363 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-09-28 14:13:11,364 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net]
+2025-09-28 14:13:11,369 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net]
+2025-09-28 14:13:12,382 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net]
+2025-09-28 14:13:12,388 p=8533 u=uzzal n=ansible INFO| TASK [Ping all hosts] ******************************************************************************************************************************************************************************************************************
+2025-09-28 14:13:13,043 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net]
+2025-09-28 14:13:13,059 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net]
+2025-09-28 14:13:13,063 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-09-28 14:13:13,066 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net]
+2025-09-28 14:13:13,067 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-09-28 14:13:13,802 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net]
+2025-09-28 14:13:13,812 p=8533 u=uzzal n=ansible INFO| TASK [Check SSH connectivity] **********************************************************************************************************************************************************************************************************
+2025-09-28 14:13:14,351 p=8533 u=uzzal n=ansible INFO| changed: [cmvolutilitylb01.banglalink.net]
+2025-09-28 14:13:14,387 p=8533 u=uzzal n=ansible INFO| changed: [cmvolutility01.banglalink.net]
+2025-09-28 14:13:14,393 p=8533 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 14:13:14,393 p=8533 u=uzzal n=ansible INFO| changed: [cmvolutility04.banglalink.net]
+2025-09-28 14:13:14,473 p=8533 u=uzzal n=ansible INFO| changed: [cmvolutility03.banglalink.net]
+2025-09-28 14:13:14,925 p=8533 u=uzzal n=ansible INFO| changed: [cmvolutilitylb02.banglalink.net]
+2025-09-28 14:13:14,935 p=8533 u=uzzal n=ansible INFO| TASK [Show SSH result] *****************************************************************************************************************************************************************************************************************
+2025-09-28 14:13:14,956 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net] => 
+  msg: SSH to cmvolutility01.banglalink.net successful, logged in as root
+2025-09-28 14:13:14,963 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net] => 
+  msg: SSH to cmvolutility02.banglalink.net successful, logged in as root
+2025-09-28 14:13:14,970 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net] => 
+  msg: SSH to cmvolutility03.banglalink.net successful, logged in as root
+2025-09-28 14:13:14,977 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net] => 
+  msg: SSH to cmvolutility04.banglalink.net successful, logged in as root
+2025-09-28 14:13:14,978 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net] => 
+  msg: SSH to cmvolutilitylb01.banglalink.net successful, logged in as root
+2025-09-28 14:13:14,983 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net] => 
+  msg: SSH to cmvolutilitylb02.banglalink.net successful, logged in as root
+2025-09-28 14:13:14,985 p=8533 u=uzzal n=ansible INFO| PLAY [Test Internet connectivity with timeout] *****************************************************************************************************************************************************************************************
+2025-09-28 14:13:14,988 p=8533 u=uzzal n=ansible INFO| TASK [Check HTTP status of Google (skip if >5s)] ***************************************************************************************************************************************************************************************
+2025-09-28 14:13:16,107 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net]
+2025-09-28 14:13:16,117 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net]
+2025-09-28 14:13:16,131 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net]
+2025-09-28 14:13:16,173 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-09-28 14:13:16,249 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-09-28 14:13:17,326 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net]
+2025-09-28 14:13:17,337 p=8533 u=uzzal n=ansible INFO| TASK [Display HTTP status code] ********************************************************************************************************************************************************************************************************
+2025-09-28 14:13:17,365 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 14:13:17,372 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 14:13:17,398 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 14:13:17,399 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 14:13:17,403 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 14:13:17,408 p=8533 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 14:13:17,409 p=8533 u=uzzal n=ansible INFO| PLAY RECAP *****************************************************************************************************************************************************************************************************************************
+2025-09-28 14:13:17,409 p=8533 u=uzzal n=ansible INFO| cmvolutility01.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 14:13:17,409 p=8533 u=uzzal n=ansible INFO| cmvolutility02.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 14:13:17,409 p=8533 u=uzzal n=ansible INFO| cmvolutility03.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 14:13:17,409 p=8533 u=uzzal n=ansible INFO| cmvolutility04.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 14:13:17,409 p=8533 u=uzzal n=ansible INFO| cmvolutilitylb01.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 14:13:17,409 p=8533 u=uzzal n=ansible INFO| cmvolutilitylb02.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 14:36:30,387 p=9138 u=uzzal n=ansible INFO| [DEPRECATION WARNING]: community.general.yaml has been deprecated. The plugin has been superseded by the the option `result_format=yaml` in callback plugin ansible.builtin.default from ansible-core 2.13 onwards. This feature will be removed from community.general 
+in version 12.0.0. Deprecation warnings can be disabled by setting deprecation_warnings=False in ansible.cfg.
+2025-09-28 14:36:30,395 p=9138 u=uzzal n=ansible INFO| PLAY [CICD -> Install & Configure Jenkins] ******************************************************************************************************************************************************************************************************************************
+2025-09-28 14:36:30,529 p=9138 u=uzzal n=ansible INFO| TASK [cicd : UTILITY CONTAINER -> Utility Container Source Directory] ***************************************************************************************************************************************************************************************************
+2025-09-28 14:36:30,530 p=9138 u=uzzal n=ansible INFO| fatal: [cmvolutility04.banglalink.net]: UNREACHABLE! => changed=false 
+  msg: |-
+    Failed to connect to the host via ssh: Authorized users only. All activity may be monitored and reported.
+  
+    +--------------------------------------------------------------------------------------+
+    | THIS SYSTEM AND ALL SOFTWARE INSTALLED, CONFIGURED AND RUNNING BELONGS TO BANGLALINK |
+    | SYSTEM IS MAINTAINED BY BANGLALINK PLATFORM SERVICE TEAM                                         |
+    | ALL YOUR ACTIONS IN THE SYSTEM ARE BEING ACTIVELY MONITORED.                         |
+    +--------------------------------------------------------------------------------------+
+    blkadmin@172.19.1.154: Permission denied (publickey,gssapi-keyex,gssapi-with-mic,password).
+  unreachable: true
+2025-09-28 14:36:30,531 p=9138 u=uzzal n=ansible INFO| NO MORE HOSTS LEFT ******************************************************************************************************************************************************************************************************************************************************
+2025-09-28 14:36:30,531 p=9138 u=uzzal n=ansible INFO| PLAY RECAP **************************************************************************************************************************************************************************************************************************************************************
+2025-09-28 14:36:30,531 p=9138 u=uzzal n=ansible INFO| cmvolutility04.banglalink.net : ok=0    changed=0    unreachable=1    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 14:36:33,179 p=9143 u=uzzal n=ansible INFO| [DEPRECATION WARNING]: community.general.yaml has been deprecated. The plugin has been superseded by the the option `result_format=yaml` in callback plugin ansible.builtin.default from ansible-core 2.13 onwards. This feature will be removed from community.general 
+in version 12.0.0. Deprecation warnings can be disabled by setting deprecation_warnings=False in ansible.cfg.
+2025-09-28 14:36:33,184 p=9143 u=uzzal n=ansible INFO| PLAY [all] **************************************************************************************************************************************************************************************************************************************************************
+2025-09-28 14:36:33,188 p=9143 u=uzzal n=ansible INFO| TASK [Gathering Facts] **************************************************************************************************************************************************************************************************************************************************
+2025-09-28 14:36:34,946 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net]
+2025-09-28 14:36:34,982 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-09-28 14:36:34,993 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net]
+2025-09-28 14:36:35,008 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-09-28 14:36:35,047 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net]
+2025-09-28 14:36:36,300 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net]
+2025-09-28 14:36:36,307 p=9143 u=uzzal n=ansible INFO| TASK [Check current user with become] ***********************************************************************************************************************************************************************************************************************************
+2025-09-28 14:36:36,878 p=9143 u=uzzal n=ansible INFO| changed: [cmvolutilitylb01.banglalink.net]
+2025-09-28 14:36:36,892 p=9143 u=uzzal n=ansible INFO| changed: [cmvolutility01.banglalink.net]
+2025-09-28 14:36:36,901 p=9143 u=uzzal n=ansible INFO| changed: [cmvolutility03.banglalink.net]
+2025-09-28 14:36:36,932 p=9143 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 14:36:36,996 p=9143 u=uzzal n=ansible INFO| changed: [cmvolutility04.banglalink.net]
+2025-09-28 14:36:37,359 p=9143 u=uzzal n=ansible INFO| changed: [cmvolutilitylb02.banglalink.net]
+2025-09-28 14:36:37,370 p=9143 u=uzzal n=ansible INFO| TASK [Show user] ********************************************************************************************************************************************************************************************************************************************************
+2025-09-28 14:36:37,389 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net] => 
+  msg: User is root
+2025-09-28 14:36:37,397 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net] => 
+  msg: User is root
+2025-09-28 14:36:37,406 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net] => 
+  msg: User is root
+2025-09-28 14:36:37,411 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net] => 
+  msg: User is root
+2025-09-28 14:36:37,413 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net] => 
+  msg: User is root
+2025-09-28 14:36:37,418 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net] => 
+  msg: User is root
+2025-09-28 14:36:37,419 p=9143 u=uzzal n=ansible INFO| PLAY [Verify connectivity to all hosts] *********************************************************************************************************************************************************************************************************************************
+2025-09-28 14:36:37,423 p=9143 u=uzzal n=ansible INFO| TASK [Gathering Facts] **************************************************************************************************************************************************************************************************************************************************
+2025-09-28 14:36:38,635 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net]
+2025-09-28 14:36:38,684 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net]
+2025-09-28 14:36:38,689 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-09-28 14:36:38,708 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-09-28 14:36:38,724 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net]
+2025-09-28 14:36:39,684 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net]
+2025-09-28 14:36:39,690 p=9143 u=uzzal n=ansible INFO| TASK [Ping all hosts] ***************************************************************************************************************************************************************************************************************************************************
+2025-09-28 14:36:40,345 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net]
+2025-09-28 14:36:40,348 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-09-28 14:36:40,348 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net]
+2025-09-28 14:36:40,348 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-09-28 14:36:40,359 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net]
+2025-09-28 14:36:40,872 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net]
+2025-09-28 14:36:40,883 p=9143 u=uzzal n=ansible INFO| TASK [Check SSH connectivity] *******************************************************************************************************************************************************************************************************************************************
+2025-09-28 14:36:41,467 p=9143 u=uzzal n=ansible INFO| changed: [cmvolutilitylb01.banglalink.net]
+2025-09-28 14:36:41,496 p=9143 u=uzzal n=ansible INFO| changed: [cmvolutility03.banglalink.net]
+2025-09-28 14:36:41,520 p=9143 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-09-28 14:36:41,539 p=9143 u=uzzal n=ansible INFO| changed: [cmvolutility04.banglalink.net]
+2025-09-28 14:36:41,578 p=9143 u=uzzal n=ansible INFO| changed: [cmvolutility01.banglalink.net]
+2025-09-28 14:36:42,014 p=9143 u=uzzal n=ansible INFO| changed: [cmvolutilitylb02.banglalink.net]
+2025-09-28 14:36:42,029 p=9143 u=uzzal n=ansible INFO| TASK [Show SSH result] **************************************************************************************************************************************************************************************************************************************************
+2025-09-28 14:36:42,048 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net] => 
+  msg: SSH to cmvolutility01.banglalink.net successful, logged in as root
+2025-09-28 14:36:42,056 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net] => 
+  msg: SSH to cmvolutility02.banglalink.net successful, logged in as root
+2025-09-28 14:36:42,062 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net] => 
+  msg: SSH to cmvolutility03.banglalink.net successful, logged in as root
+2025-09-28 14:36:42,071 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net] => 
+  msg: SSH to cmvolutility04.banglalink.net successful, logged in as root
+2025-09-28 14:36:42,071 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net] => 
+  msg: SSH to cmvolutilitylb01.banglalink.net successful, logged in as root
+2025-09-28 14:36:42,076 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net] => 
+  msg: SSH to cmvolutilitylb02.banglalink.net successful, logged in as root
+2025-09-28 14:36:42,078 p=9143 u=uzzal n=ansible INFO| PLAY [Test Internet connectivity with timeout] **************************************************************************************************************************************************************************************************************************
+2025-09-28 14:36:42,082 p=9143 u=uzzal n=ansible INFO| TASK [Check HTTP status of Google (skip if >5s)] ************************************************************************************************************************************************************************************************************************
+2025-09-28 14:36:43,195 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-09-28 14:36:43,252 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net]
+2025-09-28 14:36:43,252 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net]
+2025-09-28 14:36:43,252 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net]
+2025-09-28 14:36:43,339 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-09-28 14:36:44,333 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net]
+2025-09-28 14:36:44,343 p=9143 u=uzzal n=ansible INFO| TASK [Display HTTP status code] *****************************************************************************************************************************************************************************************************************************************
+2025-09-28 14:36:44,365 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 14:36:44,373 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 14:36:44,380 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 14:36:44,388 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 14:36:44,391 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 14:36:44,396 p=9143 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-09-28 14:36:44,397 p=9143 u=uzzal n=ansible INFO| PLAY RECAP **************************************************************************************************************************************************************************************************************************************************************
+2025-09-28 14:36:44,397 p=9143 u=uzzal n=ansible INFO| cmvolutility01.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 14:36:44,397 p=9143 u=uzzal n=ansible INFO| cmvolutility02.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 14:36:44,397 p=9143 u=uzzal n=ansible INFO| cmvolutility03.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 14:36:44,397 p=9143 u=uzzal n=ansible INFO| cmvolutility04.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 14:36:44,397 p=9143 u=uzzal n=ansible INFO| cmvolutilitylb01.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 14:36:44,397 p=9143 u=uzzal n=ansible INFO| cmvolutilitylb02.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-09-28 14:36:49,422 p=9472 u=uzzal n=ansible INFO| [DEPRECATION WARNING]: community.general.yaml has been deprecated. The plugin has been superseded by the the option `result_format=yaml` in callback plugin ansible.builtin.default from ansible-core 2.13 onwards. This feature will be removed from community.general 
+in version 12.0.0. Deprecation warnings can be disabled by setting deprecation_warnings=False in ansible.cfg.
+2025-09-28 14:36:49,428 p=9472 u=uzzal n=ansible INFO| PLAY [CICD -> Install & Configure Jenkins] ******************************************************************************************************************************************************************************************************************************
+2025-09-28 14:36:50,081 p=9472 u=uzzal n=ansible INFO| TASK [cicd : UTILITY CONTAINER -> Utility Container Source Directory] ***************************************************************************************************************************************************************************************************
+2025-09-28 14:36:50,082 p=9472 u=uzzal n=ansible INFO| changed: [cmvolutility04.banglalink.net]
+2025-09-28 14:36:50,711 p=9472 u=uzzal n=ansible INFO| TASK [cicd : UTILITY CONTAINER NETWORK -> Check if external Podman network exists] **************************************************************************************************************************************************************************************
+2025-09-28 14:36:50,712 p=9472 u=uzzal n=ansible INFO| changed: [cmvolutility04.banglalink.net]
+2025-09-28 14:36:50,727 p=9472 u=uzzal n=ansible INFO| TASK [cicd : UTILITY CONTAINER NETWORK -> Print message if network does not exist] **************************************************************************************************************************************************************************************
+2025-09-28 14:36:50,728 p=9472 u=uzzal n=ansible INFO| skipping: [cmvolutility04.banglalink.net]
+2025-09-28 14:36:51,269 p=9472 u=uzzal n=ansible INFO| TASK [cicd : DEPLOY JENKINS -> Synchronize folder to remote host] *******************************************************************************************************************************************************************************************************
+2025-09-28 14:36:51,269 p=9472 u=uzzal n=ansible INFO| changed: [cmvolutility04.banglalink.net]
+2025-09-28 14:36:51,912 p=9472 u=uzzal n=ansible INFO| TASK [cicd : DEPLOY JENKINS -> Run Jenkins secrets script] **************************************************************************************************************************************************************************************************************
+2025-09-28 14:36:51,913 p=9472 u=uzzal n=ansible INFO| fatal: [cmvolutility04.banglalink.net]: FAILED! => changed=true 
+  cmd:
+  - bash
+  - secrets.sh
+  delta: '0:00:00.076488'
+  end: '2025-09-28 14:36:54.508655'
+  msg: non-zero return code
+  rc: 125
+  start: '2025-09-28 14:36:54.432167'
+  stderr: |-
+    Error: jenkins_admin_password: secret name in use
+    Error: jenkins-keystore: secret name in use
+    Error: jks_store_password: secret name in use
+  stderr_lines: <omitted>
+  stdout: ''
+  stdout_lines: <omitted>
+2025-09-28 14:36:51,913 p=9472 u=uzzal n=ansible INFO| ...ignoring
+2025-09-28 14:37:03,619 p=9472 u=uzzal n=ansible INFO| TASK [cicd : DEPLOY JENKINS -> Pull images for Jenkins Compose] *********************************************************************************************************************************************************************************************************
+2025-09-28 14:37:03,619 p=9472 u=uzzal n=ansible INFO| changed: [cmvolutility04.banglalink.net]
+2025-09-28 14:37:06,376 p=9472 u=uzzal n=ansible INFO| TASK [cicd : DEPLOY JENKINS -> Run Podman Compose in the project directory] *********************************************************************************************************************************************************************************************
+2025-09-28 14:37:06,377 p=9472 u=uzzal n=ansible INFO| changed: [cmvolutility04.banglalink.net]
+2025-09-28 14:37:06,388 p=9472 u=uzzal n=ansible INFO| PLAY RECAP **************************************************************************************************************************************************************************************************************************************************************
+2025-09-28 14:37:06,389 p=9472 u=uzzal n=ansible INFO| cmvolutility04.banglalink.net : ok=6    changed=6    unreachable=0    failed=0    skipped=1    rescued=0    ignored=1   

@@ -26,3 +26,8 @@ Kubernetes CLuster Deploy without Kube-Proxy
                  --skip-phases=addon/kube-proxy \
                  --ignore-preflight-errors=all \
                  --v=5
+
+
+Encrypt Vault Password
+---
+    ansible-vault encrypt_string 'mypassword' --name 'vault_harbor_password'
