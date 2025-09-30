@@ -21,11 +21,11 @@
   kubernetes.core.k8s:
     api_version: v1
     kind: Namespace
-    name: "{{ ns_item }}"
+    name: "{{ ns }}"
     state: present
-  loop: "{{ rbac_users | selectattr('group','in',['read-write','read-only']) | map(attribute='namespace') | unique | list }}"
+  loop: "{{ rbac_users | selectattr('group','in',['read-write','read-only']) | map(attribute='ns') | unique | list }}"
   loop_control:
-    loop_var: ns_item
+    loop_var: ns
   tags:
     - rbac
     - namespace
@@ -39,11 +39,11 @@
   kubernetes.core.k8s:
     state: present
     definition: "{{ lookup('template', 'role-readwrite.yml.j2') }}"
-  loop: "{{ rbac_users | selectattr('group','equalto','read-write') | map(attribute='namespace') | unique | list }}"
+  loop: "{{ rbac_users | selectattr('group','equalto','read-write') | map(attribute='ns') | unique | list }}"
   loop_control:
-    loop_var: ns_name
-  vars:
-    namespace: "{{ ns_name }}"
+    loop_var: ns
+#  vars:
+#    namespace: "{{ ns_name }}"
   tags:
     - rbac
     - roles
@@ -53,11 +53,11 @@
   kubernetes.core.k8s:
     state: present
     definition: "{{ lookup('template', 'role-readonly.yml.j2') }}"
-  loop: "{{ rbac_users | selectattr('group','equalto','read-only') | map(attribute='namespace') | unique | list }}"
+  loop: "{{ rbac_users | selectattr('group','equalto','read-only') | map(attribute='ns') | unique | list }}"
   loop_control:
-    loop_var: ns_name
-  vars:
-    namespace: "{{ ns_name }}"
+    loop_var: ns
+#  vars:
+#    namespace: "{{ ns }}"
   tags:
     - rbac
     - roles
@@ -222,7 +222,7 @@
   ansible.builtin.command: >
     /usr/local/bin/kubectl config set-context {{ item.user }}-context
     --cluster={{ cluster_name }}
-    --namespace={{ item.namespace }}
+    --namespace={{ item.ns }}
     --user={{ item.user }}
     --kubeconfig={{ kubeconfig_dir }}/{{ item.user }}/{{ item.user }}.conf
   loop: "{{ rbac_users }}"

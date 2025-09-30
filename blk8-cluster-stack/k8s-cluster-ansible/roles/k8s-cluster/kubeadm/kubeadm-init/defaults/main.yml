@@ -20,9 +20,12 @@ advertiseAddress: "{{ hostvars[inventory_hostname]['ansible_' + kube_cluster_int
 
 
 # IDP [keycloak] Configure
-oidc_issuer: https://blidp.banglalink.net:8443/realms/blk8s-infra
-oidc_client_id: blk8s-kubernetes
+oidc_issuer: https://cmk8skclock.banglalink.net:8443/realms/banglalink-k8s
+oidc_client_id: k8s-dev-client
 oidc_ca_cert: keycloak-ca.crt
+
+
+
 
 # Extra Arguments and OIDC Config
 kube_apiserver_extra_args:

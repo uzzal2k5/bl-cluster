@@ -1,0 +1,111 @@
+##########################################################
+# Ensure namespaces exist
+##########################################################
+- name: Keycloak RBAC CONFIG -> Ensure all namespaces exist (for namespaced roles)
+  kubernetes.core.k8s:
+    api_version: v1
+    kind: Namespace
+    name: "{{ ns }}"
+    state: present
+  loop: "{{ rbac_users | selectattr('group','in',['k8s-read-write','k8s-read-only']) | map(attribute='ns') | unique | list }}"
+  loop_control:
+    loop_var: ns
+  tags:
+    - keycloak-rbac
+    - namespace
+    - always
+
+
+##########################################################
+# Ensure roles exist per namespace
+##########################################################
+- name: Keycloak RBAC CONFIG -> Ensure read-write roles exist per namespace
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'role-read-write.yml.j2') }}"
+  loop: "{{ rbac_users | selectattr('group','equalto','k8s-read-write') | map(attribute='ns') | unique | list }}"
+  loop_control:
+    loop_var: ns
+  tags:
+    - kyecloak-rbac
+    - roles
+    - read-write
+
+- name: Keycloak RBAC CONFIG -> Ensure read-only roles exist per namespace
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'role-read-only.yml.j2') }}"
+  loop: "{{ rbac_users | selectattr('group','equalto','k8s-read-only') | map(attribute='ns') | unique | list }}"
+  loop_control:
+    loop_var: ns
+  tags:
+    - kyecloak-rbac
+    - roles
+    - read-only
+
+
+
+##########################################################
+# Bind users dynamically to namespace roles
+##########################################################
+- name: Keycloak RBAC CONFIG -> Ensure read-write bindings exist
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'rolebinding-read-write.yml.j2', vars={'item': item}) }}"
+  loop: "{{ rbac_users | selectattr('group','equalto','k8s-read-write') | list }}"
+  loop_control:
+    loop_var: item
+  tags:
+    - kyecloak-rbac
+    - binding
+    - read-write
+
+- name: Keycloak RBAC CONFIG -> Ensure read-only bindings exist
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'rolebinding-read-only.yml.j2', vars={'item': item}) }}"
+  loop: "{{ rbac_users | selectattr('group', 'equalto', 'k8s-read-only') | list }}"
+  loop_control:
+    loop_var: item
+  tags:
+    - keycloak-rbac
+    - binding
+    - read-only
+
+
+##########################################################
+# Bind cluster-admin users
+##########################################################
+- name: Check if cluster-admin ClusterRoleBinding exists
+  kubernetes.core.k8s_info:
+    kind: ClusterRoleBinding
+    name: cluster-admin-binding
+  register: cluster_admin_crb
+  ignore_errors: yes
+  tags:
+    - keycloak-rbac
+    - cluster-admin
+    - binding
+
+- name: Ensure cluster-admin bindings exist
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'k8s-cluster-admin-binding.yml.j2') }}"
+  when:
+    - keycloak_rbac_enable_cluster_admin | bool
+    - cluster_admin_crb.resources | length == 0
+  tags:
+    - keycloak-rbac
+    - cluster-admin
+    - binding
+
+
+
+
+
+
+
+
+
+
+

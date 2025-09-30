@@ -2,20 +2,20 @@
   gather_facts: yes
 
   roles:
-    - role: rbac
+    - role: rbac/k8s-native
       vars:
         # Namespace-based user-role assignments
         # Groups: read-write, read-only
         rbac_users:
           - user: tahmid
             group: read-write
-            namespace: dev
+            ns: dev
           - user: mahmud
             group: read-only
-            namespace: dev
+            ns: dev
           - user: auditor
             group: read-only
-            namespace: kube-system
+            ns: kube-system
 
         # Cluster-admin settings (cluster-wide)
         rbac_enable_cluster_admin: true

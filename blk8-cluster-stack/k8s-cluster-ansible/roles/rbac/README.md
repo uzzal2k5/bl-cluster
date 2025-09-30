@@ -41,3 +41,8 @@ ansible-playbook rbac.yml --skip-tags kubeconfig,pki
 
 # Only create cluster-admin bindings
 ansible-playbook rbac.yml --tags cluster-admin
+
+OIDC LOGIN
+---
+
+kubectl oidc-login setup --oidc-issuer-url=https://cmk8skclock.banglalink.net:8443/realms/banglalink-k8s --oidc-client-id=k8s-dev-client
