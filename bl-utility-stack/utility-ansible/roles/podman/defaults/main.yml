@@ -29,8 +29,8 @@ podman_config_dir: "/etc/containers"
 podman_storage_file: "/etc/containers/storage.conf"
 
 # Storage config
-podman_containers_graphroot: /app/lib/containers
-podman_containers_runroot: /app/run/containers
+podman_containers_graphroot: "/app/{{ inventory_hostname }}/lib/containers"
+podman_containers_runroot: "/app/{{ inventory_hostname }}/run/containers"
 # Secret
 #podman_secret_name: portainer_admin_password
 #podman_secret_name: /run/secrets/portainer_admin_password
@@ -43,7 +43,7 @@ portainer_admin_password: "PortainerAdmin!@#"
 
 # Portainer settings
 portainer_data_dir: "/opt/portainer/data"
-portainer_image: "portainer/portainer-ce:2.33.1"
+portainer_image: "portainer/portainer-ce:2.33.2"
 portainer_hostname: cmk8sportainer.banglalink.net
 
 # SSL settings

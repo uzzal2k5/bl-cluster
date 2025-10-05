@@ -53,14 +53,23 @@
   notify: Restart Podman
 
 # Configure Podman storage
-- name: PODMAN ->  Deploy storage configuration
-  ansible.builtin.copy:
-    src: podman-storage.conf
+- name: Deploy Podman storage config
+  template:
+    src: podman-storage.conf.j2
     dest: "{{ podman_storage_file }}"
     owner: root
     group: root
     mode: '0644'
   notify: Restart Podman
+
+#- name: PODMAN ->  Deploy storage configuration
+#  ansible.builtin.copy:
+#    src: podman-storage.conf
+#    dest: "{{ podman_storage_file }}"
+#    owner: root
+#    group: root
+#    mode: '0644'
+#  notify: Restart Podman
 
 # Enable IP forwarding
 - name: PODMAN ->  Enable IP forwarding
@@ -218,12 +227,19 @@
     state: present
   delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
 
+- name: Ensure old Portainer container is removed
+  containers.podman.podman_container:
+    name: portainer
+    state: absent
+  ignore_errors: true
+
 - name: PORTAINER -> Run Portainer container with HTTP  HTTPS and redirect
   containers.podman.podman_container:
     name: portainer
     image: "{{ portainer_image }}"
     state: started
     hostname: "{{ portainer_hostname }}"
+    recreate: yes
     ports:
       - "9443:9443"
     volumes:
@@ -236,7 +252,7 @@
     command: >
       --tlscert /certs/portainer.crt 
       --tlskey /certs/portainer.key
-    restart_policy: unless-stopped
+    restart_policy: always
   delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
   ignore_errors: true
   tags:
