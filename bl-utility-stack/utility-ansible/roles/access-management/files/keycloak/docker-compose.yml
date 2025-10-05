@@ -30,6 +30,7 @@ services:
     container_name: keycloak
     hostname: ${kc_hostname}
     restart: unless-stopped
+    pull_policy: always
     env_file:
       - .env
     environment:
