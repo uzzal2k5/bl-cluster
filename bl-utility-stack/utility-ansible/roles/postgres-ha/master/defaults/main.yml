@@ -1,0 +1,3 @@
+replication_host: "{{ hostvars[groups['utility_pg_replica'][0]].ansible_host }}"
+
+

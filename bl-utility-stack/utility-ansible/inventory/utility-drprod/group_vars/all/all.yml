@@ -1,0 +1,17 @@
+# Required Host Environment Presets
+ansible_python_interpreter: /usr/bin/python3.9
+# Timezone
+timezone: Asia/Dhaka
+
+utility_src_dir: /opt/utility-container
+
+postgres_version: "15"
+postgres_user: "postgres"
+#postgres_password: "QsFWRV025tjHM@sT3r"
+pgdata: "/var/lib/postgresql/data"
+pg_port: 5432
+external_net: "external_net"
+# Replica Credentials
+repl_user: "repl_user"
+#repl_password: "replpass"
+#repl_password: "QsFR3pl1RV025tjHM@sT3r"

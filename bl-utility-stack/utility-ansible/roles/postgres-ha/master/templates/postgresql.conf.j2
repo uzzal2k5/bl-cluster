@@ -1,0 +1,10 @@
+# Basic PostgreSQL configuration
+listen_addresses = '*'
+port = {{ pg_port }}
+wal_level = replica
+max_wal_senders = 10
+wal_keep_size = 64
+archive_mode = on
+archive_command = 'cd .'
+hot_standby = on
+

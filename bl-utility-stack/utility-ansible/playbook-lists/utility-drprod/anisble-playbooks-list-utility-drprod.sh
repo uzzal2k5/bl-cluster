@@ -23,3 +23,9 @@ ansible-playbook -i inventory/utility-drprod/hosts.yml playbooks/00-deploy-jenki
 ansible-playbook -i inventory/utility-drprod/hosts.yml playbooks/00-deploy-gitea.yml
 #--------------SETUP UTILITY SERVER---------------
 ansible-playbook -i inventory/utility-drprod/hosts.yml playbooks/setup-utility-stack.yml
+
+
+
+#PGSQL----------
+ansible-playbook -i inventory/utility-drprod/hosts.yml playbooks/postgres-ha/00-pg-master.yml
+ansible-playbook -i inventory/utility-drprod/hosts.yml playbooks/postgres-ha/00-pg-replica.yml

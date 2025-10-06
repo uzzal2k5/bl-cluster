@@ -1,20 +1,30 @@
 # -------------------------
 # Handlers
 # -------------------------
-- name: Reload systemd
-  ansible.builtin.systemd:
-    daemon_reload: yes
-
-- name: Enable & start Portainer service
-  ansible.builtin.systemd:
-    name: "{{ portainer_systemd.service_name }}"
-    enabled: yes
-    state: started
-
 - name: Restart Podman
   ansible.builtin.systemd:
     name: podman.socket
     enabled: yes
     state: restarted
+  become: yes
+  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
+  tags:
+    - deploy-portainer
 
+- name: Reload systemd
+  ansible.builtin.systemd:
+    daemon_reload: yes
+  become: yes
+  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
+  tags:
+    - deploy-portainer
 
+- name: Enable & start Portainer service
+  ansible.builtin.systemd:
+    name: "{{ portainer_systemd.service_name }}"
+    enabled: true
+    state: started
+  become: yes
+  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
+  tags:
+    - deploy-portainer

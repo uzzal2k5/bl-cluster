@@ -2,7 +2,7 @@
   hosts: utility_podman_srv:utility_portainer_srv
   become: true
   gather_facts: yes
-  strategy: free
+  strategy: linear
   vars_files:
     - ../group_vars/all/main.yml
 

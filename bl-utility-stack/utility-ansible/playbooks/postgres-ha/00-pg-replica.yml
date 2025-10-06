@@ -1,0 +1,12 @@
+- name: Install & Configure PostgreSQL Replica
+  hosts: utility_pg_replica
+  become: yes
+  gather_facts: no
+  strategy: linear
+  vars_files:
+    - ../group_vars/all/main.yml
+
+  roles:
+    - role: postgres-ha/replica
+
+

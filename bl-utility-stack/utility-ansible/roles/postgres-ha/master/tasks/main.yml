@@ -1,0 +1,92 @@
+#-----------------------------------------------
+# PREPARE SERVER
+#-----------------------------------------------
+- name: PG MASTER -> Utility Container Source Directory
+  ansible.builtin.file:
+    path: "{{ utility_src_dir }}/pg-master"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+    recurse: yes
+  tags:
+    - deploy-pg-master
+
+- name: PG MASTER -> Check if external Podman network exists
+  ansible.builtin.command: "podman network inspect {{ external_net }}"
+  register: podman_network_check
+  ignore_errors: true
+  tags:
+    - deploy-pg-master
+
+- name: PG MASTER -> Print message if network does not exist
+  ansible.builtin.debug:
+    msg: "Podman network '{{ external_net }}' does not exist. You may need to create it."
+  when: podman_network_check.rc != 0
+  tags:
+    - deploy-pg-master
+
+#-----------------------------------------------
+# PG MASTER SERVER
+#-----------------------------------------------
+- name: PG MASTER -> Create Podman volume for master
+  containers.podman.podman_volume:
+    name: pg_primary_data
+  tags:
+    - deploy-pg-master
+
+- name: Render postgresql.conf template to host
+  template:
+    src: postgresql.conf.j2
+    dest: "{{ utility_src_dir }}/pg-master/postgresql.conf"
+    owner: 999
+    group: 999
+    mode: '0644'
+
+- name: PG MASTER -> Render pg_hba.conf template to host
+  template:
+    src: pg_hba.conf.j2
+    dest: "{{ utility_src_dir }}/pg-master/pg_hba.conf"
+    owner: 999
+    group: 999
+    mode: '0644'
+
+- name: PG MASTER -> Render init_db.sh template to host
+  template:
+    src: init_db.sh.j2
+    dest: "{{ utility_src_dir }}/pg-master/init_db.sh"
+    owner: 999
+    group: 999
+    mode: '0755'
+
+
+- name: PG MASTER -> Run PostgreSQL master container
+  containers.podman.podman_container:
+    name: pg-primary
+    image: "postgres:{{ postgres_version }}"
+    state: started
+    restart_policy: always
+    env:
+      POSTGRES_USER: "{{ postgres_user }}"
+      POSTGRES_PASSWORD: "{{ postgres_password }}"
+      PGDATA: "{{ pgdata }}"
+    volumes:
+      - "pg_primary_data:{{ pgdata }}"
+      - "{{ utility_src_dir }}/pg-master/postgresql.conf:/etc/postgresql/postgresql.conf:Z"
+      - "{{ utility_src_dir }}/pg-master/pg_hba.conf:/etc/postgresql/pg_hba.conf:Z"
+      - "{{ utility_src_dir }}/pg-master/init_db.sh:/docker-entrypoint-initdb.d/init_db.sh:Z"
+    ports:
+      - "{{ pg_port }}:5432"
+    network:
+      - "{{ external_net }}"
+  tags:
+    - deploy-pg-master
+
+- name: PG MASTER -> Wait for PostgreSQL master to be ready
+  wait_for:
+    host: "{{ ansible_host }}"
+    port: "{{ pg_port }}"
+    delay: 5
+    timeout: 60
+  tags:
+    - deploy-pg-master
