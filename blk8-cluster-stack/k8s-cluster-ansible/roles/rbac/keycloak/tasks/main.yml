@@ -23,9 +23,7 @@
   kubernetes.core.k8s:
     state: present
     definition: "{{ lookup('template', 'role-read-write.yml.j2') }}"
-  loop: "{{ rbac_users | selectattr('group','equalto','k8s-read-write') | map(attribute='ns') | unique | list }}"
-  loop_control:
-    loop_var: ns
+  loop: "{{ rbac_users | selectattr('group','equalto','k8s-read-write') | list }}"
   tags:
     - kyecloak-rbac
     - roles
@@ -35,9 +33,7 @@
   kubernetes.core.k8s:
     state: present
     definition: "{{ lookup('template', 'role-read-only.yml.j2') }}"
-  loop: "{{ rbac_users | selectattr('group','equalto','k8s-read-only') | map(attribute='ns') | unique | list }}"
-  loop_control:
-    loop_var: ns
+  loop: "{{ rbac_users | selectattr('group','equalto','k8s-read-only') | list }}"
   tags:
     - kyecloak-rbac
     - roles
@@ -51,7 +47,7 @@
 - name: Keycloak RBAC CONFIG -> Ensure read-write bindings exist
   kubernetes.core.k8s:
     state: present
-    definition: "{{ lookup('template', 'rolebinding-read-write.yml.j2', vars={'item': item}) }}"
+    definition: "{{ lookup('template', 'rolebinding.yml.j2', vars={'item': item}) }}"
   loop: "{{ rbac_users | selectattr('group','equalto','k8s-read-write') | list }}"
   loop_control:
     loop_var: item
@@ -63,7 +59,7 @@
 - name: Keycloak RBAC CONFIG -> Ensure read-only bindings exist
   kubernetes.core.k8s:
     state: present
-    definition: "{{ lookup('template', 'rolebinding-read-only.yml.j2', vars={'item': item}) }}"
+    definition: "{{ lookup('template', 'rolebinding.yml.j2', vars={'item': item}) }}"
   loop: "{{ rbac_users | selectattr('group', 'equalto', 'k8s-read-only') | list }}"
   loop_control:
     loop_var: item
