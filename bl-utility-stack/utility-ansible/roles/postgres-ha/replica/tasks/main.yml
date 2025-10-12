@@ -35,40 +35,16 @@
   tags:
     - deploy-pg-replica
 
-- name: PG REPLICA -> Copy replica Recovery Scripts
+- name: PG REPLICA -> Copy replica Init Replica Scripts
   template:
-    src: recovery.conf.j2
-    dest: "{{ utility_src_dir }}/pg-replica/recovery.conf"
+    src: init_replica.sh.j2
+    dest: "{{ utility_src_dir }}/pg-replica/init_replica.sh"
     owner: 999
     group: 999
     mode: '0644'
   tags:
     - deploy-pg-replica
-#
-#- name: PG REPLICA -> Run PostgreSQL replica container
-#  containers.podman.podman_container:
-#    name: pg-replica
-#    image: "postgres:{{ postgres_version }}"
-#    state: started
-#    restart_policy: always
-#    env:
-#      POSTGRES_USER: "{{ postgres_user }}"
-#      POSTGRES_PASSWORD: "{{ postgres_password }}"
-#      PGDATA: "{{ pgdata }}"
-#      REPLICATE_FROM: "{{ replicate_from }}"
-#      REPLICATE_USER: "{{ repl_user }}"
-#      REPLICATE_PASSWORD: "{{ repl_password }}"
-#    command: docker-entrypoint.sh postgres
-#    volumes:
-#      - "pg_replica_data:{{ pgdata }}"
-#      - "{{ utility_src_dir }}/pg-replica/init_replica.sh:/docker-entrypoint-initdb.d/init_replica.sh:Z"
-#    ports:
-#      - "{{ pg_port }}:5432"
-#    detach: true
-#    network:
-#      - "{{ external_net }}"
-#  tags:
-#    - deploy-pg-replica
+
 
 - name: Create Podman volume for replica
   containers.podman.podman_volume:
@@ -89,7 +65,7 @@
       REPLICATE_PASSWORD: "{{ repl_password }}"
     volumes:
       - "pg_replica_data:{{ pgdata }}"
-      - "{{ utility_src_dir }}/pg-replica/recovery.conf:/var/lib/postgresql/data/recovery.conf:Z"
+      - "{{ utility_src_dir }}/pg-replica/init_replica.sh:/docker-entrypoint-initdb.d/init_replica.sh:Z"
     publish:
       - "{{ pg_port }}:5432"
     detach: true

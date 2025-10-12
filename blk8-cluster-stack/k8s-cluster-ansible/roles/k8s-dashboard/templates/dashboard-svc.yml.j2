@@ -1,0 +1,17 @@
+kind: Service
+apiVersion: v1
+metadata:
+  labels:
+    k8s-app: "{{ ns }}-dashboard"
+  name: "{{ ns }}-dashboard-svc"
+  namespace: "{{ ns }}"
+spec:
+  type: NodePort
+  ports:
+    - port: 443
+      targetPort: 8443
+      protocol: TCP
+      nodePort: {{ dashboard_node_port }}
+  selector:
+    k8s-app: "{{ ns }}-dashboard"
+

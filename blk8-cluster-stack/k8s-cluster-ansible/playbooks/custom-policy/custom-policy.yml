@@ -1,0 +1,9 @@
+- name: "Configure Kubernetes Dashboard"
+  hosts: kube_control_plane[0]
+  become: true
+  roles:
+    - role: kyverno
+  vars:
+    kyverno_namespaces:
+      - apihub-microservics
+      - platform-services

@@ -13,7 +13,7 @@ ansible all -i inventory/cmdr-prod/hosts.yml -m ping --vault-password-file .vaul
 ansible all -i inventory/cmdr-prod/hosts.yml -m ping
 ansible all -i inventory/cmdr-prod/hosts.yml -m ping
 ansible-playbook -i inventory/cmdr-prod/hosts.yml -m command -a "whoami" --become
-ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/check-connectivity.yml
+ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/ssh/check-connectivity.yml
 ansible-playbook -i inventory/cmdr-prod/hosts.yml   playbooks/ansible_user/create-cluster-user.yml
 
 
@@ -133,6 +133,8 @@ ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/rbac/create-k8s-nati
 # Keycloak RBAC--------
 ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/rbac/create-keycloak-rbac-role.yml
 
+# Keycloak NS RBAC--------
+ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/rbac/keycloak-ns.yml
 #===========================================END CLUSTER =======================================
 
 

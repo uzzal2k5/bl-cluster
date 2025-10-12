@@ -1,18 +1,30 @@
 #!/bin/bash
 set -e
 
-until pg_isready -h "$REPLICATE_FROM" -p 5432; do
-  echo "Waiting for primary..."
+# Wait until the primary server is ready
+until pg_isready -h "{{ replicate_from }}" -p 5432; do
+  echo "Waiting for primary at {{ replicate_from }}..."
   sleep 2
 done
 
-if [ ! -s /var/lib/postgresql/data/PG_VERSION ]; then
-  echo "Starting base backup..."
-  PGPASSWORD="$REPLICATE_PASSWORD" pg_basebackup -h "$REPLICATE_FROM" -D /var/lib/postgresql/data -U "$REPLICATE_USER" -v -P --wal-method=stream
+# Check if data directory is empty
+if [ ! -s "/var/lib/postgresql/data/PG_VERSION" ]; then
+  echo "Starting base backup from {{ replicate_from }}..."
 
-  cat > /var/lib/postgresql/data/recovery.conf <<EOF
-standby_mode = 'on'
-primary_conninfo = 'host=$REPLICATE_FROM port=5432 user=$REPLICATE_USER password=$REPLICATE_PASSWORD'
-trigger_file = '/tmp/postgresql.trigger'
-EOF
+  # Clear existing data just in case
+  rm -rf /var/lib/postgresql/data/*
+
+  # Run base backup
+  PGPASSWORD="{{ repl_password }}" pg_basebackup \
+    -h "{{ replicate_from }}" \
+    -D /var/lib/postgresql/data \
+    -U "{{ repl_user }}" \
+    -v -P -R -X stream
+
+  echo "Base backup complete."
+else
+  echo "Replica data directory already initialized."
 fi
+
+# Start PostgreSQL server
+exec docker-entrypoint.sh postgres

@@ -1,0 +1,73 @@
+---
+- name: "Generate Keycloak groups dynamically for each namespace"
+  set_fact:
+    ns_groups: >-
+      {{
+        ns_groups | default({}) |
+        combine({
+          namespace_name: {
+            'read-only': (namespace_name ~ '-read-only') | regex_replace('[^a-z0-9-]', '-') | lower,
+            'read-write': (namespace_name ~ '-read-write') | regex_replace('[^a-z0-9-]', '-') | lower
+          }
+        })
+      }}
+  loop: "{{ user_group }}"
+  loop_control:
+    loop_var: namespace_name
+
+
+- name: "Create Role for read-only"
+  k8s:
+    state: present
+    definition: "{{ lookup('template', 'role.yml.j2') }}"
+  loop: "{{ user_group }}"
+  loop_control:
+    loop_var: ns_name
+  vars:
+    ns: "{{ ns_name }}"
+    role_name: "{{ ns_groups[ns_name]['read-only'] }}"
+    rules: "{{ roles['read-only'].rules }}"
+  tags:
+    - keycloak-ns-rbac
+
+- name: "Create RoleBinding for read-only"
+  k8s:
+    state: present
+    definition: "{{ lookup('template', 'rolebinding.yml.j2') }}"
+  loop: "{{ user_group }}"
+  loop_control:
+    loop_var: ns_name
+  vars:
+    ns: "{{ ns_name }}"
+    role_name: "{{ ns_groups[ns_name]['read-only'] }}"
+    group_name: "{{ ns_groups[ns_name]['read-only'] }}"
+  tags:
+    - keycloak-ns-rbac
+
+- name: "Create Role for read-write"
+  k8s:
+    state: present
+    definition: "{{ lookup('template', 'role.yml.j2') }}"
+  loop: "{{ user_group }}"
+  loop_control:
+    loop_var: ns_name
+  vars:
+    ns: "{{ ns_name }}"
+    role_name: "{{ ns_groups[ns_name]['read-write'] }}"
+    rules: "{{ roles['read-write'].rules }}"
+  tags:
+    - keycloak-ns-rbac
+
+- name: "Create RoleBinding for read-write"
+  k8s:
+    state: present
+    definition: "{{ lookup('template', 'rolebinding.yml.j2') }}"
+  loop: "{{ user_group }}"
+  loop_control:
+    loop_var: ns_name
+  vars:
+    ns: "{{ ns_name }}"
+    role_name: "{{ ns_groups[ns_name]['read-write'] }}"
+    group_name: "{{ ns_groups[ns_name]['read-write'] }}"
+  tags:
+    - keycloak-ns-rbac

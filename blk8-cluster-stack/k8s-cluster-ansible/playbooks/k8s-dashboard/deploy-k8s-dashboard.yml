@@ -1,0 +1,8 @@
+- name: "Configure Kubernetes Dashboard"
+  hosts: kube_control_plane[0]
+  become: true
+  roles:
+    - role: k8s-dashboard
+  vars:
+    ns: apihub-microservices
+    node_port: 31143

@@ -1,0 +1,7 @@
+- name: "Configure Kubernetes RBAC for Keycloak groups dynamically"
+  hosts: kube_control_plane[0]
+  become: true
+  roles:
+    - role: rbac/keycloak-ns
+  vars:
+    ns: apihub-microservices

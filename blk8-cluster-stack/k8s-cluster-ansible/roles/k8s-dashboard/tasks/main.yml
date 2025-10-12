@@ -1,0 +1,83 @@
+- name: K8S DASHBOARD ->  Create Namespace (ignore if exists)
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'namespace.yml.j2') | from_yaml }}"
+    wait: yes
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+- name: K8S DASHBOARD -> Create Service Account (ignore if exists)
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'service-account.yml.j2') | from_yaml }}"
+    wait: yes
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+# Create Secrets
+- name: K8S DASHBOARD -> Create Certs Secrets [secret]
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'certs-secret.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+- name: K8S DASHBOARD -> Create CSRF Secrets [secret]
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'csrf-secret.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+- name: K8S DASHBOARD -> Create Key Holder Secrets [secret]
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'key-holder-secret.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+
+# Create ConfigMap
+- name: K8S DASHBOARD -> Create ConfigMap [cm ]
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'config-map.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+# Role and Role Binding
+- name: K8S DASHBOARD -> Create Cluster Role [ RBAC ]
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'role.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+- name: K8S DASHBOARD ->  Create Cluster Role  Binding [ RBAC ]
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'role-binding.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+
+# Deploy Metrics Scraper
+- name: K8S DASHBOARD -> Metrics Scraper
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'metrics-scraper.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+- name: K8S DASHBOARD -> Metrics Scraper Service
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'metrics-scraper-svc.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+# Deploy Dashboard
+
+- name: K8S DASHBOARD -> Dashboard
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'dashboard.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+- name: K8S DASHBOARD -> Dashboard Service
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'dashboard-svc.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"

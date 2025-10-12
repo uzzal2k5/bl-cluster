@@ -119,7 +119,12 @@ ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/rbac/create-k8s-nativ
 ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/rbac/create-keycloak-rbac-role.yml
 
 
+# Dashboard--------
+ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/k8s-dashboard/deploy-k8s-dashboard.yml
 
+# Custom Policy--------
+ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/custom-policy/custom-policy.yml
+ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/custom-policy/custom-policy.yml
 # CLEANUP *******************RESET**************************************************************************************
 # --- RESET (kubeadm )--------------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/cleanup/99-cleanup.yml

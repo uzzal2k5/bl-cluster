@@ -2,16 +2,16 @@
   gather_facts: yes
   roles:
     - role: rbac/keycloak
-    - role: rbac/dashboard-access
+    #- role: rbac/dashboard-access
 
   vars:
     # Namespace-based group-role assignments
     # Groups: k8s-read-write, k8s-read-only
     rbac_users:
-      - group: platform-read-write
-        ns: platform
-      - group: platform-read-only
-        ns: platform
+      - group: k8s-read-write
+        ns: apihub-microservices
+      - group: k8s-read-only
+        ns: apihub-microservices
 
     # Cluster-admin settings (cluster-wide)
     keycloak_rbac_enable_cluster_admin: false

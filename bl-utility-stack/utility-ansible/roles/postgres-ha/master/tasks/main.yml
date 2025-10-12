@@ -74,7 +74,6 @@
       - "pg_primary_data:{{ pgdata }}"
       - "{{ utility_src_dir }}/pg-master/postgresql.conf:/etc/postgresql/postgresql.conf:Z"
       - "{{ utility_src_dir }}/pg-master/pg_hba.conf:/etc/postgresql/pg_hba.conf:Z"
-      - "{{ utility_src_dir }}/pg-master/init_db.sh:/docker-entrypoint-initdb.d/init_db.sh:Z"
     ports:
       - "{{ pg_port }}:5432"
     network:

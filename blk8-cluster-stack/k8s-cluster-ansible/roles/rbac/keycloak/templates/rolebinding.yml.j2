@@ -3,6 +3,8 @@ apiVersion: rbac.authorization.k8s.io/v1
 metadata:
   name: {{ item.ns }}-{{ item.group }}-binding
   namespace: {{ item.ns }}
+  labels:
+    protected: "true"
 subjects:
   - kind: Group
     name: {{ item.group }}

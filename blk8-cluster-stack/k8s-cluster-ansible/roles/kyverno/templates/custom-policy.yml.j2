@@ -1,0 +1,35 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: protect-protected-rolebindings
+spec:
+  validationFailureAction: enforce
+  background: true
+  rules:
+    - name: deny-modify-protected-rolebindings
+      match:
+        resources:
+          kinds:
+            - Role
+            - RoleBinding
+            - Secret
+            - ConfigMap
+          namespaces:
+{% for ns in kyverno_namespaces %}
+            - {{ ns }}
+{% endfor %}
+      preconditions:
+        all:
+          - key: "{{ '{{ request.operation }}' }}"
+            operator: In
+            value:
+              - UPDATE
+              - DELETE
+      validate:
+        message: "Modification of protected Role/RoleBinding is not allowed."
+        deny:
+          conditions:
+            any:
+              - key: "{{ '{{ request.object.metadata.labels.protected }}' }}"
+                operator: Equals
+                value: "true"

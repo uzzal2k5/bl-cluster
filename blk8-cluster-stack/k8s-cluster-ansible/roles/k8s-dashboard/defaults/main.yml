@@ -1,8 +1,12 @@
 dashboard_namespace: "kubernetes-dashboard"
 dashboard_name: "kubernetes-dashboard"
+
 dashboard_image: "kubernetesui/dashboard:v2.7.0"
 dashboard_replicas: 1
+dashboard_metrics_scraper_image: "kubernetesui/metrics-scraper:v1.0.8"
+dashboard_metrics_scraper_replicas: 1
 
+dashboard_node_port: "{{ node_port | default(31143) }}"
 # RBAC: "namespaced" (recommended) or "cluster-admin" (less secure, full cluster access)
 dashboard_rbac_mode: "namespaced"
 

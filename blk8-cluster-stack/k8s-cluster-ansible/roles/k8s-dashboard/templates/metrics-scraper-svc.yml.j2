@@ -1,0 +1,15 @@
+---
+
+kind: Service
+apiVersion: v1
+metadata:
+  labels:
+    k8s-app: "{{ ns }}-dashboard-metrics-scraper"
+  name: "{{ ns }}-dashboard-metrics-scraper"
+  namespace: "{{ ns }}"
+spec:
+  ports:
+    - port: 8000
+      targetPort: 8000
+  selector:
+    k8s-app: "{{ ns }}-dashboard-metrics-scraper"
