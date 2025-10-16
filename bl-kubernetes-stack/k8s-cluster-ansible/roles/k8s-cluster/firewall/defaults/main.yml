@@ -27,6 +27,8 @@ control_plane_ports:
     value: 30080
   - name: ingress_controller_node_port
     value: 30090
+  - name: cert_exporter_port
+    value: 9402
 
 
 # Worker node ports
@@ -41,6 +43,7 @@ kube_worker_ports:
     value: 10252
   - name: node-port-service
     value: 30000-32767
+
 
 # Cilium TCP ports
 cni_cilium_tcp_ports:

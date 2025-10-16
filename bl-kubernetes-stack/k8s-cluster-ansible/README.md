@@ -132,3 +132,14 @@ Now I want a ansible playbook and ansible
 configuration details, so that I able to do passwordless ssh using "shafiq"
 and then for sudoer permission , want to use blkadmin. Explain details point to point
 
+
+Resolve NotReady Status[Node]
+---
+    sudo systemctl status kubelet
+    sudo systemctl restart kubelet
+    kubectl describe node cmvolk8devmaster02 | grep Taints
+        Taints:             node.kubernetes.io/unreachable:NoExecute
+    
+    kubectl logs -n kube-system kube-apiserver-cmvolk8devmaster02.banglalink.net
+    kubectl logs -n kube-system etcd-cmvolk8devmaster02.banglalink.net
+    kubectl taint nodes cmvolk8devmaster02.banglalink.net  node.kubernetes.io/unreachable:NoExecute-

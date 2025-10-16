@@ -1,0 +1,10 @@
+cert_exporter_image: "{{ registry_host }}/monitoring/x509-certificate-exporter:3.19.1"
+cert_exporter_container_name: cert-exporter
+cert_exporter_container_port: 9117
+service_account: cert-exporter-sa
+cert_exporter_configmap: ssl-exporter-config
+cert_exporter_dir: /etc/ssl-exporter
+kubernetes_pki_path: /etc/kubernetes/pki
+node_cert_path: /etc/pki/tls/certs
+
+

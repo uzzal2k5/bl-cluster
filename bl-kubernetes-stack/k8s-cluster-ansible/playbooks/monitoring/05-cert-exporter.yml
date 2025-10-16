@@ -1,0 +1,12 @@
+- name: Cert Exporter -> Cert Exporter Playbook
+  hosts: kube_control_plane[0]
+  become: true
+  gather_facts: yes
+  strategy: free
+  roles:
+    - role: monitoring/cert-exporter
+  vars:
+    ns: monitoring
+    node_port: 30117
+    external_sites:
+      - kubernetes.default.svc:443

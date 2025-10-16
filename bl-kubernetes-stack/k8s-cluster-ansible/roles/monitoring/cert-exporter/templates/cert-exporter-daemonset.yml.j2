@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: cert-exporter
+  namespace: "{{ ns }}"
+spec:
+  selector:
+    matchLabels:
+      app: cert-exporter
+  template:
+    metadata:
+      labels:
+        app: cert-exporter
+    spec:
+      serviceAccountName: "{{ service_account }}"
+      containers:
+        - name: {{ cert_exporter_container_name | default("cert-exporter") }}
+          image: {{ cert_exporter_image | default("enix/x509-certificate-exporter:latest") }}
+          imagePullPolicy: Always
+          args:
+            - "--listen-address=:9117"
+            # Kubernetes certs
+{% for file in cert_exporter_config.modules.kubernetes.targets %}
+            - "--watch-file={{ file }}"
+{% endfor %}
+            # Etcd certs
+{% for file in cert_exporter_config.modules.etcd.targets %}
+            - "--watch-file={{ file }}"
+{% endfor %}
+            # Node certs
+{% for file in cert_exporter_config.modules.node.targets %}
+            - "--watch-file={{ file }}"
+{% endfor %}
+            # External sites (optional)
+{% if cert_exporter_config.modules.external.targets is defined %}
+{% for site in cert_exporter_config.external.targets %}
+            - "--watch-file={{ site }}"
+{% endfor %}
+{% endif %}
+          ports:
+            - containerPort: {{ cert_exporter_container_port | default(9117) }}
+              name: metrics
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - name: pki
+              mountPath: "{{ kubernetes_pki_path }}"
+              readOnly: true
+            - name: node-certs
+              mountPath: "{{ node_cert_path }}"
+              readOnly: true
+      volumes:
+        - name: pki
+          hostPath:
+            path: "{{ kubernetes_pki_path }}"
+            type: Directory
+        - name: node-certs
+          hostPath:
+            path: "{{ node_cert_path }}"
+            type: DirectoryOrCreate
+      tolerations:
+        - key: "node-role.kubernetes.io/control-plane"
+          effect: "NoSchedule"

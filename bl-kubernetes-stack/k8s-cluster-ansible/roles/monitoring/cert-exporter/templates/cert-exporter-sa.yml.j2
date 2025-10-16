@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: "{{ service_account }}"
+  namespace: "{{ ns }}"
+  labels:
+    app: cert-exporter

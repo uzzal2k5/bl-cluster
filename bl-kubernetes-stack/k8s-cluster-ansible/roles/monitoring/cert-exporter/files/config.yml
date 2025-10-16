@@ -1,0 +1,22 @@
+# SSL Exporter configuration
+modules:
+  # Monitor Kubernetes internal certs
+  kubernetes:
+    targets:
+      - /etc/kubernetes/pki/apiserver.crt
+      - /etc/kubernetes/pki/ca.crt
+      - /etc/kubernetes/pki/front-proxy-client.crt
+      - /etc/kubernetes/pki/apiserver-kubelet-client.crt
+
+  # Monitor etcd certificates
+  etcd:
+    targets:
+      - /etc/kubernetes/pki/etcd/server.crt
+      - /etc/kubernetes/pki/etcd/peer.crt
+      - /etc/kubernetes/pki/etcd/ca.crt
+
+  # Monitor Node certificates (if applicable)
+  node:
+    targets:
+      - /etc/pki/tls/certs/localhost.crt
+

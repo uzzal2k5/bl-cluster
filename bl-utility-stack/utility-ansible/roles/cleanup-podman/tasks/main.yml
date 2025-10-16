@@ -1,0 +1,8 @@
+- name: CLEANUP PODMAN -> Render cleanup script from template
+  template:
+    src: cleanup_podman_hosts.sh.j2
+    dest: /tmp/cleanup_podman_hosts.sh
+    mode: '0755'
+
+- name: CLEANUP PODMAN ->  Execute cleanup script
+  command: /tmp/cleanup_podman_hosts.sh

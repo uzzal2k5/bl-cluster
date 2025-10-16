@@ -5,6 +5,7 @@ services:
     image: ${loki_img}
     container_name: loki
     hostname: ${loki_hostname}
+    pull_policy: always
     ports:
       - "${loki_exp_port:-3100}:3100"
       - "${gprc_exp_port:-9096}:9096"

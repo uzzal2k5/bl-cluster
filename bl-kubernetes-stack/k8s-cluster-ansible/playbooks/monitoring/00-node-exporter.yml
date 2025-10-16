@@ -3,8 +3,6 @@
   become: true
   gather_facts: no
   strategy: free
-  vars_files:
-    - ../../group_vars/all/main.yml
   roles:
     - role: monitoring/node-exporter
 

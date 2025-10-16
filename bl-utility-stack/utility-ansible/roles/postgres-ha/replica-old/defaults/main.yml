@@ -1,3 +1,0 @@
-# Dynamically resolve master host
-replicate_from: "{{ hostvars[groups['utility_pg_master'][0]].ansible_host }}"
-repl_password: "QsFR3pl1RV025tjHM@sT3r"

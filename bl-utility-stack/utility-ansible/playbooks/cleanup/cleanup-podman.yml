@@ -1,0 +1,8 @@
+- name: Cleanup Podman
+  hosts: all
+  become: yes
+  gather_facts: no
+  strategy: free
+  roles:
+    - role: cleanup-podman
+

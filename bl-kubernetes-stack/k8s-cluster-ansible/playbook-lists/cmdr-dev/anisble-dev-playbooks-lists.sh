@@ -103,6 +103,11 @@ ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/monitoring/02-loki.ym
 # --- Promtail [ Promtail ]---------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/monitoring/03-promtail.yml
 
+# --- cAdvisor [ cAdvisor ]---------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/monitoring/04-cadvisor.yml
+
+# --- cert exporter [ cert-exporter ]---------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/monitoring/05-cert-exporter.yml
 
 # CICD *****************************************************************************************************************
 # --- ArgoCD ( )--------------------------------------------------------------------------------------------------------

@@ -1,0 +1,90 @@
+- name: CERT EXPORTER [1] -> Create SSL Exporter config directory
+  file:
+    path: "{{ cert_exporter_dir }}"
+    state: directory
+    mode: '0755'
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - cert-exporter
+
+- name: CERT EXPORTER [2] -> Load SSL exporter config locally
+  ansible.builtin.include_vars:
+    file: "files/config.yml"
+    name: cert_exporter_config
+  tags:
+    - cert-exporter
+
+- name: CERT EXPORTER [3] -> Copy SSL exporter config
+  ansible.builtin.copy:
+    src: config.yml
+    dest: "{{ cert_exporter_dir }}/config.yaml"
+    mode: '0644'
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - cert-exporter
+
+- name: CERT EXPORTER [4] -> Create ConfigMap for ssl-exporter
+  ansible.builtin.shell: >
+    /usr/local/bin/kubectl create configmap {{ cert_exporter_configmap }}
+    --from-file=config.yaml={{ cert_exporter_dir }}/config.yaml
+    -n {{ ns }}
+    --dry-run=client -o yaml | /usr/local/bin/kubectl apply -f -
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - cert-exporter
+
+- name: CERT EXPORTER [5] -> Create monitoring namespace [If Not Exist ]
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'cert-exporter-ns.yml.j2') | from_yaml }}"
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - cert-exporter
+
+- name: CERT EXPORTER [6] -> Create Service Account [ If Not Exist ]
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'cert-exporter-sa.yml.j2') | from_yaml }}"
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - cert-exporter
+
+- name: CERT EXPORTER [7] -> Deploy cert-exporter Daemonset
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'cert-exporter-daemonset.yml.j2') | from_yaml }}"
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - cert-exporter
+
+- name: CERT EXPORTER [8] ->  Deploy cert-exporter Service
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'cert-exporter-svc.yml.j2') | from_yaml }}"
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - cert-exporter
+
+- name: CERT EXPORTER [9] ->  Cluster Role
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'cert-exporter-cluster-role.yml.j2') | from_yaml }}"
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - cert-exporter
+
+- name: CERT EXPORTER [10] -> Cluster Role Binding
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'cert-exporter-cluster-rolebind.yml.j2') | from_yaml }}"
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - cert-exporter

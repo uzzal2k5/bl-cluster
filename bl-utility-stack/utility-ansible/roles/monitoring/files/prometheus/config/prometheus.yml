@@ -81,3 +81,18 @@ scrape_configs:
           - 172.19.1.85:30091
     metrics_path: /metrics
     scheme: http
+
+  - job_name: 'cert-exporter'
+    scrape_interval: 30s
+    static_configs:
+      - targets:
+          - 172.19.1.79:30117
+          - 172.19.1.80:30117
+          - 172.19.1.81:30117
+          - 172.19.1.82:30117
+          - 172.19.1.83:30117
+          - 172.19.1.84:30117
+          - 172.19.1.85:30117
+    metrics_path: /metrics
+    scheme: http
+

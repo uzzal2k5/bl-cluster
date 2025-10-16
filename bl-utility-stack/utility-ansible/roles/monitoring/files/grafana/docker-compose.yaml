@@ -4,6 +4,7 @@ services:
   grafana:
     image: ${grafana_img}:${grafana_version}
     container_name: ${gf_node_name}
+    pull_policy: always
     ports:
       - "${gf_exp_port:-3000}:3000"
     env_file:

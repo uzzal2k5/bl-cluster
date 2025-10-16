@@ -6,6 +6,7 @@ services:
   prometheus:
     image: ${prometheus_img}:${prometheus_version}
     container_name: ${prometheus_mode_name}
+    pull_policy: always
     ports:
       - "${prometheus_exp_port:-9091}:9090"
     volumes:

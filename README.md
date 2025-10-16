@@ -1,17 +1,25 @@
-## Runtime: https://kubernetes.io/docs/setup/production-environment/container-runtimes/
-     - bl-utility-stack
-     - blk8-cluster-stack
-     - secret-manager/conjur
-     - repository/harbor
+Runtime
+---
+- **Containerd:** https://kubernetes.io/docs/setup/production-environment/container-runtimes/
+    
+Ansible ( IaC )
+---
+    - bl-cluster
+      - bl-utility-stack
+      - blk-kubernetes-stack
+      - CodeTest
 
-## Official Documents
-    - https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/setup-ha-etcd-with-kubeadm/
-    - https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/install-kubeadm/
-    - https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/high-availability/
+
+Official Documents
+---
+
+- https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/setup-ha-etcd-with-kubeadm/
+- https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/install-kubeadm/
+- https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/high-availability/
 
 
 
-Client Requirements
+Client [ Packages ] Requirements
 ---
 
     kubectl 

@@ -1,5 +1,9 @@
 ./data
 data/*
+*/*/ansible.log
+*/*/.vault_pass.txt
 
 podman/*
 keycloak-patroni-ha/*
+grafana-dashboard/*
+

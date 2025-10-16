@@ -1,0 +1,54 @@
+#!/bin/bash
+# Safe Podman cleanup for the current host
+# Designed to run directly on each host
+
+set -euo pipefail
+
+HOSTNAME="{{ inventory_hostname }}"
+echo "### Starting Podman cleanup on $HOSTNAME ###"
+
+# Step 1: Remove Podman package if installed
+if command -v dnf >/dev/null 2>&1; then
+    echo "Removing Podman..."
+    dnf autoremove podman -y || echo "Podman not installed or already removed"
+fi
+
+# Step 2: Unmount container mounts if they exist
+mounts=$(mount | grep "$HOSTNAME/lib/containers" | awk '{print $3}' || true)
+if [ -n "$mounts" ]; then
+    for mnt in $mounts; do
+        if mountpoint -q "$mnt"; then
+            echo "Unmounting $mnt"
+            umount -l "$mnt" || echo "Failed to unmount $mnt"
+        else
+            echo "$mnt is not a mount point, skipping"
+        fi
+    done
+else
+    echo "No mounts found for $HOSTNAME, skipping unmount"
+fi
+
+# Step 3: Remove host-specific directory safely
+host_dir="/$HOSTNAME"
+if [ -d "$host_dir" ]; then
+    echo "Removing directory $host_dir"
+    rm -rf "$host_dir"
+else
+    echo "Directory $host_dir does not exist, skipping"
+fi
+
+# Step 4: Remove generic directories safely
+for dir_name in containers cni portainer; do
+    echo "Finding directories named $dir_name"
+    dirs=$(find / -type d -name "$dir_name" 2>/dev/null || true)
+    if [ -n "$dirs" ]; then
+        for d in $dirs; do
+            echo "Removing $d"
+            rm -rf "$d"
+        done
+    else
+        echo "No directories named $dir_name found, skipping"
+    fi
+done
+
+echo "### Podman cleanup completed safely on $HOSTNAME ###"

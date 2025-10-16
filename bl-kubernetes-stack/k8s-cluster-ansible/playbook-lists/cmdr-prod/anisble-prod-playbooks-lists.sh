@@ -117,6 +117,8 @@ ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/monitoring/03-promta
 # --- cAdvisor [ cAdvisor ]---------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/monitoring/04-cadvisor.yml
 
+# --- cert exporter [ cert-exporter ]---------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/monitoring/05-cert-exporter.yml
 # CICD *****************************************************************************************************************
 # --- ArgoCD ( )--------------------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/cicd/00-argocd.yml
