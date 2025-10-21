@@ -1,0 +1,23 @@
+- hosts: kube_control_plane[0]
+  gather_facts: yes
+  roles:
+    - role: rbac/k8s-native
+      vars:
+        # Namespace-based user-role assignments
+        # Groups: read-write, read-only
+        rbac_users:
+          - user: tahmid
+            group: read-write
+            ns: apihub-microservices
+          - user: mahmud
+            group: read-only
+            ns: apihub-microservices
+          - user: shafiq
+            group: read-only
+            ns: kube-system
+
+        # Cluster-admin settings (cluster-wide)
+        rbac_enable_cluster_admin: false
+        rbac_cluster_admin_users:
+          - blkopsadmin
+

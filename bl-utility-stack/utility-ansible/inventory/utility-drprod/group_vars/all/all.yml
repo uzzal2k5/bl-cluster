@@ -4,7 +4,7 @@ ansible_python_interpreter: /usr/bin/python3.9
 timezone: Asia/Dhaka
 
 utility_src_dir: /opt/utility-container
-
+registry_host: "cmvolimgrepo01.banglalink.net"
 postgres_version: "15"
 postgres_user: "postgres"
 #postgres_password: "QsFWRV025tjHM@sT3r"

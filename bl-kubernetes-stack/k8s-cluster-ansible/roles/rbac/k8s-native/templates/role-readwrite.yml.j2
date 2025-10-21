@@ -3,6 +3,8 @@ kind: Role
 metadata:
   namespace: {{ ns }}
   name: {{ ns }}-read-write
+  labels:
+    protected: "true"
 rules:
   - apiGroups: [""]
     resources: ["pods","services","configmaps","secrets","persistentvolumeclaims"]

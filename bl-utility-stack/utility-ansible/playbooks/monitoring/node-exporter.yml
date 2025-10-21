@@ -1,0 +1,9 @@
+- name: NODE EXPORTER -> Install & Configure Node-Exporter
+  hosts: utility_podman_srv:utility_lb_srv
+  become: true
+  gather_facts: no
+  strategy: free
+  roles:
+    - role: node-exporter
+
+

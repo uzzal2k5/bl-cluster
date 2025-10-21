@@ -1,5 +1,28 @@
-- name: Execute immediate reboot
+#====================================================#
+#  Enter Password to Reboot
+#====================================================#
+- name: REBOOT SERVER -> Prompt [ user ] password to allow reboot (leave blank to skip)
+  ansible.builtin.pause:
+    prompt: "Enter the ID Password [id_pass]:"
+    echo: no
+  register: password_prompt
+  run_once: true
+  delegate_to: localhost
+
+- name: REBOOT SERVER ->  Set global fact for input password
+  ansible.builtin.set_fact:
+    input_password: "{{ password_prompt.user_input }}"
+  run_once: true
+  delegate_to: localhost
+
+- name: REBOOT SERVER -> Execute immediate reboot if password matches vault
   ansible.builtin.command: reboot now
   async: 1
   poll: 0
   ignore_errors: yes
+  when: input_password == id_pass
+
+- name: REBOOT SERVER -> Inform user if password is incorrect
+  ansible.builtin.debug:
+    msg: "Password incorrect, skipping reboot."
+  when: input_password != id_pass

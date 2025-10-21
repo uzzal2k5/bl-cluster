@@ -1,0 +1,58 @@
+- name: CERT EXPORTER [1]-> Ensure common packages are installed
+  ansible.builtin.yum:
+    name: "{{ common_packages }}"
+    state: present
+
+- name: CERT EXPORTER [2]-> Ensure configuration directory exists
+  file:
+    path: "{{ cert_exporter_dir }}"
+    state: directory
+    owner: "{{ cer_exporter_user }}"
+    group: "{{ cer_exporter_group }}"
+    mode: '0755'
+  ignore_errors: yes
+  tags:
+    - cert-exporter
+
+- name: CERT EXPORTER [3]-> Deploy configuration file
+  template:
+    src: config.yml.j2
+    dest: "{{ cert_exporter_dir }}/config.yaml"
+    owner: "{{ cer_exporter_user }}"
+    group: "{{ cer_exporter_group }}"
+    mode: '0644'
+
+
+- name: CERT EXPORTER [4]-> Download cer-exporter binary v{{ cer_exporter_version }}
+  ansible.builtin.get_url:
+    url: "{{ cert_expporter_pkg_url }}"
+    dest: "/tmp/x509-certificate-exporter.tar.gz"
+    mode: '0644'
+
+- name: CERT EXPORTER [5]-> Extract cer-exporter binary
+  ansible.builtin.unarchive:
+    src: /tmp/x509-certificate-exporter.tar.gz
+    dest: /usr/local/bin/
+    remote_src: true
+    extra_opts: [--strip-components=1]
+
+- name: CERT EXPORTER [6]-> Ensure cer-exporter binary is executable
+  file:
+    path: "{{ cer_exporter_bin_path }}"
+    mode: '0755'
+
+- name: CERT EXPORTER [7]-> Create systemd unit file
+  template:
+    src: cert-exporter.service.j2
+    dest: /etc/systemd/system/cert-exporter.service
+    notify: Restart cer-exporter
+
+- name: CERT EXPORTER [8]-> Enable and start cer-exporter service
+  ansible.builtin.systemd:
+    name: cert-exporter
+    enabled: true
+    state: started   
+
+
+    
+

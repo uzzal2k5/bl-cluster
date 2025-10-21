@@ -1,0 +1,19 @@
+---
+registry_host: "cmvolimgrepo01.banglalink.net"
+cert_exporter_version: "3.19.1"
+#cert_exporter_image: "{{ registry_host }}/monitoring/x509-certificate-exporter:{{ cert_exporter_version }}"
+cert_exporter_image: "enix/x509-certificate-exporter:{{ cert_exporter_version }}"
+cert_exporter_dir: "{{ utility_src_dir }}/cert-exporter"
+cert_exporter_config_dir: "{{ cert_exporter_dir }}/ssl-exporter-config"
+cert_exporter_config_file: "{{ cert_exporter_config_dir }}/config.yaml"
+
+#cer_exporter_data_dir: "/opt/cer-secrets"
+cert_exporter_container_name: "cert-exporter"
+cert_exporter_port: 9793
+cert_exporter_probes:
+  - name: "app-https"
+    https:
+      - "https://cmk8sgrafana.banglalink.net:3000/"
+      - "https://cmvolimgrepo01.banglalink.net/"
+      - "https://cmk8sportainer.banglalink.net:9443/"
+      - "https://cmk8skclock.banglalink.net:8443/"

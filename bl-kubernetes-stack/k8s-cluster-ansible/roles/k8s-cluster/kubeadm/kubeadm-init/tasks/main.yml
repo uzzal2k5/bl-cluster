@@ -95,12 +95,11 @@
   tags:
     - kubeadm-init-control-plane
     - blk-cluster-setup
-
 # ============================================================
-# 5) Initialize Kubernetes control plane (first master only)
+# 5) Automate generating a long-lived Kubernetes CA (first master only)
+# CA Certificated Generation added newly
 # ============================================================
-
-- name: Ensure Kubernetes cert directory exists
+- name: KUBEADM -> Ensure Kubernetes cert directory exists
   ansible.builtin.file:
     path: "{{ kube_cert_dir }}"
     state: directory
@@ -109,7 +108,47 @@
     mode: '0755'
   when: inventory_hostname == groups['kube_control_plane'][0]
 
-- name: Copy OIDC CA certificate
+- name: KUBEADM -> Generate Kubernetes CA private key
+  become: true
+  command: openssl genrsa -out {{ kube_cert_dir }}/ca.key 4096
+  args:
+    creates: "{{ kube_cert_dir }}/ca.key"
+  when: inventory_hostname == groups['kube_control_plane'][0]
+
+- name: KUBEADM -> Generate Kubernetes CA certificate
+  command: >
+    openssl req -x509 -new -nodes -key {{ kube_cert_dir }}/ca.key
+    -subj "/CN=kubernetes"
+    -days {{ ca_certificate_life }}
+    -out {{ kube_cert_dir }}/ca.crt
+  args:
+    creates: "{{ kube_cert_dir }}/ca.crt"
+  when: inventory_hostname == groups['kube_control_plane'][0]
+
+- name: "KUBEADM -> Ensure CA certificate has secure permissions {{ kube_cert_dir }}/ca.crt"
+  become: true
+  file:
+    path: "{{ kube_cert_dir }}/ca.crt"
+    owner: root
+    group: root
+    mode: '0644'
+    state: file
+  when: inventory_hostname == groups['kube_control_plane'][0]
+
+- name: KUBEADM -> CA CerEnsure CA key has secure permissions
+  become: true
+  file:
+    path: "{{ kube_cert_dir }}/ca.key"
+    owner: root
+    group: root
+    mode: '0600'
+    state: file
+  when: inventory_hostname == groups['kube_control_plane'][0]
+
+# ============================================================
+# 6) OIDC CA certificate [ keycloak integration ]
+# ============================================================
+- name: KUBEADM -> Copy OIDC CA certificate
   ansible.builtin.copy:
     src: "{{ oidc_ca_cert }}"
     dest: "{{ kube_cert_dir }}/{{ oidc_ca_cert }}"
@@ -118,7 +157,10 @@
     mode: '0644'
   when: inventory_hostname == groups['kube_control_plane'][0]
 
-- name: Initialize control plane on first master
+# ============================================================
+# 7) Initialize Kubernetes control plane (first master only)
+# ============================================================
+- name: KUBEADM -> Initialize control plane on first master
   ansible.builtin.command:
     argv:
       - kubeadm
@@ -137,34 +179,37 @@
     - blk-cluster-setup
 
 # ============================================================
-# 6) Copy admin kubeconfig to root and user (if needed)
+# 8) Copy admin kubeconfig to root and user (if needed)
+# {{ ansible_user_dir }}/.kube was previously root/.kube
 # ============================================================
 
-- name: Ensure /root/.kube exists
+- name: "KUBEADM ->  Ensure {{ ansible_user_dir }}/.kube exists"
   ansible.builtin.file:
-    path: /root/.kube
+    path: "{{ ansible_user_dir }}/.kube"
     state: directory
-    owner: root
-    group: root
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
     mode: '0700'
   tags:
     - kubeadm-init-control-plane
     - blk-cluster-setup
 
-- name: Copy admin.conf to /root/.kube/config
+- name: "KUBEADM -> Copy admin.conf to {{ ansible_user_dir }}/.kube/config"
   ansible.builtin.copy:
     src: /etc/kubernetes/admin.conf
-    dest: /root/.kube/config
+    dest: "{{ ansible_user_dir }}/.kube/config"
     remote_src: true
-    owner: root
-    group: root
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
     mode: '0600'
   when: inventory_hostname == groups['kube_control_plane'][0]
   tags:
     - kubeadm-init-control-plane
     - blk-cluster-setup
-
-- name: Ensure "{{ ansible_user | default('') }}" kube dir exists (if not root)
+# ============================================================
+# 9) Copy admin kubeconfig to ansible user is not root  user (if needed)
+# ============================================================
+- name: KUBEADM -> Ensure "{{ ansible_user | default('') }}" kube dir exists (if not root)
   ansible.builtin.file:
     path: "/home/{{ ansible_user }}/.kube"
     state: directory
@@ -179,7 +224,7 @@
     - kubeadm-init-control-plane
     - blk-cluster-setup
 
-- name: Copy admin.conf to user kubeconfig (if not root)
+- name: KUBEADM -> Copy admin.conf to user kubeconfig (if not root)
   ansible.builtin.copy:
     src: /etc/kubernetes/admin.conf
     dest: "/home/{{ ansible_user }}/.kube/config"

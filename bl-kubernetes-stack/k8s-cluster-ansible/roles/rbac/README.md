@@ -3,7 +3,11 @@ RBAC
 ---
 Future Works:
 ---
-- **keycloak-ns** [ not functional yet ]
+- **keycloak-rbac**
+  Create Namspace [Keycloak Group Based ] RBAC Roles and RoleBinding
+
+    ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/rbac/keycloak-rbac.yml -e "ns=apihub-microservices"
+
 
 Run everything RBAC
 ---
@@ -46,6 +50,7 @@ Only run cluster-admin tasks
 Run all RBAC tasks
 ---
     ansible-playbook rbac.yml --tags rbac
+
 
 Only create roles and bindings, skip kubeconfig generation
 ---

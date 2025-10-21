@@ -1,0 +1,4 @@
+- name: Restart cer-exporter
+  systemd:
+    name: x509-cert-exporter
+    state: restarted

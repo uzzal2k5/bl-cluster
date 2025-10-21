@@ -19,37 +19,85 @@ This configuration is optimized for:
         k8s-cluster-ansible/
         ├── ansible.cfg
         ├── inventory/
-        │   └── bldr/
+        │   └── cmdr-tes/
+        │   └── cmdr-dev/      
+        │   └── cmdr-prod/
         │       ├── hosts.yaml           # Inventory file with groups like etcd, masters, workers
         │       └── group_vars/
-        │           ├── all.yaml         # Variables common to all hosts
-        │           ├── kube_control_plane.yaml
-        │           ├── kube_node.yaml
-        │           └── etcd.yaml
+        │            └── all/
+        │                ├── all.yaml    # Global Variables for All hosts in <env_name>
+        │                ├── vault.yml   # Password Hash <Encrypted > stores here
+        │                └── README.md
+        │ 
         ├── roles/
-        │   ├── common/                  # System setup: firewalls, time sync, etc.
-        │   │   ├── tasks/
-        │   │   ├── handlers/
-        │   │   └── templates/
-        │   ├── etcd/                    # etcd installation/configuration
-        │   ├── kubernetes_master/       # Control plane setup
-        │   ├── kubernetes_node/         # Worker node setup
-        │   ├── networking/              # Calico/Flannel configuration
-        │   ├── loadbalancer/            # HAProxy or Keepalived role
-        │   └── certs/                   # TLS, kubeconfigs, cert-manager if needed
+        │   ├── argocd/                  # [argocd ] deploy argocd application into k8s cluster. Service expose to NodePort 30007
+        │   ├── cleanup/                 # [cleanup] role to wipe out everything in the cluster as well as node related to k8s cluster
+        │   ├── cluster-user/            # [cluster-user ] role to create a user [Optional]
+        │   ├── etcd/                    # [etcd ] roles to configure external etcd cluster. [ This role is not used here. Internal etcd used here to configure k8s cluster ]
+        │   ├── audits-configuration/    # [audits-configuration ] not implemented yet
+        │   ├── k8s-cluster/             # Roles for k8s  Cluster Configuration [Require packages, configuration, init and join ocontrol plane &  worker node]
+        │   │   ├── chrony/
+        │   │   ├── cis-file-permissions/
+        │   │   ├── cni/
+        │   │   │   └── cilium/
+        │   │   ├── common/
+        │   │   │   ├── pkg/
+        │   │   │   └── preparation/
+        │   │   ├── containerd/
+        │   │   ├── control-plane-lb/
+        │   │   │   └── haproxy/
+        │   │   ├── dashboard/
+        │   │   ├── firewall/
+        │   │   ├── ingreass-controller/
+        │   │   ├── kubeadm/
+        │   │   │   ├── control-plane-join/
+        │   │   │   ├── kubeadm-init/
+        │   │   │   └── worker-join/
+        │   │   ├── kubelet-config/
+        │   │   ├── kubernetes-pkg/
+        │   │   ├── timezone/
+        │   │   ├── worker-drain/
+        │   │   └── worker-label/
+        │   │
+        │   ├── k8s-dashboard/           # Namspaced specific dashboard [for individula stack holder like apihub, platform etc.]
+        │   ├── kyverno/                 # [kyverno] is rbac policy management and controlling module
+        │   ├── monitoring/              # Configure Monitoreing Tools kits
+        │   │   ├── cadvisor/            # [cAdvisor ] configure to monitor kubernetes Resources status [prometheus/grafana]
+        │   │   ├── cert-exporter/       # [cert-exporter ] configure to monitor kubernetes certificate using [prometheus/grafana]
+        │   │   ├── kube-state-metrics/  # [kube-state-metrics (ksm) ] configure to monitor kubernetes Resources via [prometheus/grafana]
+        │   │   ├── logging/
+        │   │   │   ├── loki/            # [loki ] Not used here. Loki is deploed on utility Stack. part of utility Stack 
+        │   │   │   └── promtail/        # [promtail ] deploy promtail. Depends onl loki [loki url]
+        │   │   └── node-exporter/       # [node-exporter ] configure to monitor kubernetes infrastructure status via [prometheus/grafana]
+        │   ├── rbac/
+        │   │   ├── k8s-native/          # Set k8s native rbac configuration. This rbac is use to provide user access without keycloak 
+        │   │   ├── keycloak/            # [rbac/kycloak ] is absolute[ Not use ], Instead of ,  [ koeycloak-rbac ] is used 
+        │   │   └── keycloak-rbac/       
+        │   │         ├── cluster-admin/ # [kycloak-rbac/cluster-admin ] setup cluster-admin rolebind with keycloak group
+        │   │         └── read-write/    # [kycloak-rbac/read-write ] provide namespaces based read-write access to keycloak group
+        │   ├── reboot/                  # Reboot All Hosts [Control Plane, Worker, CPLB ], It will Seek Credentials [id_pass] 
+        │   ├── reset/ 
+        │   │    └── cilium              # Reset [ Cilium ] Configuration
         ├── playbooks/
-        │   ├── 01-prepare-nodes.yaml
-        │   ├── 02-setup-etcd.yaml
-        │   ├── 03-setup-masters.yaml
-        │   ├── 04-setup-workers.yaml
-        │   ├── 05-configure-networking.yaml
-        │   └── 99-cleanup.yaml
-        ├── files/                       # Static files (e.g., scripts, configs)
-        ├── templates/                   # Jinja2 templates
-        ├── group_vars/                 # Global group vars fallback
-        │   └── all.yaml
-        ├── host_vars/                  # Per-host specific vars (optional)
-        ├── requirements.yml            # Role dependencies (Galaxy or Git)
+        │   ├── ansible-user/
+        │   ├── cicd/
+        │   ├── cleanup/
+        │   ├── custom-policy/
+        │   ├── k8s-cluster/
+        │   ├── k8s-dashboard/
+        │   ├── monitoring/
+        │   ├── rbac/
+        │   ├── reboot/
+        │   ├── reset/
+        │   ├── ssh/
+        │   ├── test/
+        │   └── cluster-build.yml
+        ├── playbook-lists/                       # Static files (e.g., scripts, configs)
+            ├── cmdr-dev/                   # Jinja2 templates
+            ├── cmdr-prod/                  # Global group vars fallback
+        │   └── cmdr-test/
+        ├── host_vars/                   # Per-host specific vars (optional)
+        ├── requirements.yml             # Role dependencies (Galaxy or Git)
         └── playbook.yaml
 
 
@@ -143,3 +191,16 @@ Resolve NotReady Status[Node]
     kubectl logs -n kube-system kube-apiserver-cmvolk8devmaster02.banglalink.net
     kubectl logs -n kube-system etcd-cmvolk8devmaster02.banglalink.net
     kubectl taint nodes cmvolk8devmaster02.banglalink.net  node.kubernetes.io/unreachable:NoExecute-
+
+
+
+Best Practice
+---
+        
+    chmod 600 .vault_pass.txt
+    # .gitignore
+    grep -qxF '.vault_pass.txt' .gitignore || echo '.vault_pass.txt' >> .gitignore
+    
+    # Vault Password Encryption
+    ansible-vault encrypt group_vars/all/vault.yml
+    ansible-vault encrypt sudo_file

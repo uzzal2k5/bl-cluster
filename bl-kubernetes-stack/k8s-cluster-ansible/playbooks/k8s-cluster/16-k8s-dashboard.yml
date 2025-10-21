@@ -1,9 +1,0 @@
-- name: Kubernetes Dashboard
-  hosts: kube_control_plane[0]
-  become: true
-  gather_facts: true
-  strategy: linear
-  vars_files:
-    - ../../group_vars/all/main.yml
-  roles:
-    - role: k8s-cluster/k8s-dashboard

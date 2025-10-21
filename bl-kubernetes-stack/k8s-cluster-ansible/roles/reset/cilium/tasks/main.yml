@@ -1,10 +1,48 @@
+- name: CILIUM RESET -> Cilium Reset -> Ask for reset password (id_pass)
+  ansible.builtin.pause:
+    prompt: "Enter password to allow automatic cilium reset (leave blank to skip)"
+    echo: no
+  register: input_password
+  run_once: true
+  delegate_to: localhost
+  tags:
+    - cluster-reset
+
+
+- name: CILIUM RESET -> Check reset password and set fact
+  ansible.builtin.set_fact:
+    reset_allowed: >-
+      {{ input_password.user_input != '' and input_password.user_input == id_pass }}
+  run_once: true
+  delegate_to: localhost
+  tags:
+    - cluster-reset
+
+- name: CILIUM RESET -> Skip reset if password not provided or incorrect
+  ansible.builtin.debug:
+    msg: "Automatic Cilium reset skipped. Password not provided or incorrect."
+  run_once: true
+  delegate_to: localhost
+  when: not reset_allowed
+  tags:
+    - cluster-reset
+
+- name: CILIUM RESET -> Cilium Reset -> Set cluster reset flag
+  ansible.builtin.set_fact:
+    do_reset: "{{ auto_reset_cluster and reset_allowed }}"
+  when: reset_allowed
+  tags:
+    - cluster-reset
+#===============================================================#
 # Reset Cilium
-- name: RESET CILIUM -> Copy reset-cilium.sh to target nodes
+#===============================================================#
+- name: CILIUM RESET -> Copy reset-cilium.sh to target nodes
   ansible.builtin.copy:
     src: reset-cilium.sh
     dest: "{{ cleanup_script }}"
     mode: '0755'
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  when: do_reset
   tags:
     - cleanup
     - reset-cluster
@@ -17,33 +55,25 @@
   environment:
     KUBECONFIG: /etc/kubernetes/admin.conf
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  register: cleanup_result
+  ignore_errors: yes
+  when: do_reset
   tags:
     - cleanup
     - reset-cluster
-  register: cleanup_result
-  ignore_errors: yes
 
 - name: RESET CILIUM ->  Show cleanup output
   ansible.builtin.debug:
     var: cleanup_result.stdout_lines
+  when: do_reset
   tags:
     - cleanup
     - reset-cluster
 
-
+#===============================================================#
 # Remove Cilium & Hubble Images From Nodes
-- name: REMOVE CILIUM IMAGES -> Remove Cilium and Hubble images (containerd)
-  ansible.builtin.shell: |
-    ctr -n k8s.io images list | awk '/cilium|hubble/ {print $1}' | xargs -r ctr -n k8s.io images rm
-  args:
-    warn: false
-  register: ctr_cleanup
-  failed_when: false
-  changed_when: ctr_cleanup.stdout != ""
-  when: ansible_facts.services["containerd.service"] is defined or
-    ansible_facts.services["cri-containerd.service"] is defined
-
-- name: REMOVE CILIUM IMAGES ->  Remove Cilium/Hubble images (containerd)
+#===============================================================#
+- name: REMOVE CILIUM IMAGES -> Remove Cilium and Hubble images from containerd
   ansible.builtin.shell: |
     images=$(ctr -n k8s.io images list | awk '/cilium|hubble/ {print $1}')
     if [ -n "$images" ]; then
@@ -54,9 +84,13 @@
     else
       echo "[INFO] No Cilium/Hubble images found in containerd"
     fi
+  args:
+    warn: false
   register: ctr_cleanup
   changed_when: ctr_cleanup.stdout != ""
   failed_when: false
   delegate_to: "{{ inventory_hostname }}"
-  when: ansible_facts.services["containerd.service"] is defined or
-    ansible_facts.services["cri-containerd.service"] is defined
+  when:
+    - do_reset
+    - ansible_facts.services["containerd.service"] is defined or
+      ansible_facts.services["cri-containerd.service"] is defined

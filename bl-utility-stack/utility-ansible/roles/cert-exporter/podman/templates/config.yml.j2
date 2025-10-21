@@ -1,0 +1,13 @@
+log:
+  level: info
+
+probes:
+{% for probe in cert_exporter_probes %}
+  - name: "{{ probe.name }}"
+{% if probe.https is defined %}
+    https:
+{% for url in probe.https %}
+      - "{{ url }}"
+{% endfor %}
+{% endif %}
+{% endfor %}

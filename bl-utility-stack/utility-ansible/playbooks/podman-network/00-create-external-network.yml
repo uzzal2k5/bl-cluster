@@ -1,0 +1,9 @@
+- name: EXTERNAL NET -> Create External Network
+  hosts: utility_podman_srv
+  become: yes
+  gather_facts: no
+  strategy: free
+  roles:
+    - role: podman-network
+
+

@@ -24,6 +24,12 @@ pause_image_repo: "{{ image_repo }}/pause:3.10"
 kube_version: "1.33.4"
 kube_apiVersion: "kubeadm.k8s.io/v1beta4"
 cluster_name: kubernetes
+ca_certificate_life: 3650
+
+# IDP [keycloak] Configure
+oidc_issuer: https://cmk8skclock.banglalink.net:8443/realms/banglalink-k8s
+oidc_client_id: k8s-dev-client
+oidc_ca_cert: keycloak-ca.crt
 
 # Password to allow automatic cluster reset
-reset_password: "DevMasterShafiq!#"
+# id_pass: "<check vault.yml>"

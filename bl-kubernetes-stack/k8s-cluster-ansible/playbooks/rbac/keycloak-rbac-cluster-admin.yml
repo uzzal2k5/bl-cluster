@@ -1,0 +1,8 @@
+- name: Configure Kubernetes RBAC for Keycloak groups dynamically
+  hosts: kube_control_plane[0]
+  gather_facts: no
+  become: true
+  vars:
+    cluster_admin: "cluster-admin"
+  roles:
+    - role: rbac/keycloak-rbac/cluster-admin

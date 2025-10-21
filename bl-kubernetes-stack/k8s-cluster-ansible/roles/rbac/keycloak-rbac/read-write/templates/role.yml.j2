@@ -1,0 +1,13 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  namespace: {{ ns }}
+  name: {{ ns }}-role
+  labels:
+    protected: "true"
+rules:
+{% for rule in rules %}
+  - apiGroups: {{ rule.apiGroups }}
+    resources: {{ rule.resources }}
+    verbs: {{ rule.verbs }}
+{% endfor %}

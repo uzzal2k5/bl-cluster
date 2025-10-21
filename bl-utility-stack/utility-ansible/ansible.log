@@ -1,0 +1,265 @@
+2025-10-16 16:44:51,703 p=72306 u=uzzal n=ansible INFO| PLAY [all] *******************************************************************************************************************************************************************************************************************************************************************
+2025-10-16 16:44:51,710 p=72306 u=uzzal n=ansible INFO| TASK [Gathering Facts] *******************************************************************************************************************************************************************************************************************************************************
+2025-10-16 16:44:54,208 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-10-16 16:44:54,287 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net]
+2025-10-16 16:44:54,318 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net]
+2025-10-16 16:44:54,338 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net]
+2025-10-16 16:44:54,407 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-10-16 16:44:56,858 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net]
+2025-10-16 16:44:56,866 p=72306 u=uzzal n=ansible INFO| TASK [Check current user with become] ****************************************************************************************************************************************************************************************************************************************
+2025-10-16 16:44:57,841 p=72306 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-10-16 16:44:57,879 p=72306 u=uzzal n=ansible INFO| changed: [cmvolutility04.banglalink.net]
+2025-10-16 16:44:57,880 p=72306 u=uzzal n=ansible INFO| changed: [cmvolutility01.banglalink.net]
+2025-10-16 16:44:58,021 p=72306 u=uzzal n=ansible INFO| changed: [cmvolutility03.banglalink.net]
+2025-10-16 16:44:58,771 p=72306 u=uzzal n=ansible INFO| changed: [cmvolutilitylb02.banglalink.net]
+2025-10-16 16:44:58,771 p=72306 u=uzzal n=ansible INFO| changed: [cmvolutilitylb01.banglalink.net]
+2025-10-16 16:44:58,781 p=72306 u=uzzal n=ansible INFO| TASK [Show user] *************************************************************************************************************************************************************************************************************************************************************
+2025-10-16 16:44:58,828 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net] => 
+  msg: User is root
+2025-10-16 16:44:58,829 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net] => 
+  msg: User is root
+2025-10-16 16:44:58,832 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net] => 
+  msg: User is root
+2025-10-16 16:44:58,837 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net] => 
+  msg: User is root
+2025-10-16 16:44:58,844 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net] => 
+  msg: User is root
+2025-10-16 16:44:58,853 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net] => 
+  msg: User is root
+2025-10-16 16:44:58,854 p=72306 u=uzzal n=ansible INFO| PLAY [Verify connectivity to all hosts] **************************************************************************************************************************************************************************************************************************************
+2025-10-16 16:44:58,857 p=72306 u=uzzal n=ansible INFO| TASK [Gathering Facts] *******************************************************************************************************************************************************************************************************************************************************
+2025-10-16 16:45:00,466 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-10-16 16:45:00,664 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net]
+2025-10-16 16:45:00,764 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net]
+2025-10-16 16:45:00,775 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-10-16 16:45:00,951 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net]
+2025-10-16 16:45:02,467 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net]
+2025-10-16 16:45:02,472 p=72306 u=uzzal n=ansible INFO| TASK [Ping all hosts] ********************************************************************************************************************************************************************************************************************************************************
+2025-10-16 16:45:03,296 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-10-16 16:45:03,297 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net]
+2025-10-16 16:45:03,382 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net]
+2025-10-16 16:45:03,418 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net]
+2025-10-16 16:45:03,436 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-10-16 16:45:04,115 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net]
+2025-10-16 16:45:04,126 p=72306 u=uzzal n=ansible INFO| TASK [Check SSH connectivity] ************************************************************************************************************************************************************************************************************************************************
+2025-10-16 16:45:05,040 p=72306 u=uzzal n=ansible INFO| changed: [cmvolutilitylb01.banglalink.net]
+2025-10-16 16:45:05,065 p=72306 u=uzzal n=ansible INFO| changed: [cmvolutility01.banglalink.net]
+2025-10-16 16:45:05,096 p=72306 u=uzzal n=ansible INFO| changed: [cmvolutility04.banglalink.net]
+2025-10-16 16:45:05,109 p=72306 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-10-16 16:45:05,163 p=72306 u=uzzal n=ansible INFO| changed: [cmvolutility03.banglalink.net]
+2025-10-16 16:45:05,899 p=72306 u=uzzal n=ansible INFO| changed: [cmvolutilitylb02.banglalink.net]
+2025-10-16 16:45:05,931 p=72306 u=uzzal n=ansible INFO| TASK [Show SSH result] *******************************************************************************************************************************************************************************************************************************************************
+2025-10-16 16:45:05,967 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net] => 
+  msg: SSH to cmvolutility01.banglalink.net successful, logged in as root
+2025-10-16 16:45:05,971 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net] => 
+  msg: SSH to cmvolutility02.banglalink.net successful, logged in as root
+2025-10-16 16:45:05,974 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net] => 
+  msg: SSH to cmvolutility03.banglalink.net successful, logged in as root
+2025-10-16 16:45:05,982 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net] => 
+  msg: SSH to cmvolutility04.banglalink.net successful, logged in as root
+2025-10-16 16:45:05,987 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net] => 
+  msg: SSH to cmvolutilitylb01.banglalink.net successful, logged in as root
+2025-10-16 16:45:05,993 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net] => 
+  msg: SSH to cmvolutilitylb02.banglalink.net successful, logged in as root
+2025-10-16 16:45:05,994 p=72306 u=uzzal n=ansible INFO| PLAY [Test Internet connectivity with timeout] *******************************************************************************************************************************************************************************************************************************
+2025-10-16 16:45:05,997 p=72306 u=uzzal n=ansible INFO| TASK [Check HTTP status of Google (skip if >5s)] *****************************************************************************************************************************************************************************************************************************
+2025-10-16 16:45:07,460 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net]
+2025-10-16 16:45:07,477 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-10-16 16:45:07,559 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net]
+2025-10-16 16:45:07,619 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net]
+2025-10-16 16:45:07,688 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net]
+2025-10-16 16:45:08,999 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net]
+2025-10-16 16:45:09,012 p=72306 u=uzzal n=ansible INFO| TASK [Display HTTP status code] **********************************************************************************************************************************************************************************************************************************************
+2025-10-16 16:45:09,065 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility01.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-10-16 16:45:09,066 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-10-16 16:45:09,073 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility03.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-10-16 16:45:09,075 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutility04.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-10-16 16:45:09,078 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutilitylb01.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-10-16 16:45:09,093 p=72306 u=uzzal n=ansible INFO| ok: [cmvolutilitylb02.banglalink.net] => 
+  msg: |2-
+      HTTP status code: 200
+2025-10-16 16:45:09,094 p=72306 u=uzzal n=ansible INFO| PLAY RECAP *******************************************************************************************************************************************************************************************************************************************************************
+2025-10-16 16:45:09,094 p=72306 u=uzzal n=ansible INFO| cmvolutility01.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-10-16 16:45:09,094 p=72306 u=uzzal n=ansible INFO| cmvolutility02.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-10-16 16:45:09,094 p=72306 u=uzzal n=ansible INFO| cmvolutility03.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-10-16 16:45:09,094 p=72306 u=uzzal n=ansible INFO| cmvolutility04.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-10-16 16:45:09,094 p=72306 u=uzzal n=ansible INFO| cmvolutilitylb01.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-10-16 16:45:09,094 p=72306 u=uzzal n=ansible INFO| cmvolutilitylb02.banglalink.net : ok=9    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2025-10-16 16:46:02,277 p=73147 u=uzzal n=ansible ERROR| ERROR! couldn't resolve module/action 'community.general.podman_image'. This often indicates a misspelling, missing collection, or incorrect module path.
+
+The error appears to be in '/Users/uzzal/Projects/Banglalink/bl-cluster/bl-utility-stack/utility-ansible/roles/cert-exporter/podman/tasks/main.yml': line 62, column 3, but may
+be elsewhere in the file depending on the exact syntax problem.
+
+The offending line appears to be:
+
+
+- name: CERT EXPORTER ->  Pull x509-certificate-exporter Podman image
+  ^ here
+
+2025-10-16 16:48:40,024 p=73677 u=uzzal n=ansible INFO| PLAY [CERT EXPORTER -> Install & Configure Cert Exporter] ********************************************************************************************************************************************************************************************************************
+2025-10-16 16:48:41,782 p=73677 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : UTILITY CONTAINER -> Utility Container Source Directory] ****************************************************************************************************************************************************************************************
+2025-10-16 16:48:41,783 p=73677 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-10-16 16:48:43,067 p=73677 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : UTILITY CONTAINER NETWORK -> Check if external Podman network exists] ***************************************************************************************************************************************************************************
+2025-10-16 16:48:43,067 p=73677 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-10-16 16:48:43,106 p=73677 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : UTILITY CONTAINER NETWORK -> Print message if network does not exist] ***************************************************************************************************************************************************************************
+2025-10-16 16:48:43,106 p=73677 u=uzzal n=ansible INFO| skipping: [cmvolutility02.banglalink.net]
+2025-10-16 16:48:44,050 p=73677 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : CERT EXPORTER -> Ensure cert-exporter config directory exists] **********************************************************************************************************************************************************************************
+2025-10-16 16:48:44,050 p=73677 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-10-16 16:48:44,388 p=73677 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : CERT EXPORTER -> Generate config.yaml for cert-exporter] ****************************************************************************************************************************************************************************************
+2025-10-16 16:48:44,389 p=73677 u=uzzal n=ansible INFO| An exception occurred during task execution. To see the full traceback, use -vvv. The error was: If you are using a module and expect the file to exist on the remote, see the remote_src option
+2025-10-16 16:48:44,391 p=73677 u=uzzal n=ansible INFO| fatal: [cmvolutility02.banglalink.net]: FAILED! => changed=false 
+  msg: |-
+    Could not find or access 'config.yml.j2'
+    Searched in:
+            /Users/uzzal/Projects/Banglalink/bl-cluster/bl-utility-stack/utility-ansible/roles/cert-exporter/podman/templates/config.yml.j2
+            /Users/uzzal/Projects/Banglalink/bl-cluster/bl-utility-stack/utility-ansible/roles/cert-exporter/podman/config.yml.j2
+            /Users/uzzal/Projects/Banglalink/bl-cluster/bl-utility-stack/utility-ansible/roles/cert-exporter/podman/tasks/templates/config.yml.j2
+            /Users/uzzal/Projects/Banglalink/bl-cluster/bl-utility-stack/utility-ansible/roles/cert-exporter/podman/tasks/config.yml.j2
+            /Users/uzzal/Projects/Banglalink/bl-cluster/bl-utility-stack/utility-ansible/playbooks/monitoring/templates/config.yml.j2
+            /Users/uzzal/Projects/Banglalink/bl-cluster/bl-utility-stack/utility-ansible/playbooks/monitoring/config.yml.j2 on the Ansible Controller.
+    If you are using a module and expect the file to exist on the remote, see the remote_src option
+2025-10-16 16:48:44,395 p=73677 u=uzzal n=ansible INFO| PLAY RECAP *******************************************************************************************************************************************************************************************************************************************************************
+2025-10-16 16:48:44,395 p=73677 u=uzzal n=ansible INFO| cmvolutility02.banglalink.net : ok=3    changed=2    unreachable=0    failed=1    skipped=1    rescued=0    ignored=0   
+2025-10-16 16:49:41,558 p=73953 u=uzzal n=ansible INFO| PLAY [CERT EXPORTER -> Install & Configure Cert Exporter] ********************************************************************************************************************************************************************************************************************
+2025-10-16 16:49:42,649 p=73953 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : UTILITY CONTAINER -> Utility Container Source Directory] ****************************************************************************************************************************************************************************************
+2025-10-16 16:49:42,650 p=73953 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-10-16 16:49:43,800 p=73953 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : UTILITY CONTAINER NETWORK -> Check if external Podman network exists] ***************************************************************************************************************************************************************************
+2025-10-16 16:49:43,800 p=73953 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-10-16 16:49:43,837 p=73953 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : UTILITY CONTAINER NETWORK -> Print message if network does not exist] ***************************************************************************************************************************************************************************
+2025-10-16 16:49:43,837 p=73953 u=uzzal n=ansible INFO| skipping: [cmvolutility02.banglalink.net]
+2025-10-16 16:49:44,969 p=73953 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : CERT EXPORTER -> Ensure cert-exporter config directory exists] **********************************************************************************************************************************************************************************
+2025-10-16 16:49:44,969 p=73953 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-10-16 16:49:47,207 p=73953 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : CERT EXPORTER -> Generate config.yaml for cert-exporter] ****************************************************************************************************************************************************************************************
+2025-10-16 16:49:47,207 p=73953 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-10-16 16:49:47,251 p=73953 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : CERT EXPORTER -> Pull x509-certificate-exporter Podman image] ***********************************************************************************************************************************************************************************
+2025-10-16 16:49:47,251 p=73953 u=uzzal n=ansible INFO| fatal: [cmvolutility02.banglalink.net]: FAILED! => 
+  msg: |-
+    The task includes an option with an undefined variable.. {{ registry_host }}/monitoring/x509-certificate-exporter:{{ cert_exporter_version }}: 'registry_host' is undefined
+  
+    The error appears to be in '/Users/uzzal/Projects/Banglalink/bl-cluster/bl-utility-stack/utility-ansible/roles/cert-exporter/podman/tasks/main.yml': line 49, column 3, but may
+    be elsewhere in the file depending on the exact syntax problem.
+  
+    The offending line appears to be:
+  
+  
+    - name: CERT EXPORTER -> Pull x509-certificate-exporter Podman image
+      ^ here
+2025-10-16 16:49:47,254 p=73953 u=uzzal n=ansible INFO| PLAY RECAP *******************************************************************************************************************************************************************************************************************************************************************
+2025-10-16 16:49:47,254 p=73953 u=uzzal n=ansible INFO| cmvolutility02.banglalink.net : ok=4    changed=1    unreachable=0    failed=1    skipped=1    rescued=0    ignored=0   
+2025-10-16 16:52:29,043 p=74596 u=uzzal n=ansible INFO| PLAY [CERT EXPORTER -> Install & Configure Cert Exporter] ********************************************************************************************************************************************************************************************************************
+2025-10-16 16:52:30,411 p=74596 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : UTILITY CONTAINER -> Utility Container Source Directory] ****************************************************************************************************************************************************************************************
+2025-10-16 16:52:30,413 p=74596 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-10-16 16:52:31,748 p=74596 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : UTILITY CONTAINER NETWORK -> Check if external Podman network exists] ***************************************************************************************************************************************************************************
+2025-10-16 16:52:31,748 p=74596 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-10-16 16:52:31,781 p=74596 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : UTILITY CONTAINER NETWORK -> Print message if network does not exist] ***************************************************************************************************************************************************************************
+2025-10-16 16:52:31,782 p=74596 u=uzzal n=ansible INFO| skipping: [cmvolutility02.banglalink.net]
+2025-10-16 16:52:32,834 p=74596 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : CERT EXPORTER -> Ensure cert-exporter config directory exists] **********************************************************************************************************************************************************************************
+2025-10-16 16:52:32,835 p=74596 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-10-16 16:52:34,595 p=74596 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : CERT EXPORTER -> Generate config.yaml for cert-exporter] ****************************************************************************************************************************************************************************************
+2025-10-16 16:52:34,595 p=74596 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-10-16 16:52:34,637 p=74596 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : CERT EXPORTER -> Pull x509-certificate-exporter Podman image] ***********************************************************************************************************************************************************************************
+2025-10-16 16:52:34,637 p=74596 u=uzzal n=ansible INFO| fatal: [cmvolutility02.banglalink.net]: FAILED! => 
+  msg: |-
+    The task includes an option with an undefined variable.. {{ registry_host }}/monitoring/x509-certificate-exporter:{{ cert_exporter_version }}: 'registry_host' is undefined
+  
+    The error appears to be in '/Users/uzzal/Projects/Banglalink/bl-cluster/bl-utility-stack/utility-ansible/roles/cert-exporter/podman/tasks/main.yml': line 49, column 3, but may
+    be elsewhere in the file depending on the exact syntax problem.
+  
+    The offending line appears to be:
+  
+  
+    - name: CERT EXPORTER -> Pull x509-certificate-exporter Podman image
+      ^ here
+2025-10-16 16:52:34,640 p=74596 u=uzzal n=ansible INFO| PLAY RECAP *******************************************************************************************************************************************************************************************************************************************************************
+2025-10-16 16:52:34,640 p=74596 u=uzzal n=ansible INFO| cmvolutility02.banglalink.net : ok=4    changed=2    unreachable=0    failed=1    skipped=1    rescued=0    ignored=0   
+2025-10-16 18:09:41,017 p=75547 u=uzzal n=ansible INFO| PLAY [CERT EXPORTER -> Install & Configure Cert Exporter] ********************************************************************************************************************************************************************************************************************
+2025-10-16 18:09:42,201 p=75547 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : UTILITY CONTAINER -> Utility Container Source Directory] ****************************************************************************************************************************************************************************************
+2025-10-16 18:09:42,202 p=75547 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-10-16 18:09:42,877 p=75547 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : UTILITY CONTAINER NETWORK -> Check if external Podman network exists] ***************************************************************************************************************************************************************************
+2025-10-16 18:09:42,878 p=75547 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-10-16 18:09:42,917 p=75547 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : UTILITY CONTAINER NETWORK -> Print message if network does not exist] ***************************************************************************************************************************************************************************
+2025-10-16 18:09:42,918 p=75547 u=uzzal n=ansible INFO| skipping: [cmvolutility02.banglalink.net]
+2025-10-16 18:09:43,483 p=75547 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : CERT EXPORTER -> Ensure cert-exporter config directory exists] **********************************************************************************************************************************************************************************
+2025-10-16 18:09:43,484 p=75547 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-10-16 18:09:44,552 p=75547 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : CERT EXPORTER -> Generate config.yaml for cert-exporter] ****************************************************************************************************************************************************************************************
+2025-10-16 18:09:44,552 p=75547 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-10-16 18:09:45,273 p=75547 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : CERT EXPORTER -> Pull x509-certificate-exporter Podman image] ***********************************************************************************************************************************************************************************
+2025-10-16 18:09:45,274 p=75547 u=uzzal n=ansible INFO| fatal: [cmvolutility02.banglalink.net]: FAILED! => changed=false 
+  cmd:
+  - podman
+  - pull
+  - cmvolimgrepo01.banglalink.net/monitoring/x509-certificate-exporter:3.19.1
+  delta: '0:00:00.059549'
+  end: '2025-10-16 18:09:45.237180'
+  msg: non-zero return code
+  rc: 125
+  start: '2025-10-16 18:09:45.177631'
+  stderr: |-
+    Trying to pull cmvolimgrepo01.banglalink.net/monitoring/x509-certificate-exporter:3.19.1...
+    Error: initializing source docker://cmvolimgrepo01.banglalink.net/monitoring/x509-certificate-exporter:3.19.1: pinging container registry cmvolimgrepo01.banglalink.net: Get "https://cmvolimgrepo01.banglalink.net/v2/": tls: failed to verify certificate: x509: certificate signed by unknown authority
+  stderr_lines: <omitted>
+  stdout: ''
+  stdout_lines: <omitted>
+2025-10-16 18:09:45,278 p=75547 u=uzzal n=ansible INFO| PLAY RECAP *******************************************************************************************************************************************************************************************************************************************************************
+2025-10-16 18:09:45,278 p=75547 u=uzzal n=ansible INFO| cmvolutility02.banglalink.net : ok=4    changed=2    unreachable=0    failed=1    skipped=1    rescued=0    ignored=0   
+2025-10-16 18:15:51,769 p=76844 u=uzzal n=ansible INFO| PLAY [CERT EXPORTER -> Install & Configure Cert Exporter] ********************************************************************************************************************************************************************************************************************
+2025-10-16 18:15:52,660 p=76844 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : UTILITY CONTAINER -> Utility Container Source Directory] ****************************************************************************************************************************************************************************************
+2025-10-16 18:15:52,661 p=76844 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-10-16 18:15:53,630 p=76844 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : UTILITY CONTAINER NETWORK -> Check if external Podman network exists] ***************************************************************************************************************************************************************************
+2025-10-16 18:15:53,631 p=76844 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-10-16 18:15:53,668 p=76844 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : UTILITY CONTAINER NETWORK -> Print message if network does not exist] ***************************************************************************************************************************************************************************
+2025-10-16 18:15:53,668 p=76844 u=uzzal n=ansible INFO| skipping: [cmvolutility02.banglalink.net]
+2025-10-16 18:15:54,308 p=76844 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : CERT EXPORTER -> Ensure cert-exporter config directory exists] **********************************************************************************************************************************************************************************
+2025-10-16 18:15:54,308 p=76844 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-10-16 18:15:55,427 p=76844 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : CERT EXPORTER -> Generate config.yaml for cert-exporter] ****************************************************************************************************************************************************************************************
+2025-10-16 18:15:55,428 p=76844 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-10-16 18:16:02,232 p=76844 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : CERT EXPORTER -> Pull x509-certificate-exporter Podman image] ***********************************************************************************************************************************************************************************
+2025-10-16 18:16:02,232 p=76844 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-10-16 18:16:02,896 p=76844 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : CERT EXPORTER -> Stop existing cert-exporter container if running] ******************************************************************************************************************************************************************************
+2025-10-16 18:16:02,896 p=76844 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-10-16 18:16:02,939 p=76844 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : CERT EXPORTER -> Run x509-certificate-exporter container] ***************************************************************************************************************************************************************************************
+2025-10-16 18:16:02,940 p=76844 u=uzzal n=ansible INFO| fatal: [cmvolutility02.banglalink.net]: FAILED! => 
+  msg: |-
+    The task includes an option with an undefined variable.. 'cert_exporter_data_dir' is undefined
+  
+    The error appears to be in '/Users/uzzal/Projects/Banglalink/bl-cluster/bl-utility-stack/utility-ansible/roles/cert-exporter/podman/tasks/main.yml': line 65, column 3, but may
+    be elsewhere in the file depending on the exact syntax problem.
+  
+    The offending line appears to be:
+  
+  
+    - name: CERT EXPORTER -> Run x509-certificate-exporter container
+      ^ here
+2025-10-16 18:16:02,943 p=76844 u=uzzal n=ansible INFO| PLAY RECAP *******************************************************************************************************************************************************************************************************************************************************************
+2025-10-16 18:16:02,943 p=76844 u=uzzal n=ansible INFO| cmvolutility02.banglalink.net : ok=6    changed=3    unreachable=0    failed=1    skipped=1    rescued=0    ignored=0   
+2025-10-16 18:18:15,761 p=77412 u=uzzal n=ansible INFO| PLAY [CERT EXPORTER -> Install & Configure Cert Exporter] ********************************************************************************************************************************************************************************************************************
+2025-10-16 18:18:16,629 p=77412 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : UTILITY CONTAINER -> Utility Container Source Directory] ****************************************************************************************************************************************************************************************
+2025-10-16 18:18:16,630 p=77412 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-10-16 18:18:17,281 p=77412 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : UTILITY CONTAINER NETWORK -> Check if external Podman network exists] ***************************************************************************************************************************************************************************
+2025-10-16 18:18:17,282 p=77412 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-10-16 18:18:17,318 p=77412 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : UTILITY CONTAINER NETWORK -> Print message if network does not exist] ***************************************************************************************************************************************************************************
+2025-10-16 18:18:17,318 p=77412 u=uzzal n=ansible INFO| skipping: [cmvolutility02.banglalink.net]
+2025-10-16 18:18:17,933 p=77412 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : CERT EXPORTER -> Ensure cert-exporter config directory exists] **********************************************************************************************************************************************************************************
+2025-10-16 18:18:17,933 p=77412 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-10-16 18:18:18,980 p=77412 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : CERT EXPORTER -> Generate config.yaml for cert-exporter] ****************************************************************************************************************************************************************************************
+2025-10-16 18:18:18,980 p=77412 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-10-16 18:18:23,080 p=77412 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : CERT EXPORTER -> Pull x509-certificate-exporter Podman image] ***********************************************************************************************************************************************************************************
+2025-10-16 18:18:23,080 p=77412 u=uzzal n=ansible INFO| ok: [cmvolutility02.banglalink.net]
+2025-10-16 18:18:23,745 p=77412 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : CERT EXPORTER -> Stop existing cert-exporter container if running] ******************************************************************************************************************************************************************************
+2025-10-16 18:18:23,746 p=77412 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-10-16 18:18:24,589 p=77412 u=uzzal n=ansible INFO| TASK [cert-exporter/podman : CERT EXPORTER -> Run x509-certificate-exporter container] ***************************************************************************************************************************************************************************************
+2025-10-16 18:18:24,589 p=77412 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-10-16 18:18:25,624 p=77412 u=uzzal n=ansible INFO| RUNNING HANDLER [cert-exporter/podman : Restart cert-exporter container] *****************************************************************************************************************************************************************************************************
+2025-10-16 18:18:25,624 p=77412 u=uzzal n=ansible INFO| changed: [cmvolutility02.banglalink.net]
+2025-10-16 18:18:25,628 p=77412 u=uzzal n=ansible INFO| PLAY RECAP *******************************************************************************************************************************************************************************************************************************************************************
+2025-10-16 18:18:25,628 p=77412 u=uzzal n=ansible INFO| cmvolutility02.banglalink.net : ok=8    changed=5    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   

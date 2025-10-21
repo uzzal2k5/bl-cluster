@@ -1,0 +1,59 @@
+# roles/cer_exporter/defaults/main.yml
+common_packages:
+  - tar
+  - unzip
+
+cert_exporter_version: "3.19.1"
+cert_expporter_pkg_url: "https://github.com/enix/x509-certificate-exporter/releases/download/v{{ cert_exporter_version }}/x509-certificate-exporter.linux-amd64.tar.gz"
+cer_exporter_bin_path: "/usr/local/bin/x509-certificate-exporter"
+cert_exporter_dir: /etc/ssl-exporter
+cer_exporter_user: "nobody"
+cer_exporter_group: "nogroup"
+
+cer_exporter_listen_port: 9117
+
+# Deployment mode: systemd (binary) or podman (container)
+cer_exporter_deploy_mode: "systemd"
+
+
+# Certificates to scan
+cer_exporter_probes:
+  - name: "app-https"
+    https:
+      - "https://cmk8sgrafana.banglalink.net:3000/"
+      - "https://cmvolimgrepo01.banglalink.net/"
+      - "https://cmk8sportainer.banglalink.net:9443/"
+      - "https://cmk8skclock.banglalink.net:8443/"
+  # 1. Monitor local server certificates (*.crt)
+  - name: "local-server-certs"
+    include_glob:
+      - "/etc/ssl/certs/*.crt"
+      - "/etc/pki/tls/certs/*.crt"
+    include_subfolders: true
+
+  # 2. Monitor trusted root / provider CA certificates
+  - name: "trusted-ca-certs"
+    include_glob:
+      - "/etc/ssl/certs/ca-bundle.crt"
+      - "/etc/pki/ca-trust/extracted/pem/*.pem"
+    include_subfolders: true
+
+  # 3. Certificates stored in Podman secrets (mounted volumes)
+  - name: "podman-secrets-certs"
+    include_glob:
+      - "/run/secrets/*.crt"
+      - "/run/secrets/*.pem"
+    include_subfolders: true
+
+  # 4. Certificates inside Java Keystore
+  - name: "keystore-certs"
+    keystores:
+      - path: "/etc/ssl/keystore/keystore.jks"
+        password: "{{ lookup('env','KEYSTORE_PASSWORD') }}"
+        type: "jks"  # Can also be "pkcs12"
+
+    include_subfolders: true
+
+
+
+

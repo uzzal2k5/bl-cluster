@@ -1,63 +1,79 @@
-#- name: Kubernetes Cluster Reset -> Ask for reset password (optional)
-#  ansible.builtin.pause:
-#    prompt: "Enter password to allow automatic cluster reset (leave blank to skip)"
-#    echo: false
-#  register: reset_password_input
-#  tags:
-#    - cluster-reset
-#
-#- name: Kubernetes Cluster Reset -> Check reset password and set fact
-#  ansible.builtin.set_fact:
-#    reset_allowed: "{{ reset_password_input.user_input == reset_password }}"
-#  tags:
-#    - cluster-reset
-#
-#- name: Kubernetes Cluster Reset -> Skip reset if password not provided or incorrect
-#  ansible.builtin.debug:
-#    msg: "Automatic cluster reset skipped. Password not provided or incorrect."
-#  when: not reset_allowed
-#  tags:
-#    - cluster-reset
+- name: CLEANUP CLUSTER -> Kubernetes Cluster Reset -> Ask for reset password (optional)
+  ansible.builtin.pause:
+    prompt: "Enter password to allow automatic cluster reset (leave blank to skip)"
+    echo: no
+  register: input_password
+  run_once: true
+  delegate_to: localhost
+  tags:
+    - cluster-reset
 
-#- name: Kubernetes Cluster Reset -> Set cluster reset flag
-#  ansible.builtin.set_fact:
-#    do_reset: "{{ auto_reset_cluster and reset_allowed }}"
-#  tags:
-#    - cluster-reset
 
-- name: Copy reset.sh to target nodes
+- name: Kubernetes Cluster Reset -> Check reset password and set fact
+  ansible.builtin.set_fact:
+    reset_allowed: >-
+      {{ input_password.user_input != '' and input_password.user_input == id_pass }}
+  run_once: true
+  delegate_to: localhost
+  tags:
+    - cluster-reset
+
+- name: Kubernetes Cluster Reset -> Skip reset if password not provided or incorrect
+  ansible.builtin.debug:
+    msg: "Automatic cluster reset skipped. Password not provided or incorrect."
+  run_once: true
+  delegate_to: localhost
+  when: not reset_allowed
+  tags:
+    - cluster-reset
+
+- name: Kubernetes Cluster Reset -> Set cluster reset flag
+  ansible.builtin.set_fact:
+    do_reset: "{{ auto_reset_cluster and reset_allowed }}"
+  when: reset_allowed
+  tags:
+    - cluster-reset
+#===========
+- name: CONTROL PLANE CLEANUP -> Copy reset.sh to target nodes
   ansible.builtin.copy:
     src: reset.sh
     dest: "{{ cleanup_script }}"
     mode: '0755'
+  when:
+    - do_reset
+    - "'kube_control_plane' in group_names"
   tags:
     - cleanup
     - reset-cluster
 
-- name: Execute reset.sh safely
+- name: CONTROL PLANE CLEANUP -> Execute reset.sh safely
   ansible.builtin.shell: "yes | bash {{ cleanup_script }}"
   become: yes
   args:
     executable: /bin/bash
   environment:
     KUBECONFIG:  "{{ '/etc/kubernetes/admin.conf' if inventory_hostname in groups['kube_control_plane'] else '/dev/null' }}"
+  register: cleanup_result
+  ignore_errors: yes
+  when:
+    - do_reset
+    - "'kube_control_plane' in group_names"
   tags:
     - cleanup
     - reset-cluster
-  register: cleanup_result
-  ignore_errors: yes
 
-- name: Show cleanup output
+- name: CONTROL PLANE CLEANUP -> Show cleanup output
   ansible.builtin.debug:
     var: cleanup_result.stdout_lines
+  when: do_reset
   tags:
     - cleanup
     - reset-cluster
 
 - name: Kubernetes Cluster Reset -> Reset Kubernetes cluster on all nodes
   ansible.builtin.shell: kubeadm reset -f
-  #when: do_reset
   ignore_errors: true
+  when: do_reset
   tags:
     - cluster-reset
 
@@ -66,8 +82,8 @@
     name: kubelet
     state: stopped
     enabled: no
-  #when: do_reset
   ignore_errors: true
+  when: do_reset
   tags:
     - cluster-reset
 
@@ -76,8 +92,8 @@
     name: "{{ container_runtime }}"
     state: stopped
     enabled: no
-  #when: do_reset
   ignore_errors: true
+  when: do_reset
   tags:
     - cluster-reset
 
@@ -86,8 +102,8 @@
     name: containerd
     state: absent
     autoremove: yes
-  #when: do_reset
   ignore_errors: true
+  when: do_reset
   tags:
     - cluster-reset
 
@@ -95,8 +111,8 @@
   ansible.builtin.dnf:
     name: "{{ kubernetes_pkg }}"
     state: absent
-  #when: do_reset
   ignore_errors: true
+  when: do_reset
   tags:
     - cluster-reset
 
@@ -105,8 +121,8 @@
     path: "{{ item }}"
     state: absent
   loop: "{{ k8s_bin_dirs }}"
-  #when: do_reset
   ignore_errors: true
+  when: do_reset
   tags:
     - cluster-reset
 
@@ -115,8 +131,8 @@
     path: "{{ item }}"
     state: absent
   loop: "{{ k8s_dirs }}"
-  #when: do_reset
   ignore_errors: true
+  when: do_reset
   tags:
     - cluster-reset
 
@@ -124,89 +140,78 @@
   ansible.builtin.file:
     path: /etc/cni/net.d
     state: absent
-  #when: do_reset
   ignore_errors: true
+  when: do_reset
   tags:
     - cluster-reset
-
+#========================================================================#
+# Flush IPTables
+#========================================================================#
 - name: Kubernetes Cluster Reset -> Flush iptables
   ansible.builtin.shell: iptables -F
-  #when: do_reset
   ignore_errors: true
+  when: do_reset
   tags:
     - cluster-reset
 
-
+#========================================================================#
 # Reset Firewalld
+#========================================================================#
 - name: Gather service facts
   ansible.builtin.service_facts:
   ignore_errors: yes
+  when: do_reset
 
-- name: Reload firewalld if running
-  ansible.builtin.systemd:
-    name: firewalld
-    state: reloaded
-  when: "'firewalld.service' in ansible_facts.services and ansible_facts.services['firewalld.service'].state == 'running'"
-  ignore_errors: yes
-
-
-- name: Set default zone to public
-  ansible.builtin.command: firewall-cmd --set-default-zone=public
-  ignore_errors: yes
-
-- name: Remove all rich rules from public zone
+- name: Flush all firewalld ports, services, rich rules, and direct rules
   ansible.builtin.shell: |
-    for rule in $(firewall-cmd --permanent --zone=public --list-rich-rules); do
-      firewall-cmd --permanent --zone=public --remove-rich-rule "$rule"
-    done
-  args:
-    executable: /bin/bash
-  ignore_errors: yes
+    #!/bin/bash
+    set -euo pipefail
 
-- name: Remove all direct rules
-  ansible.builtin.shell: |
-    for rule in $(firewall-cmd --permanent --direct --get-all-rules); do
-      firewall-cmd --permanent --direct --remove-rule $rule
-    done
-  args:
-    executable: /bin/bash
-  ignore_errors: yes
-
-- name: Ensure SSH is allowed in public zone
-  ansible.builtin.command: firewall-cmd --permanent --zone=public --add-service=ssh
-  ignore_errors: yes
-  
-- name: Reload firewalld if running
-  ansible.builtin.command: firewall-cmd --reload
-  when: ansible_facts.services['firewalld.service'].state == "running"
-  ignore_errors: yes
-
-- name: Flush all firewalld ports, services, and rules
-  ansible.builtin.shell: |
-    # Delete all ports in all zones
+    # Loop through all zones
     for zone in $(firewall-cmd --get-zones); do
-      for port in $(firewall-cmd --zone=$zone --list-ports); do
-        firewall-cmd --permanent --zone=$zone --remove-port=$port || true
+      # Remove all permanent ports
+      for port in $(firewall-cmd --zone="$zone" --list-ports); do
+        firewall-cmd --permanent --zone="$zone" --remove-port="$port" || true
       done
-      for svc in $(firewall-cmd --zone=$zone --list-services); do
-        firewall-cmd --permanent --zone=$zone --remove-service=$svc || true
+
+      # Remove all permanent services
+      for svc in $(firewall-cmd --zone="$zone" --list-services); do
+        firewall-cmd --permanent --zone="$zone" --remove-service="$svc" || true
       done
-      firewall-cmd --permanent --zone=$zone --remove-rich-rule=all || true
+
+      # Remove all rich rules
+      firewall-cmd --permanent --zone="$zone" --remove-rich-rule=all || true
     done
+
+    # Remove all direct rules
+    for rule in $(firewall-cmd --permanent --direct --get-all-rules); do
+      firewall-cmd --permanent --direct --remove-rule $rule || true
+    done
+
+    # Set default zone to public
+    firewall-cmd --set-default-zone=public || true
+
+    # Ensure SSH is allowed
+    firewall-cmd --permanent --zone=public --add-service=ssh || true
+
+    # Reload firewalld to apply changes
     firewall-cmd --reload || true
   args:
     executable: /bin/bash
   become: true
   ignore_errors: yes
+  when: do_reset
 
-- name: Stop firewalld
+- name: Stop firewalld service
   ansible.builtin.service:
     name: firewalld
     state: stopped
   become: true
+  when: do_reset
 
-- name: Disable firewalld on boot
+- name: Disable firewalld from starting on boot
   ansible.builtin.service:
     name: firewalld
-    enabled: no
+    enabled: false
   become: true
+  when: do_reset

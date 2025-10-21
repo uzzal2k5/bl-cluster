@@ -1,0 +1,24 @@
+
+- name: K8S DASHBOARD -> Deploy metrics-server Components
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('file', 'components.yml') | from_yaml_all }}"
+    wait: yes
+    wait_timeout: 300
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+- name: K8S DASHBOARD ->Deploy Recommended Dashboard (Cluster Wide )
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('file', 'dashboard-recommended.yml') | from_yaml_all }}"
+    wait: yes
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+- name: K8S DASHBOARD -> Dashboard Service [NodePort]
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'dashboard-nodeport-svc.yml.j2') | from_yaml }}"
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"

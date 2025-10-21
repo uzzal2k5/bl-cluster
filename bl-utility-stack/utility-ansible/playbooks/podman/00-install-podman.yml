@@ -1,0 +1,9 @@
+- name: Install & Configure Podman
+  hosts: utility_podman_srv:utility_portainer_srv
+  become: true
+  gather_facts: yes
+  strategy: linear
+  roles:
+    - role: podman
+
+

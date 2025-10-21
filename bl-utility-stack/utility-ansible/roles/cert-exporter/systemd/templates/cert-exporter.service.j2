@@ -1,0 +1,16 @@
+[Unit]
+Description=X.509 Certificate Exporter
+After=network.target
+
+[Service]
+ExecStart={{ cer_exporter_bin_path }} \
+    --config {{ cert_exporter_dir }}/config.yaml \
+    --listen-address :{{ cer_exporter_listen_port }}
+    --web.listen-address=0.0.0.0:{{ cer_exporter_listen_port }}
+
+Restart=always
+User={{ cer_exporter_user }}
+Group={{ cer_exporter_group }}
+
+[Install]
+WantedBy=multi-user.target

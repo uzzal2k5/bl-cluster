@@ -1,0 +1,7 @@
+- name: Kubernetes Dashboard [Default]
+  hosts: kube_control_plane[0]
+  become: true
+  gather_facts: true
+  strategy: linear
+  roles:
+    - role: k8s-cluster/dashboard

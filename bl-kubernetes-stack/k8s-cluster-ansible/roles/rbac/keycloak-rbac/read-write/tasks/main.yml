@@ -1,0 +1,27 @@
+- name: "Ensure the namespace exists"
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: "{{ ns }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - keycloak-rbac
+
+- name: Create Role for the namespace
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'role.yml.j2' ) | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - keycloak-rbac
+
+- name: Create RoleBinding for the namespace Role
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'role-binding.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - keycloak-rbac

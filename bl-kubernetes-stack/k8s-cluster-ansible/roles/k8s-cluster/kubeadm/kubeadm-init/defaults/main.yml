@@ -18,26 +18,24 @@ kube_dns_domain: cluster.local
 kubelet_config: "{{ kubeadm_cfg_dir }}/kubelet.conf"
 advertiseAddress: "{{ hostvars[inventory_hostname]['ansible_' + kube_cluster_interface]['ipv4']['address'] }}"
 
-
-# IDP [keycloak] Configure
-oidc_issuer: https://cmk8skclock.banglalink.net:8443/realms/banglalink-k8s
-oidc_client_id: k8s-dev-client
-oidc_ca_cert: keycloak-ca.crt
-
-
-
-
+#=======================================================#
 # Extra Arguments and OIDC Config
+#Add [if authorization enabled ]
+#  - name: "oidc-client-secret"
+#    value: "{{ oidc_client_secret }}"
+#=======================================================#
 kube_apiserver_extra_args:
   - name: "authorization-mode"
     value: "Node,RBAC"
-#  - name: "oidc-issuer-url"
-#    value: "{{ oidc_issuer }}"
-#  - name: "oidc-client-id"
-#    value: "{{ oidc_client_id }}"
-#  - name: "oidc-username-claim"
-#    value: "preferred_username"
-#  - name: "oidc-groups-claim"
-#    value: "groups"
-#  - name: "oidc-ca-file"
-#    value: "{{ kube_cert_dir }}/{{ oidc_ca_cert }}"
+  - name: "oidc-issuer-url"
+    value: "{{ oidc_issuer }}"
+  - name: "oidc-client-id"
+    value: "{{ oidc_client_id }}"
+  - name: "oidc-username-claim"
+    value: "preferred_username"
+  - name: "oidc-groups-claim"
+    value: "groups"
+  - name: "oidc-groups-prefix"
+    value: "keycloak:"
+  - name: "oidc-ca-file"
+    value: "{{ kube_cert_dir }}/{{ oidc_ca_cert }}"

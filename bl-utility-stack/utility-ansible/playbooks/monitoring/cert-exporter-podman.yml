@@ -1,0 +1,8 @@
+# playbooks/cer_exporter.yml
+- name: CERT EXPORTER -> Install & Configure Cert Exporter
+  hosts: utility_monitoring_srv
+  become: true
+  gather_facts: no
+  strategy: free
+  roles:
+    - role: cert-exporter/podman

@@ -13,4 +13,4 @@ galaxy_info:
         - "9"
 
 dependencies:
-  - reset/cilium
+  - role: reset/cilium

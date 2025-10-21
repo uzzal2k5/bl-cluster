@@ -1,0 +1,7 @@
+- name: Restart cert-exporter container
+  ansible.builtin.command: >
+    podman restart {{ cert_exporter_container_name }}
+  register: restart_result
+  failed_when: restart_result.rc not in [0, 125]
+  changed_when: restart_result.rc == 0
+  ignore_errors: true

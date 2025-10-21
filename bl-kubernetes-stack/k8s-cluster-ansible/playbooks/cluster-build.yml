@@ -69,16 +69,22 @@
 - name: Monitoring -> Install Kubernetes State Metrics
   import_playbook: monitoring/01-kubernetes-state-metrics.yml
 
+- name: Monitoring -> Install cAdvisor
+  import_playbook: monitoring/04-cadvisor.yml
+
+- name: Monitoring -> Install Cert Exporter
+  import_playbook: monitoring/05-cert-exporter.yml
+
 - name: Monitoring -> Install Promtail
   import_playbook: monitoring/03-promtail.yml
 
-# 1️⃣3️⃣ Optional Dashboard
-# - name: Kubernetes Dashboard
-#   import_playbook: k8s-cluster/16-k8s-dashboard.yml
+ # 1️⃣3️⃣ Optional Dashboard
+- name: Kubernetes Dashboard
+  import_playbook: k8s-cluster/16-default-dashboard.yml
 
-# 1️⃣4️⃣ RBAC Setup
-- name: RBAC -> Create Roles
-  import_playbook: rbac/create-roles.yml
+## 1️⃣4️⃣ RBAC Setup
+#- name: RBAC -> Create Roles
+#  import_playbook: rbac/create-roles.yml
 
 # 1️⃣5️⃣ Configure Cluster Firewall
 - name: K8S Cluster -> Configure Firewalld / NFTables

@@ -1,0 +1,35 @@
+# Required Host Environment Presets
+ansible_python_interpreter: /usr/bin/python3.9
+
+# Timezone
+timezone: Asia/Dhaka
+
+# Ansible Privilege
+ansible_become: true
+ansible_become_method: sudo
+
+# Containerd
+container_runtime: "containerd"
+cri_socket: "/var/run/{{ container_runtime }}/{{ container_runtime }}.sock"
+
+# Image Registry
+kube_image_repo: registry.k8s.io
+registry_host: "cmvolimgrepo01.banglalink.net"
+private_img_repo: "{{ registry_host }}/k8v1334"
+private_registry_enable: true
+image_repo: "{{ private_img_repo | default('kube_image_repo') }}"
+pause_image_repo: "{{ image_repo }}/pause:3.10"
+
+#Kubernetes Cluster
+kube_version: "1.33.4"
+kube_apiVersion: "kubeadm.k8s.io/v1beta4"
+cluster_name: kubernetes
+ca_certificate_life: 3650
+
+# IDP [keycloak] Configure
+oidc_issuer: https://cmk8skclock.banglalink.net:8443/realms/banglalink-k8s
+oidc_client_id: k8s-test-client
+oidc_ca_cert: keycloak-ca.crt
+
+# Password to allow automatic cluster reset
+# id_pass: "<Check Vault.yml>"

@@ -42,8 +42,6 @@
   loop: "{{ rbac_users | selectattr('group','equalto','read-write') | map(attribute='ns') | unique | list }}"
   loop_control:
     loop_var: ns
-#  vars:
-#    namespace: "{{ ns_name }}"
   tags:
     - rbac
     - roles
@@ -56,8 +54,6 @@
   loop: "{{ rbac_users | selectattr('group','equalto','read-only') | map(attribute='ns') | unique | list }}"
   loop_control:
     loop_var: ns
-#  vars:
-#    namespace: "{{ ns }}"
   tags:
     - rbac
     - roles

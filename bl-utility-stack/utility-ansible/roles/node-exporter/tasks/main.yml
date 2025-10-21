@@ -1,21 +1,21 @@
-- name: Ensure common packages are installed
+- name: NODE EXPORTER -> Ensure common packages are installed
   ansible.builtin.yum:
     name: "{{ common_packages }}"
     state: present
 
-- name: Download node_exporter
+- name: NODE EXPORTER -> Download node_exporter
   ansible.builtin.get_url:
     url: "{{ node_exporter_pkg_url }}"
     dest: /tmp/node_exporter.tar.gz
 
-- name: Extract node_exporter
+- name: NODE EXPORTER ->  Extract node_exporter
   ansible.builtin.unarchive:
     src: /tmp/node_exporter.tar.gz
     dest: /usr/local/bin/
     remote_src: true
     extra_opts: [--strip-components=1]
 
-- name: Create node_exporter systemd service
+- name: NODE EXPORTER -> Create node_exporter systemd service
   ansible.builtin.copy:
     dest: /etc/systemd/system/node_exporter.service
     content: |
@@ -31,11 +31,11 @@
       [Install]
       WantedBy=multi-user.target
 
-- name: Reload systemd to pick up new unit files
+- name: NODE EXPORTER -> Reload systemd to pick up new unit files
   ansible.builtin.systemd:
     daemon_reload: yes
 
-- name: Enable and start node_exporter
+- name: NODE EXPORTER -> Enable and start node_exporter
   ansible.builtin.systemd:
     name: node_exporter
     enabled: true
