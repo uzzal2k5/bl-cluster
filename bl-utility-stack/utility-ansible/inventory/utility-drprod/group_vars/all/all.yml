@@ -15,3 +15,40 @@ external_net: "external_net"
 repl_user: "repl_user"
 #repl_password: "replpass"
 #repl_password: "QsFR3pl1RV025tjHM@sT3r"
+
+#-----------------------------------------#
+# Kubernetes Cluster Information
+#-----------------------------------------#
+# Kubernetes Cluster
+cluster_name: kubernetes
+k8s_node_ips:
+  - 172.19.1.79
+
+# Control Plane LB
+cplb_node_ips:
+  - 172.19.1.87
+  - 172.19.1.160
+
+#kube-state-metrics
+ksm_node_ips:
+  - 172.19.1.79
+
+# k8s-cadvisor
+cadvisor_ips:
+  - 172.19.1.79
+
+# cert-exporter
+cert_exporter_ips:
+  - 172.19.1.79
+
+# Utility Node
+utility_node_ips:
+  - 172.19.1.151
+  - 172.19.1.152
+  - 172.19.1.153
+  - 172.19.1.154
+
+#utility-lb-exporter
+utility_lb_ips:
+  - 172.19.1.155:9100
+  - 172.19.1.156:9100

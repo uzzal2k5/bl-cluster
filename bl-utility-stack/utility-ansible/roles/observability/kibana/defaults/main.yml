@@ -1,0 +1,38 @@
+kibana_version: "8.19.5"
+kibana_image: "docker.elastic.co/kibana/kibana:{{ kibana_version }}"
+kibana_hosts_list: "{{ groups['kibana_hosts'] | default([]) }}"
+kibana_host: "0.0.0.0"
+kibana_port: 5601
+
+# ElasticSearch Details
+elasticsearch_hosts_list: "{{ groups['elasticsearch_hosts'] | default([]) }}"
+kibana_elasticsearch_hosts: "{{ elasticsearch_hosts_list | map('regex_replace', '(.*)', 'https://\\1:9200') | list }}"
+
+
+# Base data directory including hostname
+kibana_data_dir_base: "/app/{{ inventory_hostname }}/kibana/var/lib/kibana"
+
+kibana_src_path: "{{ utility_src_dir }}/kibana"
+kibana_config: "{{ kibana_src_path }}/config"
+
+# Security / SSL
+kibana_enable_ssl: true
+kibana_ssl_host_path: "{{ kibana_src_path }}/certs"
+kibana_cert_container_path: "/usr/share/kibana/config/certs"
+
+# SSL files (inside container)
+kibana_ssl_cert_file: "{{ kibana_cert_container_path }}/blcert.crt"
+kibana_ssl_key_file: "{{ kibana_cert_container_path }}/blcert.key"
+kibana_ssl_ca_file: "{{ kibana_cert_container_path }}/ca.crt"
+
+# External Podman network
+external_net: "external_net"
+
+
+kibana_user: "kibana_system"
+kibana_password: "YOUR_KIBANA_PASSWORD"  # Or pull from vault
+
+
+# Elasticsearch credentials
+es_username: "elastic"
+# es_password: <vault.yml>

@@ -1,3 +1,4 @@
+podman_stack: monitoring
 prometheus_version: "v3.5.0"
 prometheus_host_data_dir: "/opt/utility-container/prometheus/data/prometheus_data"
 prometheus_port: 9090
@@ -7,30 +8,14 @@ utility_src_dir: /opt/utility-container
 external_net: external_net
 
 
+# Prometheus
 prometheus_scrape_interval: "15s"
 prometheus_query_log_file: '""'
 prometheus_host: prometheus
 
-k8s_node_ips:
-  - 172.19.1.141
-  - 172.19.1.142
-  - 172.19.1.143
-  - 172.19.1.144
-  - 172.19.1.145
 
-cplb_node_ips:
-  - 172.19.1.146
-  - 172.19.1.147
 
-utility_node_ips:
-  - 172.19.1.148
-
-ksm_node_ips:
-  - 172.19.1.149
-  - 172.19.1.141
-  - 172.19.1.142
-  - 172.19.1.143
-  - 172.19.1.144
-  - 172.19.1.145
-
-cluster_name: "blk8s"
+#Loki
+loki_host_volume: "/app/{{ inventory_hostname }}/lib/containers/volumes/{{ podman_stack }}_loki-data/_data"
+loki_user: 10001
+loki_group: 10001

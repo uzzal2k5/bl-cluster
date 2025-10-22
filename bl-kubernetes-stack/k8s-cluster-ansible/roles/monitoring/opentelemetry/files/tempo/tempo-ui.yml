@@ -1,0 +1,27 @@
+# ----------------------------
+# Tempo UI Deployment
+# ----------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tempo-ui
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tempo-ui
+  template:
+    metadata:
+      labels:
+        app: tempo-ui
+    spec:
+      containers:
+        - name: tempo-ui
+          image: grafana/tempo-ui:2.9.0
+          env:
+            - name: TEMPO_URL
+              value: "http://tempo.monitoring.svc.cluster.local:3200"
+          ports:
+            - containerPort: 3000
+              name: ui

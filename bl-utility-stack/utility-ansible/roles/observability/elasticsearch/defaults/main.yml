@@ -1,0 +1,29 @@
+# Collect Elasticsearch hosts from the inventory group directly
+elasticsearch_hosts_list: "{{ groups['elasticsearch_hosts'] | default([]) }}"
+master_node: "{{ elasticsearch_hosts_list | first }}"
+data_nodes: "{{ elasticsearch_hosts_list[1:] }}"
+
+# Elasticsearch image and resource defaults
+elasticsearch_image: "docker.elastic.co/elasticsearch/elasticsearch:8.13.4"
+image_pull_policy: "always"
+es_java_opts: "-Xms1g -Xmx1g"
+
+# Base data directory including hostname
+es_data_dir_base: "/app/{{ inventory_hostname }}/elasticsearch/var/lib/elasticsearch"
+
+# External Podman network
+external_net: "external_net"
+
+# Security / SSL
+es_enable_ssl: true
+es_ssl_host_path: "{{ utility_src_dir }}/elasticsearch/certs"
+es_cert_container_path: "/usr/share/elasticsearch/config/certs"
+
+# SSL files (inside container)
+es_ssl_cert_file: "{{ es_cert_container_path }}/blcert.crt"
+es_ssl_key_file: "{{ es_cert_container_path }}/blcert.key"
+es_ssl_ca_file: "{{ es_cert_container_path }}/ca.crt"
+
+# Elasticsearch credentials
+es_username: "elastic"
+

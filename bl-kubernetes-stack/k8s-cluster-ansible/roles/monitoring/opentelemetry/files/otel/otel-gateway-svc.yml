@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: otel-gateway-nodeport
+  namespace: monitoring
+spec:
+  type: NodePort
+  selector:
+    app: otel-gateway
+  ports:
+    - name: otlp-grpc
+      port: 4317
+      targetPort: 4317
+      nodePort: 32017
+    - name: otlp-http
+      port: 4318
+      targetPort: 4318
+      nodePort: 32018
+

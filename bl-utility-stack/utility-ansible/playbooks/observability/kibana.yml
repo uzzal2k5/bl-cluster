@@ -1,0 +1,7 @@
+- name: KIBANA -> Install & Configure Kibana
+  hosts: kibana_hosts
+  become: true
+  gather_facts: no
+  strategy: free
+  roles:
+    - role: observability/kibana

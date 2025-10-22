@@ -1,0 +1,9 @@
+- name: ELASTICSEARCH -> Install & Configure Elasticsearch
+  hosts: elasticsearch_hosts
+  become: true
+  gather_facts: no
+  strategy: free
+  roles:
+    - role: observability/elasticsearch
+
+

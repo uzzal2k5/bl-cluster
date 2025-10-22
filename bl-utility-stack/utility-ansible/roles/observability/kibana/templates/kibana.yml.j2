@@ -1,0 +1,14 @@
+server.host: "{{ kibana_host }}"
+server.port: {{ kibana_port }}
+
+elasticsearch.hosts: [{% for host in kibana_elasticsearch_hosts %}"{{ host }}"{% if not loop.last %}, {% endif %}{% endfor %}]
+elasticsearch.username: "{{ es_username }}"
+elasticsearch.password: "{{ es_password }}"
+
+{% if kibana_enable_ssl %}
+server.ssl.enabled: true
+server.ssl.certificate: "{{ kibana_ssl_cert_file }}"
+server.ssl.key: "{{ kibana_ssl_key_file }}"
+elasticsearch.ssl.certificateAuthorities: ["{{ kibana_ssl_ca_file }}"]
+elasticsearch.ssl.verificationMode: full
+{% endif %}

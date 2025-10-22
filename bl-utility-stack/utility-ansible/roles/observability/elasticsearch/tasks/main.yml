@@ -1,0 +1,78 @@
+#-----------------------------------------------------#
+# Set vm.max_map_count on Hosts
+#-----------------------------------------------------#
+- name: Set vm.max_map_count temporarily (until next reboot)
+  ansible.builtin.sysctl:
+    name: vm.max_map_count
+    value: 262144
+    state: present
+    reload: yes
+
+- name: Ensure vm.max_map_count persists after reboot
+  ansible.builtin.lineinfile:
+    path: /etc/sysctl.conf
+    regexp: '^vm.max_map_count'
+    line: 'vm.max_map_count=262144'
+    state: present
+#-----------------------------------------------------#
+# ElasticSearch Configure
+#-----------------------------------------------------#
+- name: Create Elasticsearch data directory
+  ansible.builtin.file:
+    path: "{{ es_data_dir_base }}/{{ inventory_hostname }}"
+    state: directory
+    owner: 1000
+    group: 1000
+    mode: "0755"
+
+- name: Ensure SSL certificate directory exists
+  ansible.builtin.file:
+    path: "{{ es_ssl_host_path }}"
+    state: directory
+    owner: 1000
+    group: 1000
+    mode: "0755"
+
+- name: Copy SSL certificates to host
+  ansible.builtin.copy:
+    src: "certs/{{ item }}"
+    dest: "{{ es_ssl_host_path }}/{{ item }}"
+    owner: 1000
+    group: 1000
+    mode: "0644"
+  loop:
+    - blcert.crt
+    - blcert.key
+    - ca.crt
+
+- name: Ensure external Podman network exists
+  containers.podman.podman_network:
+    name: "{{ external_net }}"
+    state: present
+
+- name: Pull Elasticsearch image
+  containers.podman.podman_image:
+    name: "{{ elasticsearch_image }}"
+    state: present
+
+- name: Verify Elasticsearch image exists
+  containers.podman.podman_image_info:
+    name: "{{ elasticsearch_image }}"
+  register: es_image_info
+
+- name: Fail if Elasticsearch image not found
+  ansible.builtin.fail:
+    msg: "Elasticsearch image {{ elasticsearch_image }} was not pulled successfully!"
+  when: es_image_info.images | length == 0
+
+
+- name: Generate elasticsearch.yml from env file
+  ansible.builtin.template:
+    src: elasticsearch.yml.j2
+    dest: "{{ utility_src_dir }}/elasticsearch/elasticsearch.yml"
+    owner: 1000
+    group: 1000
+    mode: 0644
+
+- name: Run Elasticsearch container using template
+  ansible.builtin.include_tasks: "{{ role_path }}/templates/es_container.yml.j2"

@@ -1,0 +1,45 @@
+cluster.name: es-cluster
+node.name: {{ inventory_hostname }}
+
+network.host: 0.0.0.0
+http.port: 9200
+transport.port: 9300
+
+# Discovery settings for multi-node cluster
+# discovery.seed_hosts: {{ elasticsearch_hosts_list | join(',') }}
+
+# Discovery settings for multi-node cluster
+discovery.seed_hosts:
+{% for host in elasticsearch_hosts_list %}
+  - {{ host }}
+{% endfor %}
+
+cluster.initial_master_nodes: {{ master_node }}
+
+{% if inventory_hostname == master_node %}
+node.roles: [ "master","data" ]
+{% else %}
+node.roles: [ "data" ]
+{% endif %}
+
+
+# Paths
+path.data: /usr/share/elasticsearch/data
+path.logs: /usr/share/elasticsearch/logs
+
+# Security
+xpack.security.enabled: true
+
+{% if es_enable_ssl %}
+# HTTP SSL (client communication)
+xpack.security.http.ssl.enabled: true
+xpack.security.http.ssl.key: {{ es_ssl_key_file }}
+xpack.security.http.ssl.certificate: {{ es_ssl_cert_file }}
+xpack.security.http.ssl.certificate_authorities: [ "{{ es_ssl_ca_file }}" ]
+
+# Transport SSL (node-to-node communication)
+xpack.security.transport.ssl.enabled: true
+xpack.security.transport.ssl.key: {{ es_ssl_key_file }}
+xpack.security.transport.ssl.certificate: {{ es_ssl_cert_file }}
+xpack.security.transport.ssl.certificate_authorities: [ "{{ es_ssl_ca_file }}" ]
+{% endif %}

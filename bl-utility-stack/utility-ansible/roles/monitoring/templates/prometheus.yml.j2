@@ -17,11 +17,6 @@ scrape_configs:
     static_configs:
       - targets: {{ cplb_node_ips | map('regex_replace', '$', ':9100') | list }}
 
-  # Utility Stack
-  - job_name: 'utility-node-exporter'
-    static_configs:
-      - targets: {{ utility_node_ips | map('regex_replace', '$', ':9100') | list }}
-
   # Kubernetes State Metrics
   - job_name: 'kube-state-metrics'
     honor_timestamps: true
@@ -37,3 +32,23 @@ scrape_configs:
     metric_relabel_configs:
       - target_label: cluster
         replacement: {{ cluster_name | default("kubernetes") }}
+
+  # cAdvisor [cAdvisor Nodes]
+  - job_name: 'k8s-cadvisor'
+    metrics_path: /metrics
+    scheme: http
+    static_configs:
+      - targets: {{ cadvisor_ips | map('regex_replace', '$', ':30091') | list }}
+
+  # cert-exporter [cert Exporter Nodes]
+  - job_name: 'cert-exporter'
+    scrape_interval: 30s
+    metrics_path: /metrics
+    scheme: http
+    static_configs:
+      - targets: {{ cert_exporter_ips | map('regex_replace', '$', ':30117') | list }}
+
+  # Utility Stack
+  - job_name: 'utility-node-exporter'
+    static_configs:
+      - targets: {{ utility_node_ips | map('regex_replace', '$', ':9100') | list }}

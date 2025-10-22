@@ -1,0 +1,27 @@
+- name: Deploy Kibana container
+  containers.podman.podman_container:
+    name: "kibana-{{ inventory_hostname }}"
+    image: "{{ kibana_image }}"
+    state: started
+    restart_policy: always
+    detach: true
+    ports:
+      - "{{ kibana_port }}:5601"
+    volumes:
+      # Data volume with proper SELinux label
+      - "{{ kibana_data_dir_base }}/data:/usr/share/kibana/data:Z"
+      - "{{ kibana_data_dir_base }}/logs:/usr/share/kibana/logs:Z"
+      # Mount the prepared kibana.yml
+      - "{{ kibana_config }}/kibana.yml:/usr/share/kibana/config/kibana.yml:Z"
+      # SSL certs mounted read-only with SELinux label
+      - "{{ kibana_ssl_host_path }}:{{ kibana_cert_container_path }}:ro,Z"
+    env:
+      ELASTICSEARCH_HOSTS: "{{ kibana_elasticsearch_hosts | join(',') }}"
+      ELASTICSEARCH_USERNAME: "{{ es_username }}"
+      ELASTICSEARCH_PASSWORD: "{{ es_password }}"
+      SERVER_SSL_ENABLED: "{{ kibana_ssl_enabled | default('true') }}"
+      SERVER_SSL_KEY: "{{ kibana_ssl_key_file }}"
+      SERVER_SSL_CERTIFICATE: "{{ kibana_ssl_cert_file }}"
+      SERVER_SSL_CA: "{{ kibana_ssl_ca_file }}"
+    network:
+      - "{{ external_net | default('external_net') }}"

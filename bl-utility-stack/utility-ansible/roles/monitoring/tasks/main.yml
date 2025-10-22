@@ -45,6 +45,26 @@
     - deploy-monitoring-stack
     - deploy-prometheus
 
+- name: Ensure Prometheus config directory [ if not exists ]
+  file:
+    path: "{{ utility_src_dir }}/prometheus/config"
+    state: directory
+    mode: "0755"
+  tags:
+    - deploy-monitoring-stack
+    - deploy-prometheus
+
+- name: Copy prometheus.yml template
+  ansible.builtin.template:
+    src: prometheus.yml.j2
+    dest: "{{ utility_src_dir }}/prometheus/config/prometheus.yml"
+    owner: 501
+    group: games
+    mode: "0644"
+  tags:
+    - deploy-monitoring-stack
+    - deploy-prometheus
+
 - name: DEPLOY PROMETHEUS -> Pull images for prometheus Compose
   ansible.builtin.command: podman-compose pull
   args:
@@ -117,6 +137,32 @@
   ansible.builtin.command: podman-compose pull
   args:
     chdir: "{{ utility_src_dir }}/loki"
+  tags:
+    - deploy-monitoring-stack
+    - deploy-loki
+
+- name: Create base Loki volume directory
+  file:
+    path: "{{ loki_host_volume }}"
+    state: directory
+    owner: "{{ loki_user }}"
+    group: "{{ loki_group }}"
+    mode: "0750"
+  tags:
+    - deploy-monitoring-stack
+    - deploy-loki
+
+- name: Pre-create Loki subdirectories
+  file:
+    path: "{{ loki_host_volume }}/{{ item }}"
+    state: directory
+    owner: "{{ loki_user }}"
+    group: "{{ loki_group }}"
+    mode: "0750"
+  loop:
+    - ruler
+    - chunks
+    - wal
   tags:
     - deploy-monitoring-stack
     - deploy-loki

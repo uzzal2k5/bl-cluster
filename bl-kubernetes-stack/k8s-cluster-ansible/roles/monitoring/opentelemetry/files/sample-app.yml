@@ -1,0 +1,37 @@
+# 📊 Sample App - emits OTLP telemetry
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sample-app
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sample-app
+  template:
+    metadata:
+      labels:
+        app: sample-app
+    spec:
+      containers:
+        - name: sample-app
+          image: ghcr.io/open-telemetry/opentelemetry-collector-contrib:latest
+          command: ["/bin/sh"]
+          args:
+            - -c
+            - |
+              echo "Generating sample telemetry..."
+              while true; do sleep 5; done
+          env:
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: "http://otel-gateway.monitoring.svc.cluster.local:4318"
+            - name: OTEL_SERVICE_NAME
+              value: "sample-app"
+            - name: OTEL_RESOURCE_ATTRIBUTES
+              value: "deployment.environment=dev"
+          ports:
+            - containerPort: 4318
+              name: otlp-http
+            - containerPort: 4317
+              name: otlp-grpc
