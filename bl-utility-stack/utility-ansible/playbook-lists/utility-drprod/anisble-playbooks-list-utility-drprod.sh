@@ -26,11 +26,18 @@ ansible-playbook -i inventory/utility-drprod/hosts.yml playbooks/git/00-deploy-g
 ansible-playbook -i inventory/utility-drprod/hosts.yml playbooks/monitoring/cert-exporter-podman.yml
 
 
-
-
 #--------------SETUP UTILITY SERVER---------------
 ansible-playbook -i inventory/utility-drprod/hosts.yml playbooks/setup-utility-stack.yml
 
 #PGSQL----------
 ansible-playbook -i inventory/utility-drprod/hosts.yml playbooks/postgres-ha/00-pg-master.yml
 ansible-playbook -i inventory/utility-drprod/hosts.yml playbooks/postgres-ha/00-pg-replica.yml
+
+
+
+# ELK STACK ----------------------------------
+# ------------ELASTICSEARCH---------------------------
+ansible-playbook -i inventory/utility-drprod/hosts.yml playbooks/observability/elasticsearch.yml
+
+# ------------KIBANA---------------------------
+ansible-playbook -i inventory/utility-drprod/hosts.yml playbooks/observability/kibana.yml

@@ -1,0 +1,10 @@
+- name: Fluentd -> Fluentd Playbook
+  hosts: kube_control_plane[0]
+  become: true
+  gather_facts: yes
+  strategy: free
+  roles:
+    - role: monitoring/fluentd
+  vars:
+    ns: monitoring
+    node_port: 30007

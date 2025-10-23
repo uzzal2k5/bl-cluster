@@ -1,10 +1,11 @@
 # Collect Elasticsearch hosts from the inventory group directly
 elasticsearch_hosts_list: "{{ groups['elasticsearch_hosts'] | default([]) }}"
-master_node: "{{ elasticsearch_hosts_list | first }}"
-data_nodes: "{{ elasticsearch_hosts_list[1:] }}"
+num_master_eligible: 3
+master_nodes: "{{ elasticsearch_hosts_list[:num_master_eligible] }}"
+data_nodes: "{{ elasticsearch_hosts_list[3:] }}"
 
 # Elasticsearch image and resource defaults
-elasticsearch_image: "docker.elastic.co/elasticsearch/elasticsearch:8.13.4"
+elasticsearch_image: "docker.elastic.co/elasticsearch/elasticsearch:8.19.5"
 image_pull_policy: "always"
 es_java_opts: "-Xms1g -Xmx1g"
 

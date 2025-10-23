@@ -16,9 +16,6 @@
       # SSL certs mounted read-only with SELinux label
       - "{{ kibana_ssl_host_path }}:{{ kibana_cert_container_path }}:ro,Z"
     env:
-      ELASTICSEARCH_HOSTS: "{{ kibana_elasticsearch_hosts | join(',') }}"
-      ELASTICSEARCH_USERNAME: "{{ es_username }}"
-      ELASTICSEARCH_PASSWORD: "{{ es_password }}"
       SERVER_SSL_ENABLED: "{{ kibana_ssl_enabled | default('true') }}"
       SERVER_SSL_KEY: "{{ kibana_ssl_key_file }}"
       SERVER_SSL_CERTIFICATE: "{{ kibana_ssl_cert_file }}"

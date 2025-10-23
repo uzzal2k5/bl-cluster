@@ -1,27 +1,31 @@
 cluster.name: es-cluster
-node.name: {{ inventory_hostname }}
+node.name: es-{{ inventory_hostname }}
 
+# Network settings
 network.host: 0.0.0.0
 http.port: 9200
 transport.port: 9300
 
-# Discovery settings for multi-node cluster
-# discovery.seed_hosts: {{ elasticsearch_hosts_list | join(',') }}
+# Publish the VM IP (not Podman network IP)
+network.publish_host: {{ inventory_hostname }}
+transport.publish_port: 9300
 
 # Discovery settings for multi-node cluster
 discovery.seed_hosts:
-{% for host in elasticsearch_hosts_list %}
+{% for host in master_nodes %}
   - {{ host }}
 {% endfor %}
 
-cluster.initial_master_nodes: {{ master_node }}
-
-{% if inventory_hostname == master_node %}
-node.roles: [ "master","data" ]
+# Initial master nodes (only for master-eligible nodes)
+{% if inventory_hostname in master_nodes %}
+cluster.initial_master_nodes:
+{% for host in master_nodes %}
+  - {{ host }}
+{% endfor %}
+node.roles: [ master, data ]
 {% else %}
-node.roles: [ "data" ]
+node.roles: [ data ]
 {% endif %}
-
 
 # Paths
 path.data: /usr/share/elasticsearch/data

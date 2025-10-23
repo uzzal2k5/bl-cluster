@@ -1,0 +1,28 @@
+# ElasticSearch Details
+elasticsearch_hosts_list: "{{ groups['elasticsearch_hosts'] | default([]) }}"
+
+# Build full HTTPS URLs for Kibana
+fluentd_elasticsearch_hosts: "{{ elasticsearch_hosts_list | map('regex_replace', '^(.*)$', 'https://es-\\1:9200') | list }}"
+
+
+
+
+# Default values for Fluentd deployment
+fluentd_namespace: monitoring
+fluentd_image: "fluent/fluentd:v1.17.3-debian-stdout"
+fluentd_replicas: 1
+fluentd_resources:
+  limits:
+    cpu: "500m"
+    memory: "512Mi"
+  requests:
+    cpu: "100m"
+    memory: "200Mi"
+
+fluentd_config_name: fluentd-config
+fluentd_daemonset_name: fluentd
+fluentd_service_account: fluentd
+fluentd_log_level: info
+fluentd_kubernetes_metadata: true
+
+fluentd_es_ca_file: /fluentd/certs/ca.crt

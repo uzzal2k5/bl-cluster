@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ fluentd_config_name }}
+data:
+  fluent.conf: |
+    <source>
+      @type tail
+      path /var/log/containers/*.log
+      pos_file /var/log/fluentd-containers.log.pos
+      tag kubernetes.*
+      <parse>
+        @type json
+        time_key time
+        time_format %Y-%m-%dT%H:%M:%S.%N
+      </parse>
+    </source>
+
+    {% if fluentd_kubernetes_metadata %}
+    <filter kubernetes.**>
+      @type kubernetes_metadata
+    </filter>
+    {% endif %}
+
+    <match **>
+      @type elasticsearch
+      hosts {% for host in fluentd_elasticsearch_hosts %}
+        {{ host }}{% if not loop.last %},{% endif %}
+      {% endfor %}
+      scheme https
+      user {{ fluentd_es_user | default('elastic') }}
+      password {{ fluentd_es_password | default('changeme') }}
+      ssl_verify true
+      ca_file {{ fluentd_es_ca_file | default('/fluentd/certs/ca.crt') }}
+      logstash_format true
+      include_tag_key true
+      flush_interval 5s
+    </match>

@@ -1,14 +1,28 @@
+# Kibana server settings
 server.host: "{{ kibana_host }}"
 server.port: {{ kibana_port }}
 
-elasticsearch.hosts: [{% for host in kibana_elasticsearch_hosts %}"{{ host }}"{% if not loop.last %}, {% endif %}{% endfor %}]
-elasticsearch.username: "{{ es_username }}"
-elasticsearch.password: "{{ es_password }}"
+# Elasticsearch connection
+elasticsearch.hosts:
+{% for host in kibana_elasticsearch_hosts %}
+  - "{{ host }}"
+{% endfor %}
+
+# Use the service token
+elasticsearch.serviceAccountToken: "{{ es_service_token }}"
+
 
 {% if kibana_enable_ssl %}
+# Kibana HTTPS
 server.ssl.enabled: true
 server.ssl.certificate: "{{ kibana_ssl_cert_file }}"
 server.ssl.key: "{{ kibana_ssl_key_file }}"
-elasticsearch.ssl.certificateAuthorities: ["{{ kibana_ssl_ca_file }}"]
+
+# Elasticsearch HTTPS/SSL
+elasticsearch.ssl.certificateAuthorities: "{{ kibana_ssl_ca_file }}"
 elasticsearch.ssl.verificationMode: full
 {% endif %}
+
+xpack.security.encryptionKey: "{{ xpac_security_key }}"
+xpack.encryptedSavedObjects.encryptionKey: "{{ xpac_savedobjects_key }}"
+xpack.reporting.encryptionKey: "{{ xpac_reporting_key }}"

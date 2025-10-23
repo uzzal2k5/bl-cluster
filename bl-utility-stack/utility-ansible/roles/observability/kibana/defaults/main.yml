@@ -6,7 +6,9 @@ kibana_port: 5601
 
 # ElasticSearch Details
 elasticsearch_hosts_list: "{{ groups['elasticsearch_hosts'] | default([]) }}"
-kibana_elasticsearch_hosts: "{{ elasticsearch_hosts_list | map('regex_replace', '(.*)', 'https://\\1:9200') | list }}"
+
+# Build full HTTPS URLs for Kibana
+kibana_elasticsearch_hosts: "{{ elasticsearch_hosts_list | map('regex_replace', '^(.*)$', 'https://es-\\1:9200') | list }}"
 
 
 # Base data directory including hostname

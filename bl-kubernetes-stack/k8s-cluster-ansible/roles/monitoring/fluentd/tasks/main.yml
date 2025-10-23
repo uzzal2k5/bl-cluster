@@ -1,0 +1,19 @@
+---
+- name: Ensure logging namespace exists
+  kubernetes.core.k8s:
+    api_version: v1
+    kind: Namespace
+    name: "{{ fluentd_namespace }}"
+    state: present
+
+- name: Create Fluentd ConfigMap
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'fluentd-configmap.yml.j2') }}"
+  namespace: "{{ fluentd_namespace }}"
+
+- name: Deploy Fluentd DaemonSet
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'fluentd-daemonset.yml.j2') }}"
+  namespace: "{{ fluentd_namespace }}"
