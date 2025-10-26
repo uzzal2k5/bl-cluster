@@ -125,6 +125,9 @@ ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/cicd/00-argocd.yml
 
 
 
+# --- cAdvisor [ cAdvisor ]---------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/monitoring/05-fluentd.yml
+
 
 
 # RBAC *****************************************************************************************************************

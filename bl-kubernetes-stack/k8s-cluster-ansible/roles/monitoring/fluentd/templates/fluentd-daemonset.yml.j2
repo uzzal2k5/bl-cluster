@@ -2,24 +2,42 @@ apiVersion: apps/v1
 kind: DaemonSet
 metadata:
   name: {{ fluentd_daemonset_name }}
+  namespace: {{ fluentd_namespace | default('monitoring') }}
   labels:
-    app: fluentd-logging
+    app: {{ fluentd_label }}
+    version: v1
 spec:
   selector:
     matchLabels:
-      name: {{ fluentd_daemonset_name }}
+      app: {{ fluentd_label }}
+      version: v1
   template:
     metadata:
       labels:
-        name: {{ fluentd_daemonset_name }}
+        app: {{ fluentd_label }}
+        version: v1
     spec:
       serviceAccountName: {{ fluentd_service_account }}
+      tolerations:
+        - key: "node-role.kubernetes.io/control-plane"
+          effect: "NoSchedule"
       containers:
         - name: fluentd
           image: "{{ fluentd_image }}"
+          imagePullPolicy: IfNotPresent
           env:
+            - name: K8S_NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: FLUENT_ELASTICSEARCH_HOST
+              value: "elasticsearch-logging"
+            - name: FLUENT_ELASTICSEARCH_PORT
+              value: "9200"
+            - name: FLUENT_ELASTICSEARCH_SCHEME
+              value: "http"
             - name: FLUENTD_LOG_LEVEL
-              value: "{{ fluentd_log_level }}"
+              value: "{{ fluentd_log_level | default('info') }}"
           volumeMounts:
             - name: elasticsearch-ca
               mountPath: /fluentd/certs
@@ -30,9 +48,13 @@ spec:
               mountPath: /fluentd/etc/fluent.conf
               subPath: fluent.conf
       volumes:
+        - name: elasticsearch-ca
+          secret:
+            secretName: {{ fluentd_elasticsearch_ca_secret | default('elasticsearch-ca') }}
         - name: varlog
           hostPath:
             path: /var/log
+            type: DirectoryOrCreate
         - name: config-volume
           configMap:
             name: {{ fluentd_config_name }}

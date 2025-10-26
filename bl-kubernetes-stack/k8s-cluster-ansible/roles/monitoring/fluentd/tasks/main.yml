@@ -6,14 +6,36 @@
     name: "{{ fluentd_namespace }}"
     state: present
 
+- name: Create Fluentd Service Account
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'fluentd-sa.yml.j2') }}"
+
+- name: Create Fluentd Secret
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'elasticsearch-ca.yml.j2') }}"
+
 - name: Create Fluentd ConfigMap
   kubernetes.core.k8s:
     state: present
     definition: "{{ lookup('template', 'fluentd-configmap.yml.j2') }}"
-  namespace: "{{ fluentd_namespace }}"
+
+- name: Pull containerd images
+  ansible.builtin.shell: crictl pull {{ item }}
+  loop:
+    - "{{ fluentd_image | default('fluent/fluentd:latest') }}"
+    - "other/image:tag"
+  register: pulled_images
+
+- name: Show pulled images
+  debug:
+    var: pulled_images
+
+
 
 - name: Deploy Fluentd DaemonSet
   kubernetes.core.k8s:
     state: present
     definition: "{{ lookup('template', 'fluentd-daemonset.yml.j2') }}"
-  namespace: "{{ fluentd_namespace }}"
+

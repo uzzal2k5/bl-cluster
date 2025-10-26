@@ -1,0 +1,6 @@
+# templates/fluentd-sa.yaml.j2
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ fluentd_service_account | default('fluentd-sa') }}
+  namespace: {{ fluentd_namespace | default('monitoring') }}

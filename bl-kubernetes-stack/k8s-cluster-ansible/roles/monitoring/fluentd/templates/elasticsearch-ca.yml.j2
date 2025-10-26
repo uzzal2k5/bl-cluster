@@ -2,7 +2,7 @@ apiVersion: v1
 kind: Secret
 metadata:
   name: elasticsearch-ca
-  namespace: monitoring
+  namespace: {{ fluentd_namespace }}
 type: Opaque
 data:
   ca.crt: |-
