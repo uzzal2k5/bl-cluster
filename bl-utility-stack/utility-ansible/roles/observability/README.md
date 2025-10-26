@@ -9,6 +9,14 @@ Elasticsearch 8+ introduces service tokens for Kibana:
 
     bin/elasticsearch-service-tokens create elastic/kibana kibana
 
+curl -u elastic:<elastic_password> \
+-X POST "https://<es_host>:9200/_security/service/elastic/kibana/credential/token" \
+-H 'Content-Type: application/json'
+
+
+curl -u 'elastic:RV025tjHMsT3U22l' \
+-X POST "https://es-cmvolutility01.banglalink.net:9200/_security/service/elastic/kibana/credential/token" \
+-H 'Content-Type: application/json'
 
 This will output something like:
 
@@ -22,6 +30,9 @@ This will output something like:
     # elasticsearch.username: "elastic"
     # elasticsearch.password: "..."
 
+Reset ElasticSearch Credentials 
+---
+    /usr/share/elasticsearch/bin/elasticsearch-reset-password -u elastic
 
 🛠 Fix Kibana warnings (optional but recommended)
 ---

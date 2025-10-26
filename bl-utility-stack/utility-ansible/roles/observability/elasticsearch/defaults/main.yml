@@ -4,13 +4,14 @@ num_master_eligible: 3
 master_nodes: "{{ elasticsearch_hosts_list[:num_master_eligible] }}"
 data_nodes: "{{ elasticsearch_hosts_list[3:] }}"
 
+delay_per_node: 30
 # Elasticsearch image and resource defaults
 elasticsearch_image: "docker.elastic.co/elasticsearch/elasticsearch:8.19.5"
 image_pull_policy: "always"
 es_java_opts: "-Xms1g -Xmx1g"
 
 # Base data directory including hostname
-es_data_dir_base: "/app/{{ inventory_hostname }}/elasticsearch/var/lib/elasticsearch"
+es_data_dir_base: "/app/{{ inventory_hostname }}/elasticsearch/usr/share/elasticsearch/data"
 
 # External Podman network
 external_net: "external_net"

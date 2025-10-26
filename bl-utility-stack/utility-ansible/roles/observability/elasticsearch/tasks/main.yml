@@ -19,19 +19,12 @@
 #-----------------------------------------------------#
 - name: Create Elasticsearch data directory
   ansible.builtin.file:
-    path: "{{ es_data_dir_base }}/{{ inventory_hostname }}"
+    path: "{{ es_data_dir_base }}"
     state: directory
     owner: 1000
     group: 1000
     mode: "0755"
 
-- name: Ensure SSL certificate directory exists
-  ansible.builtin.file:
-    path: "{{ es_ssl_host_path }}"
-    state: directory
-    owner: 1000
-    group: 1000
-    mode: "0755"
 
 - name: Copy SSL certificates to host
   ansible.builtin.copy:
@@ -74,5 +67,51 @@
     group: 1000
     mode: 0644
 
+#- name: Generate elasticsearch.yml from env file
+#  ansible.builtin.template:
+#    src: es_container.yml.j2
+#    dest: "{{ utility_src_dir }}/elasticsearch/docker-compose.yml"
+#    owner: 1000
+#    group: 1000
+#    mode: 0644
+
 - name: Run Elasticsearch container using template
   ansible.builtin.include_tasks: "{{ role_path }}/templates/es_container.yml.j2"
+#-----------------------------------------------------#
+# Start Elasticsearch container with staggered delay
+#-----------------------------------------------------#
+#- name: Calculate host index for staggered delay
+#  ansible.builtin.set_fact:
+#    host_index: "{{ groups['elasticsearch_hosts'].index(inventory_hostname) }}"
+#
+#- name: Wait before starting Elasticsearch container
+#  ansible.builtin.shell: "sleep {{ host_index * delay_per_node | default(60) }}"
+#  args:
+#    executable: /bin/bash
+#
+#- name: Run Elasticsearch container
+#  containers.podman.podman_container:
+#    name: "es-{{ inventory_hostname }}"
+#    image: "{{ elasticsearch_image }}"
+#    state: started
+#    restart_policy: always
+#    network: "{{ external_net }}"
+#    ports:
+#      - "9200:9200"
+#      - "9300:9300"
+#    env:
+#      ES_JAVA_OPTS: "{{ es_java_opts }}"
+#      ELASTIC_PASSWORD: "{{ es_password }}"
+#    volumes:
+#      - "{{ es_data_dir_base }}:/usr/share/elasticsearch/data:Z"
+#      - "{{ es_ssl_host_path }}:{{ es_cert_container_path }}:ro,Z"
+#      - "{{ utility_src_dir }}/elasticsearch/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:Z"
+#    pull: "{{ image_pull_policy }}"
+#    ulimits:
+#      - "memlock=-1:-1"
+#    healthcheck:
+#      test: >
+#        CMD-SHELL curl -k -u {{ es_username }}:{{ es_password }} https://localhost:9200/_cluster/health || exit 1
+#      interval: 30s
+#      retries: 3
+#      timeout: 5s

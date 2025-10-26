@@ -1,5 +1,5 @@
 cluster.name: es-cluster
-node.name: es-{{ inventory_hostname }}
+node.name: elatic-{{ groups['elasticsearch_hosts'].index(inventory_hostname) + 1 }}
 
 # Network settings
 network.host: 0.0.0.0
@@ -16,12 +16,15 @@ discovery.seed_hosts:
   - {{ host }}
 {% endfor %}
 
-# Initial master nodes (only for master-eligible nodes)
-{% if inventory_hostname in master_nodes %}
+# Only the first master node gets cluster.initial_master_nodes
 cluster.initial_master_nodes:
-{% for host in master_nodes %}
-  - {{ host }}
+{% for host in groups['elasticsearch_hosts'] %}
+  - elatic-{{ loop.index }}
 {% endfor %}
+
+
+# Node roles
+{% if inventory_hostname in master_nodes %}
 node.roles: [ master, data ]
 {% else %}
 node.roles: [ data ]
