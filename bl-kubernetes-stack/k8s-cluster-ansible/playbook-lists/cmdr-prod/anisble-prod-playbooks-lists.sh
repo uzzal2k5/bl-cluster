@@ -101,7 +101,7 @@ ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/k8s-cluster/15-firew
 ## --- RBAC ( )----------------------------------------------------------------------------------------------------------
 #ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/k8s-cluster/16-k8s-dashboard.yml
 
-
+ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/k8s-dashboard/k8s-ns-dashboard.yml
 
 # MONITORING ***********************************************************************************************************
 # --- NODE Exporter ( Prometheus )--------------------------------------------------------------------------------------
@@ -136,7 +136,8 @@ ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/monitoring/05-fluent
 ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/rbac/create-k8s-native-rbac-role.yml
 
 # Keycloak RBAC--------
-ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/rbac/create-keycloak-rbac-role.yml
+
+ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/rbac/keycloak-rbac-read-write.yml -e "ns=apihub-microservice"
 
 # Keycloak NS RBAC--------
 ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/rbac/keycloak-ns.yml

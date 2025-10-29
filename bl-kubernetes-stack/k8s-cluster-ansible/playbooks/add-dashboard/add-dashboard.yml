@@ -1,0 +1,10 @@
+- name: "Configure Kubernetes Dashboard"
+  hosts: kube_control_plane[0]
+  become: true
+  roles:
+    - role: add-dashboard
+  vars:
+    ns: keycloak
+    target_dashboard_ns: apihub-microservice
+    target_dashboard_sa: apihub-microservice-sa
+

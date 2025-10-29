@@ -4,5 +4,5 @@
   roles:
     - role: k8s-dashboard
   vars:
-    ns: apihub-microservices
-    node_port: 31143
+    ns: apihub-microservice
+    node_port: 31243

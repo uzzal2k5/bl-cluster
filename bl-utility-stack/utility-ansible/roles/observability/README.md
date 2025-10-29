@@ -9,14 +9,19 @@ Elasticsearch 8+ introduces service tokens for Kibana:
 
     bin/elasticsearch-service-tokens create elastic/kibana kibana
 
-curl -u elastic:<elastic_password> \
--X POST "https://<es_host>:9200/_security/service/elastic/kibana/credential/token" \
--H 'Content-Type: application/json'
+    curl -u elastic:<elastic_password> \
+    -X POST "https://<es_host>:9200/_security/service/elastic/kibana/credential/token" \
+    -H 'Content-Type: application/json'
 
 
-curl -u 'elastic:RV025tjHMsT3U22l' \
--X POST "https://es-cmvolutility01.banglalink.net:9200/_security/service/elastic/kibana/credential/token" \
--H 'Content-Type: application/json'
+    curl -u 'elastic:RV025tjHMsT3U22l' \
+    -X POST "https://es-cmvolutility01.banglalink.net:9200/_security/service/elastic/kibana/credential/token" \
+    -H 'Content-Type: application/json'
+
+
+    https://es-cmvolutility01.banglalink.net:9200/_cat/indices?v
+
+
 
 This will output something like:
 

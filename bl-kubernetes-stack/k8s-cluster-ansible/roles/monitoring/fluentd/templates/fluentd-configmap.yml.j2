@@ -10,29 +10,62 @@ data:
       path /var/log/containers/*.log
       pos_file /var/log/fluentd-containers.log.pos
       tag kubernetes.*
+      read_from_head true
+
       <parse>
-        @type json
-        time_key time
-        time_format %Y-%m-%dT%H:%M:%S.%N
+        @type multi_format
+        <pattern>
+          @type json
+          time_key time
+          time_format %Y-%m-%dT%H:%M:%S.%N
+          keep_time_key true
+        </pattern>
+        <pattern>
+          @type none
+        </pattern>
       </parse>
     </source>
 
-    {% if fluentd_kubernetes_metadata %}
     <filter kubernetes.**>
       @type kubernetes_metadata
-    </filter>
-    {% endif %}
+      use_journal false
+      cache_size 1000
+      kubernetes_url 'https://kubernetes.default.svc'
+      verify_ssl true
+      ca_file '/var/run/secrets/kubernetes.io/serviceaccount/ca.crt'
+      token_file '/var/run/secrets/kubernetes.io/serviceaccount/token'
 
-    <match **>
+      include_annotations true
+      include_labels true
+    </filter>
+
+    <match kubernetes.**>
       @type elasticsearch
-      hosts {% for host in fluentd_elasticsearch_hosts %}
-        - {{ host }}
-      {% endfor %}
-      scheme https
-      # Use API token instead of username/password
-      bearer_token {{ es_service_token }}
+      hosts ["https://cmvolutility01.banglalink.net:9200",
+             "https://cmvolutility02.banglalink.net:9200",
+             "https://cmvolutility03.banglalink.net:9200"]
+
+      user {{ fluentd_es_user | default('elastic') }}
+      password {{ fluentd_es_password | default('RV025tjHMsT3U22l') }}
+
       ssl_verify true
-      ca_file {{ fluentd_es_ca_file | default("/fluentd/certs/ca.crt") }}
+      ca_file /fluentd/es-certs/ca.crt
+
       logstash_format true
+      logstash_prefix kubernetes
       include_tag_key true
-      flush_interval 5s
+      type_name _doc
+
+      reconnect_on_error true
+      reload_connections false
+      request_timeout 60s
+      num_threads 2
+
+      <buffer>
+        @type memory
+        flush_interval 5s
+        chunk_limit_size 8MB
+        buffer_queue_limit 1024
+        retry_forever true
+      </buffer>
+    </match>

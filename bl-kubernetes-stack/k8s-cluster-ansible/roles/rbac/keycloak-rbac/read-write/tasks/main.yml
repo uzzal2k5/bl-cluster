@@ -17,6 +17,7 @@
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
   tags:
     - keycloak-rbac
+    - keycloak-role
 
 - name: Create RoleBinding for the namespace Role
   kubernetes.core.k8s:

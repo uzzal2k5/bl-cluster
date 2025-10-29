@@ -9,7 +9,9 @@ fluentd_elasticsearch_hosts: "{{ elasticsearch_hosts_list | map('regex_replace',
 # Default values for Fluentd deployment
 fluentd_namespace: monitoring
 fluentd_label: "fluentd-logging"
-fluentd_image: "fluent/fluentd:v1.16.10-debian-1.0"
+fluentd_image: "{{ registry_host }}/monitoring/fluentd-kubernetes-daemonset:v1-debian-elasticsearch8"
+#fluentd_image: fluent/fluentd-kubernetes-daemonset:v1.19-debian-graylog-1
+#  podman tag fluent/fluentd-kubernetes-daemonset:v1-debian-elasticsearch8 cmvolimgrepo01.banglalink.net/monitoring/fluentd-kubernetes-daemonset:v1-debian-elasticsearch8
 fluentd_resources:
   limits:
     cpu: "500m"
@@ -18,11 +20,13 @@ fluentd_resources:
     cpu: "100m"
     memory: "200Mi"
 
+fluentd_es_user: elastic
+
 fluentd_config_name: fluentd-config
 fluentd_daemonset_name: fluentd
 fluentd_service_account: fluentd-sa
 fluentd_log_level: info
 fluentd_kubernetes_metadata: true
 
-fluentd_es_ca_file: /fluentd/certs/ca.crt
+fluentd_es_ca_file: /fluentd/es-certs/ca.crt
 fluentd_elasticsearch_ca_secret:  elasticsearch-ca

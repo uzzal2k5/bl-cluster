@@ -21,7 +21,7 @@ tls_key_file: "{{ cert_temp_dir }}/blcert.key"
 
 # Ingress options (optional, set enable_ingress: true if needed)
 enable_ingress: false
-ingress_host: "k8sdash.banglalink.net"
+ingress_host: "{{ ns }}.banglalink.net"
 ingress_annotations: {}
 
 # Service type: ClusterIP (default for on-prem), LoadBalancer (for cloud)

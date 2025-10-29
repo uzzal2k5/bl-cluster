@@ -1,12 +1,12 @@
 ---
-- name: INGRESS CONTROLLER -> Ensure ingress namespace exists
+- name: INGRESS CONTROLLER  NS -> Ensure ingress namespace exists
   kubernetes.core.k8s:
     state: present
     kind: Namespace
     name: "{{ ingress_namespace }}"
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
 
-- name: INGRESS CONTROLLER -> Create SA & RBAC Roles for Ingress Controller
+- name: INGRESS CONTROLLER RBAC -> Create SA & RBAC Roles for Ingress Controller
   kubernetes.core.k8s:
     state: present
     namespace: "{{ ingress_namespace }}"
@@ -22,3 +22,10 @@
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
 #  notify:
 #    - restart ingress controller deployment
+
+- name: INGRESS CLASS -> Deploy Ingress Class
+  kubernetes.core.k8s:
+    state: present
+    namespace: "{{ ingress_namespace }}"
+    definition: "{{ lookup('template', 'ingress-class.yml.j2') }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"

@@ -1,0 +1,2 @@
+target_dashboard_namespace: "{{ target_dashboard_ns }}"
+target_dashboard_service_account: "{{ target_dashboard_sa }}"
