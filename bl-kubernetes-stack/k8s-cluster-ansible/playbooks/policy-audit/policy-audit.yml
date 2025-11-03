@@ -1,0 +1,12 @@
+- name: Kubernetes Policy Audit
+  hosts: kube_control_plane[0]
+  gather_facts: false
+  roles:
+    - role: policy-audit
+  vars:
+    # Output directory for reports
+    output_dir: /tmp/k8s_policy_audit
+    # Namespace to audit; can be overridden with -e "ns=<namespace>"
+    namespaces_to_audit: "{{ [ ns | default('default') ] }}"
+    ns: "{{ ns | default('default') }}"
+

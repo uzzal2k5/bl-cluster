@@ -6,8 +6,8 @@ metadata:
   labels:
     protected: "true"
 rules:
-{% for rule in rules %}
-  - apiGroups: {{ rule.apiGroups }}
-    resources: {{ rule.resources }}
-    verbs: {{ rule.verbs }}
+{% for keycloak_rule in keycloak_rules %}
+  - apiGroups: {{ keycloak_rule.apiGroups }}
+    resources: {{ keycloak_rule.resources }}
+    verbs: {{ keycloak_rule.verbs }}
 {% endfor %}

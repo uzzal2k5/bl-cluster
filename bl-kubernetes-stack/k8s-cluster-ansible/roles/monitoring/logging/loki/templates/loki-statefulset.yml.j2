@@ -24,6 +24,7 @@ spec:
       containers:
         - name: loki
           image: "{{ loki_image | default('grafana/loki:3.2.0') }}"
+          imagePullPolicy: {{ image_policy }}
           args:
             - "-config.file=/etc/loki/loki.yaml"
           ports:

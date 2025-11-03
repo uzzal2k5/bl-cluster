@@ -25,7 +25,7 @@ spec:
       containers:
         - name: {{ cadvisor_container_name | default("cadvisor") }}
           image: {{ cadvisor_image | default("gcr.io/cadvisor/cadvisor:latest") }}
-          imagePullPolicy: Always
+          imagePullPolicy: {{ image_policy }}
           args:
             - --containerd=/run/containerd/containerd.sock
           resources:

@@ -22,7 +22,7 @@ spec:
       containers:
         - name: {{ ns }}-dashboard
           image: {{ dashboard_image }}
-          imagePullPolicy: Always
+          imagePullPolicy: {{ image_policy }}
           ports:
             - containerPort: 8443
               protocol: TCP

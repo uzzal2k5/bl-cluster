@@ -24,6 +24,7 @@ spec:
           args:
             - /nginx-ingress-controller
             - --publish-service=$(POD_NAMESPACE)/ingress-controller-service
+            - --configmap=$(POD_NAMESPACE)/ingress-config
             - --election-id=ingress-controller-leader
             - --controller-class=k8s.io/ingress-nginx
             - --ingress-class=nginx
@@ -80,3 +81,8 @@ spec:
       port: 443
       targetPort: 443
       nodePort: 30443
+    - name: healthz
+      port: 10254
+      targetPort: 10254
+      protocol: TCP
+      nodePort: 32054

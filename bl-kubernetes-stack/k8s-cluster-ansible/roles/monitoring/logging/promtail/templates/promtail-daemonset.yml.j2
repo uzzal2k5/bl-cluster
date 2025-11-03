@@ -12,20 +12,39 @@ spec:
       labels:
         app: {{ promtail_daemonset_name | default("promtail") }}
     spec:
-      serviceAccountName: {{ promtail_serviceaccount_name | default("promtail") }}
+      serviceAccountName: {{ promtail_serviceaccount | default("promtail") }}
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
       securityContext:
-        fsGroup: {{ promtail_fs_group | default(0) }}
+        runAsUser: 0
+        runAsGroup: 0
+        fsGroup: 0
       tolerations:
-        - key: "node-role.kubernetes.io/master"
-          effect: "NoSchedule"
         - key: "node-role.kubernetes.io/control-plane"
           effect: "NoSchedule"
+          operator: Exists
       containers:
         - name: promtail
           image: {{ promtail_image | default("grafana/promtail:3.1.0") }}
-          imagePullPolicy: Always
+          imagePullPolicy: {{ image_policy }}
+          securityContext:
+            runAsUser: 0
+            runAsGroup: 0
+            privileged: true
+          env:
+            - name: HOSTNAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+          livenessProbe:
+            httpGet:
+              path: /metrics
+              port: 9080
+            initialDelaySeconds: 30
+            periodSeconds: 10
           args:
             - -config.file=/etc/promtail/promtail.yaml
+            - -config.expand-env=true
           resources:
             requests:
               cpu: {{ promtail_cpu_request | default("100m") }}
@@ -38,11 +57,15 @@ spec:
               mountPath: /etc/promtail
             - name: varlog
               mountPath: /var/log
+              readOnly: true
             - name: positions
               mountPath: /var/log/positions
-          securityContext:            # Container-level security
-            runAsUser: {{ promtail_run_as_user | default(0) }}
-            runAsGroup: {{ promtail_run_as_group | default(0) }}
+            - name: pods
+              mountPath: /var/log/pods
+              readOnly: true
+            - name: containers
+              mountPath: /var/log/containers
+              readOnly: true
       volumes:
         - name: config
           configMap:
@@ -54,3 +77,9 @@ spec:
           hostPath:
             path: /var/log/positions
             type: DirectoryOrCreate
+        - name: pods
+          hostPath:
+            path: /var/log/pods
+        - name: containers
+          hostPath:
+            path: /var/log/containers

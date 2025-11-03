@@ -101,8 +101,9 @@ ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/k8s-cluster/15-firew
 ## --- RBAC ( )----------------------------------------------------------------------------------------------------------
 #ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/k8s-cluster/16-k8s-dashboard.yml
 
-ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/k8s-dashboard/k8s-ns-dashboard.yml
+ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/k8s-dashboard/k8s-ns-dashboard.yml -t dashboard-role
 
+ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/add-dashboard/add-dashboard.yml -t dashboard-role
 # MONITORING ***********************************************************************************************************
 # --- NODE Exporter ( Prometheus )--------------------------------------------------------------------------------------
 ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/monitoring/00-node-exporter.yml
@@ -144,7 +145,8 @@ ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/rbac/keycloak-ns.yml
 #===========================================END CLUSTER =======================================
 
 
-
+# Keycloak NS RBAC--------
+ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/opa/opa-policy.yml
 
 
 # CLEANUP *******************RESET*******************************************************************************************
@@ -154,3 +156,8 @@ ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/cleanup/99-cleanup.y
 
 ## --- Worker DRAIN  ( DELETE WORKER )---------------------------------------------------------------------------------------------------
 #ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/k8s-cluster/worker-drain.yml
+
+
+
+# Policy Audit--------
+ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/policy-audit/policy-audit.yml -e "ns=apihub-microservice"

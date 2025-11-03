@@ -1,0 +1,101 @@
+Cluster Security Audit Report
+=============================
+
+# =========================
+# Summary
+# =========================
+{% set total_violations = 0 %}
+{% set constraint_count_by_ns = {} %}
+{% set restricted_ns_count = 0 %}
+
+{% for c in constraint_list %}
+  {% for ns in c.spec.match.namespaces | default(['All']) %}
+    {% if ns not in constraint_count_by_ns %}
+      {% set _ = constraint_count_by_ns.update({ns: 0}) %}
+    {% endif %}
+    {% set _ = constraint_count_by_ns.update({ns: constraint_count_by_ns[ns] + 1}) %}
+    {% set total_violations = total_violations + (c.status.totalViolations if c.status is defined else 0) %}
+  {% endfor %}
+{% endfor %}
+
+{% for ns in ns_list %}
+  {% if ns.metadata.labels['pod-security.kubernetes.io/enforce'] is defined and ns.metadata.labels['pod-security.kubernetes.io/enforce'] == 'restricted' %}
+    {% set restricted_ns_count = restricted_ns_count + 1 %}
+  {% endif %}
+{% endfor %}
+
+Total Namespaces: {{ ns_list | length }}
+Namespaces with PSA restricted: {{ restricted_ns_count }}
+Total Gatekeeper constraints: {{ constraint_list | length }}
+Total violations across all constraints: {{ total_violations }}
+Constraints per namespace:
+{% for ns, count in constraint_count_by_ns.items() %}
+  {{ ns }}: {{ count }}
+{% endfor %}
+
+# =========================
+# Gatekeeper ConstraintTemplates
+# =========================
+{% if ct_exists %}
+{% for ct in ct_list %}
+ConstraintTemplate: {{ ct.metadata.name }}
+Created At: {{ ct.metadata.creationTimestamp }}
+{% endfor %}
+{% else %}
+No ConstraintTemplates found.
+{% endif %}
+
+# =========================
+# Gatekeeper Constraints by Namespace
+# =========================
+{% if constraint_exists %}
+{% set ns_dict = {} %}
+{% for c in constraint_list %}
+  {% for ns in c.spec.match.namespaces | default(['All']) %}
+    {% if ns not in ns_dict %}
+      {% set _ = ns_dict.update({ns: []}) %}
+    {% endif %}
+    {% set _ = ns_dict[ns].append(c) %}
+  {% endfor %}
+{% endfor %}
+
+{% for ns, constraints in ns_dict.items() %}
+Namespace: {{ ns }}
+-----------------
+{% for c in constraints %}
+Constraint: {{ c.metadata.name }}
+Kind: {{ c.kind }}
+Enforcement: {{ c.spec.enforcementAction if c.spec.enforcementAction is defined else 'N/A' }}
+Total Violations: {{ c.status.totalViolations if c.status is defined else 'N/A' }}
+{% endfor %}
+
+{% endfor %}
+{% else %}
+No Gatekeeper constraints found.
+{% endif %}
+
+# =========================
+# PodSecurity Admission (PSA) per Namespace
+# =========================
+Namespaces with PodSecurity settings
+------------------------------------
+{% for ns in ns_list %}
+Namespace: {{ ns.metadata.name }}
+Enforce: {{ ns.metadata.labels['pod-security.kubernetes.io/enforce']
+             if ns.metadata.labels is defined and
+                ns.metadata.labels['pod-security.kubernetes.io/enforce'] is defined
+             else 'N/A' }}
+Enforce-Version: {{ ns.metadata.labels['pod-security.kubernetes.io/enforce-version']
+                   if ns.metadata.labels is defined and
+                      ns.metadata.labels['pod-security.kubernetes.io/enforce-version'] is defined
+                   else 'N/A' }}
+Audit: {{ ns.metadata.labels['pod-security.kubernetes.io/audit']
+         if ns.metadata.labels is defined and
+            ns.metadata.labels['pod-security.kubernetes.io/audit'] is defined
+         else 'N/A' }}
+Warn: {{ ns.metadata.labels['pod-security.kubernetes.io/warn']
+        if ns.metadata.labels is defined and
+           ns.metadata.labels['pod-security.kubernetes.io/warn'] is defined
+        else 'N/A' }}
+
+{% endfor %}

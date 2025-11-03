@@ -6,27 +6,8 @@ metadata:
   labels:
     protected: "true"
 rules:
-  - apiGroups: ["*"]
-    resources: ["pods", "services", "configmaps", "secrets", "endpoints", "persistentvolumeclaims", "events"]
-    verbs: ["*"]
-
-  - apiGroups: ["apps"]
-    resources: ["deployments", "replicasets", "statefulsets", "daemonsets"]
-    verbs: ["*"]
-
-  - apiGroups: ["batch"]
-    resources: ["jobs", "cronjobs"]
-    verbs: ["*"]
-
-  - apiGroups: ["networking.k8s.io"]
-    resources: ["ingresses", "networkpolicies"]
-    verbs: ["*"]
-
-  - apiGroups: ["policy"]
-    resources: ["poddisruptionbudgets"]
-    verbs: ["*"]
-
-  - apiGroups: ["rbac.authorization.k8s.io"]
-    resources: ["roles", "rolebindings"]
-    verbs: ["*"]
-    resourceNames: []
+{% for k8s_dashboard_rule in k8s_dashboard_rules %}
+  - apiGroups: {{ k8s_dashboard_rule.apiGroups }}
+    resources: {{ k8s_dashboard_rule.resources }}
+    verbs: {{ k8s_dashboard_rule.verbs }}
+{% endfor %}

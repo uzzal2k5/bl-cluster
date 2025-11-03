@@ -1,0 +1,32 @@
+Persistent Volume Policy Report
+==============================
+
+Namespace: {{ ns | default('default') }}
+
+PVCs:
+{% if pvc_info.resources is defined and pvc_info.resources | length > 0 %}
+  {% for pvc in pvc_info.resources %}
+  - Name: {{ pvc.metadata.name }}
+    StorageClass: {{ pvc.spec.storageClassName | default('None') }}
+    AccessModes: {{ pvc.spec.accessModes | join(', ') | default('None') }}
+    Requested Storage: {{ pvc.spec.resources.requests.storage | default('None') }}
+    Status: {{ pvc.status.phase | default('Unknown') }}
+    Bound PV: {{ pvc.spec.volumeName | default('Not Bound') }}
+
+    {% if pvc.spec.volumeName is defined %}
+    PV Details:
+      {% set matched_pv = pv_info.resources | selectattr('metadata.name', 'equalto', pvc.spec.volumeName) | list %}
+      {% if matched_pv | length > 0 %}
+      - Name: {{ matched_pv[0].metadata.name }}
+        Capacity: {{ matched_pv[0].spec.capacity.storage | default('None') }}
+        AccessModes: {{ matched_pv[0].spec.accessModes | join(', ') | default('None') }}
+        ReclaimPolicy: {{ matched_pv[0].spec.persistentVolumeReclaimPolicy | default('None') }}
+        StorageClass: {{ matched_pv[0].spec.storageClassName | default('None') }}
+      {% else %}
+      - PV not found
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+{% else %}
+  No PVCs found in this namespace.
+{% endif %}

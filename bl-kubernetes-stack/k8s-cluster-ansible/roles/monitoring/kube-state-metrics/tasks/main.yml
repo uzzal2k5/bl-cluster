@@ -61,6 +61,7 @@
             containers:
               - name: "{{ ksm_container_name }}"
                 image: "{{ ksm_image }}"
+                imagePullPolicy: "{{ image_policy }}"
                 ports:
                   - containerPort: {{ ksm_container_port }}
                     name: metrics

@@ -1,0 +1,12 @@
+output_dir: /tmp/k8s_policy_audit
+ct_name: k8simagepolicy
+constraint_name: "enforce-versioned-images-{{ ns }}"
+constraint_kind: K8sImagePolicy
+
+# ConstraintTemplate defaults
+ct_list: []
+ct_exists: false
+
+# Constraint defaults
+constraint_list: []
+constraint_exists: false

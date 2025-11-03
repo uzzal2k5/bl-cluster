@@ -1,0 +1,38 @@
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: k8simagepolicy
+spec:
+  crd:
+    spec:
+      names:
+        kind: K8sImagePolicy
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package k8simagepolicy
+
+        violation[{"msg": msg}] {
+          container := input.review.object.spec.containers[_]
+          container.imagePullPolicy == "Never"
+          msg := sprintf("Container <%v> uses imagePullPolicy 'Never' which is not allowed", [container.name])
+        }
+
+        violation[{"msg": msg}] {
+          container := input.review.object.spec.containers[_]
+          endswith(container.image, ":latest")
+          msg := sprintf("Container <%v> uses 'latest' tag — must pin image version", [container.name])
+        }
+
+        # Apply same rules to init containers
+        violation[{"msg": msg}] {
+          initc := input.review.object.spec.initContainers[_]
+          initc.imagePullPolicy == "Never"
+          msg := sprintf("Init container <%v> uses imagePullPolicy 'Never' which is not allowed", [initc.name])
+        }
+
+        violation[{"msg": msg}] {
+          initc := input.review.object.spec.initContainers[_]
+          endswith(initc.image, ":latest")
+          msg := sprintf("Init container <%v> uses 'latest' tag — must pin image version", [initc.name])
+        }

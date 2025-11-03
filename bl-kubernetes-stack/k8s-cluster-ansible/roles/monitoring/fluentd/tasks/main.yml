@@ -16,28 +16,15 @@
     state: present
     definition: "{{ lookup('template', 'elasticsearch-ca.yml.j2') }}"
 
+- name: Create Fluentd Debug ConfigMap
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'fluentd-debug.yml.j2') }}"
+
 - name: Create Fluentd ConfigMap
   kubernetes.core.k8s:
     state: present
     definition: "{{ lookup('template', 'fluentd-configmap.yml.j2') }}"
-
-- name: Pull containerd images
-  ansible.builtin.shell: crictl pull {{ item }}
-  loop:
-    - "{{ fluentd_image | default('fluent/fluentd:latest') }}"
-    - "other/image:tag"
-  register: pulled_images
-  ignore_errors: true
-- name: Show pulled images
-  debug:
-    var: pulled_images
-
-
-
-- name: Deploy Fluentd DaemonSet
-  kubernetes.core.k8s:
-    state: present
-    definition: "{{ lookup('template', 'fluentd-daemonset.yml.j2') }}"
 
 - name: Deploy Fluentd Role
   kubernetes.core.k8s:
@@ -48,3 +35,21 @@
   kubernetes.core.k8s:
     state: present
     definition: "{{ lookup('template', 'fluentd-cluster-role-binding.yml.j2') }}"
+
+
+#- name: Pull containerd images
+#  ansible.builtin.shell: crictl pull {{ item }}
+#  loop:
+#    - "{{ fluentd_image | default('fluent/fluentd:latest') }}"
+#    - "other/image:tag"
+#  register: pulled_images
+#  ignore_errors: true
+#- name: Show pulled images
+#  debug:
+#    var: pulled_images
+
+- name: Deploy Fluentd DaemonSet
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'fluentd-daemonset.yml.j2') }}"
+

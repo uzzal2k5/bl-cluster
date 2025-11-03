@@ -1,0 +1,22 @@
+RBAC Policy Report
+=================
+
+Namespace: {{ ns | default('default') }}
+-----------------
+Roles:
+{% if roles_info.resources is defined and roles_info.resources | length > 0 %}
+  {% for role in roles_info.resources %}
+  - {{ role.metadata.name }}
+  {% endfor %}
+{% else %}
+  No Roles found in this namespace.
+{% endif %}
+
+RoleBindings:
+{% if rolebindings_info.resources is defined and rolebindings_info.resources | length > 0 %}
+  {% for rb in rolebindings_info.resources %}
+  - {{ rb.metadata.name }} (subjects: {{ rb.subjects | default([]) }})
+  {% endfor %}
+{% else %}
+  No RoleBindings found in this namespace.
+{% endif %}

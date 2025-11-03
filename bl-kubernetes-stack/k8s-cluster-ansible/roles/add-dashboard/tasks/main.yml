@@ -4,6 +4,8 @@
     state: present
     definition: "{{ lookup('template', 'role.yml.j2') | from_yaml }}"
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - dashboard-role
 
 - name: K8S DASHBOARD ->  Create  Role  Binding [ RBAC ]
   kubernetes.core.k8s:

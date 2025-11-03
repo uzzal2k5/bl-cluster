@@ -11,30 +11,14 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
   name: "{{ ingress_cluster_role }}"
+  labels:
+    protected: "true"
 rules:
-  - apiGroups: [""]
-    resources: ["nodes", "services", "endpoints", "pods", "secrets", "configmaps", "namespaces"]
-    verbs: ["get","list", "watch"]
-  - apiGroups: ["networking.k8s.io"]
-    resources: ["ingresses", "ingressclasses"]
-    verbs: ["get", "list", "watch"]
-  - apiGroups: ["networking.k8s.io"]
-    resources: ["ingresses/status"]
-    verbs: ["update","patch"]
-  - apiGroups: [ "discovery.k8s.io" ]
-    resources: [ "endpointslices" ]
-    verbs: [ "get","list","watch" ]
-  - apiGroups: [""]
-    resources: ["events"]
-    verbs: ["create","patch","list","watch"]
-
-  - apiGroups: ["extensions"]
-    resources: ["ingresses"]
-    verbs: ["get", "list", "watch"]
-
-  - apiGroups: ["extensions"]
-    resources: ["ingresses/status"]
-    verbs: ["update","patch"]
+{% for ingress_cluster_rule in ingress_cluster_rules %}
+  - apiGroups: {{ ingress_cluster_rule.apiGroups }}
+    resources: {{ ingress_cluster_rule.resources }}
+    verbs: {{ ingress_cluster_rule.verbs }}
+{% endfor %}
 
 ---
 # Cluster Role Binding
@@ -42,6 +26,8 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
   name: "{{ ingress_cluster_role_binding }}"
+  labels:
+    protected: "true"
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
@@ -58,16 +44,14 @@ kind: Role
 metadata:
   name: "{{ ingress_controller_role }}"
   namespace: "{{ ingress_namespace }}"
+  labels:
+    protected: "true"
 rules:
-  - apiGroups: [""]
-    resources: ["configmaps"]
-    verbs: ["create","get","update","patch"]
-  - apiGroups: ["coordination.k8s.io"]
-    resources: ["leases"]
-    verbs: ["create","get","update","patch"]
-  - apiGroups: [""]
-    resources: ["events"]
-    verbs: ["create","patch"]
+{% for ingress_rule in ingress_rules %}
+  - apiGroups: {{ ingress_rule.apiGroups }}
+    resources: {{ ingress_rule.resources }}
+    verbs: {{ ingress_rule.verbs }}
+{% endfor %}
 
 ---
 # Role Binding
@@ -76,6 +60,8 @@ kind: RoleBinding
 metadata:
   name: "{{ ingress_controller_role_binding }}"
   namespace: "{{ ingress_namespace }}"
+  labels:
+    protected: "true"
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role

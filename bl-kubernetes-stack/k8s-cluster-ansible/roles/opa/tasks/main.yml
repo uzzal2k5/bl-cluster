@@ -1,0 +1,39 @@
+- name: "Install Gatekeeper CRDs"
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('file', 'gatekeeper.yaml') | from_yaml_all }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - opa-policy
+
+- name: Wait for Gatekeeper CRDs to be ready
+  shell: /usr/local/bin/kubectl get crd constrainttemplates.templates.gatekeeper.sh
+  register: crd_check
+  retries: 5
+  delay: 5
+  until: crd_check.rc == 0
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+
+- name: "Ensure the Open Policy Agent (OPA) Template K8sNonRoot"
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'opa-constraint-templates.yml.j2') | from_yaml_all }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - opa-policy
+
+- name: "Ensure the Open Policy Agent (OPA) Template k8simagepolicy"
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'k8simagepolicy-template.yml.j2') | from_yaml_all }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - opa-policy
+
+- name: "Ensure the Open Policy Agent (OPA) Template K8sPrivilegedContainer"
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'constrainttemplate-privileged.yml.j2') | from_yaml_all }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - opa-policy

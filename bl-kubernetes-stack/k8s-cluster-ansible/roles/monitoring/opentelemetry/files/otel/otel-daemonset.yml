@@ -26,6 +26,7 @@ spec:
       containers:
         - name: otel-agent
           image: otel/opentelemetry-collector:latest
+          imagePullPolicy: {{ image_policy }}
           args: ["--config=/etc/otel/config/otel-collector-config.yaml"]
           volumeMounts:
             - name: otel-config

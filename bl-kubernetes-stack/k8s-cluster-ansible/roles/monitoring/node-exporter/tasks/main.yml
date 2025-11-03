@@ -88,7 +88,7 @@
             containers:
               - name: "{{ node_exporter_name }}"
                 image: "{{ node_exporter_image }}:v{{ node_exporter_version }}"
-                imagePullPolicy: Always
+                imagePullPolicy: "{{ image_policy }}"
                 args:
                   - --path.rootfs=/rootfs
                   - --path.procfs=/host/proc

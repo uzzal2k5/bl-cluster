@@ -5,7 +5,7 @@ elasticsearch_hosts_list: "{{ groups['elasticsearch_hosts'] | default([]) }}"
 fluentd_elasticsearch_hosts: "{{ elasticsearch_hosts_list | map('regex_replace', '^(.*)$', 'https://es-\\1:9200') | list }}"
 
 
-
+fluentd_debug: true
 # Default values for Fluentd deployment
 fluentd_namespace: monitoring
 fluentd_label: "fluentd-logging"

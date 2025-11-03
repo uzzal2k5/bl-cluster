@@ -16,7 +16,7 @@ spec:
       containers:
         - name: {{ cert_exporter_container_name | default("cert-exporter") }}
           image: {{ cert_exporter_image | default("enix/x509-certificate-exporter:latest") }}
-          imagePullPolicy: Always
+          imagePullPolicy: {{ image_policy }}
           args:
             - "--listen-address=:9117"
             # Kubernetes certs

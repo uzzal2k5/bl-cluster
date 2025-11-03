@@ -1,49 +1,83 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ promtail_configmap_name | default("promtail-config") }}
-  namespace: {{ promtail_namespace | default('logging') }}
+  name: promtail-config
+  namespace: "{{ promtail_namespace | default('logging') }}"
 data:
   promtail.yaml: |
     server:
-      http_listen_port: {{ promtail_listen_port | default(9080) }}
-      grpc_listen_port: {{ promtail_grpc_port | default(0) }}
+      http_listen_port: 9080
+      grpc_listen_port: 0
+
     positions:
       filename: /var/log/positions/positions.yaml
+
     clients:
-      - url: {{ loki_url }}
+      - url: "{{ loki_url }}"
         tls_config:
           insecure_skip_verify: true
         batchsize: 1000
         batchwait: 1s
+
     scrape_configs:
-      - job_name: kubernetes
+      # Host logs
+      - job_name: varlogs
         static_configs:
-          - targets:
-              - localhost
+          - targets: ['localhost']
             labels:
               job: varlogs
               __path__: /var/log/**/*.log
 
-      # Scrape Kubernetes pods
+      # Pod logs
       - job_name: kubernetes-pods
         kubernetes_sd_configs:
           - role: pod
+        pipeline_stages:
+          - cri: {}
+          - drop:
+              expression: '(?i)level=debug'
         relabel_configs:
-          - source_labels: [__meta_kubernetes_pod_node_name]
-            target_label: __host__
+          # Drop system namespaces dynamically
           - source_labels: [__meta_kubernetes_namespace]
-            target_label: namespace
-          - source_labels: [__meta_kubernetes_pod_name]
-            target_label: pod
-          - source_labels: [__meta_kubernetes_container_name]
-            target_label: container
-          - source_labels: [__meta_kubernetes_pod_label_app]
-            target_label: app
+            regex: ^(kube-system|kube-public|kube-node-lease)$
+            action: drop
+
+          # Attach node name as host
+          - source_labels:
+              - __meta_kubernetes_pod_node_name
+            target_label: __host__
+
+          # Map all pod labels to Promtail labels
+          - action: labelmap
+            regex: __meta_kubernetes_pod_label_(.+)
+
+          # Create a readable job label: namespace/pod-name
           - action: replace
-            replacement: /var/log/pods/*$1/*.log
+            replacement: $1
+            separator: /
+            source_labels:
+              - __meta_kubernetes_namespace
+              - __meta_kubernetes_pod_name
+            target_label: job
+
+          # Add standard Kubernetes labels
+          - action: replace
+            source_labels:
+              - __meta_kubernetes_namespace
+            target_label: namespace
+          - action: replace
+            source_labels:
+              - __meta_kubernetes_pod_name
+            target_label: pod
+          - action: replace
+            source_labels:
+              - __meta_kubernetes_pod_container_name
+            target_label: container
+
+          # Match actual pod log path: /var/log/pods/<namespace>_<pod-name>_<pod-uid>/<container-name>/*.log
+          - replacement: /var/log/pods/*$1/*.log
             separator: /
             source_labels:
               - __meta_kubernetes_pod_uid
-              - __meta_kubernetes_container_name
+              - __meta_kubernetes_pod_container_name
             target_label: __path__

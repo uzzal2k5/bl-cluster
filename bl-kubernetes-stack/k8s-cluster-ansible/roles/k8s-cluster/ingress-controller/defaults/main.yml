@@ -13,3 +13,39 @@ ingress_controller_img: "k8s.gcr.io/ingress-nginx/controller:v1.10.1"
 ingress_controller_replicas: 2
 # Use LoadBalancer in cloud or MetalLB for on-prem
 ingress_controller_service_type: NodePort
+
+
+## RBAC
+#cluster_rules:
+#  - apiGroups: [""]
+#    resources: ["nodes", "services", "endpoints", "pods", "secrets", "configmaps", "namespaces"]
+#    verbs: ["get","list", "watch"]
+#  - apiGroups: ["networking.k8s.io"]
+#    resources: ["ingresses", "ingressclasses","networkpolicies"]
+#    verbs: ["*"]
+#  - apiGroups: ["networking.k8s.io"]
+#    resources: ["ingresses/status"]
+#    verbs: ["update","patch"]
+#  - apiGroups: [ "discovery.k8s.io" ]
+#    resources: [ "endpointslices" ]
+#    verbs: [ "get","list","watch" ]
+#  - apiGroups: [""]
+#    resources: ["events"]
+#    verbs: ["create","patch","list","watch"]
+#  - apiGroups: ["extensions"]
+#    resources: ["ingresses"]
+#    verbs: ["*"]
+#  - apiGroups: ["extensions"]
+#    resources: ["ingresses/status"]
+#    verbs: ["update","patch"]
+#
+#rules:
+#  - apiGroups: [""]
+#    resources: ["configmaps"]
+#    verbs: ["create","get","update","patch"]
+#  - apiGroups: ["coordination.k8s.io"]
+#    resources: ["leases"]
+#    verbs: ["create","get","update","patch"]
+#  - apiGroups: [""]
+#    resources: ["events"]
+#    verbs: ["create","patch"]

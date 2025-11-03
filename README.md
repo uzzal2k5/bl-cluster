@@ -27,3 +27,11 @@ Client [ Packages ] Requirements
     oidc-login
     sshpass
     rsync
+
+(Rollout / Restart daemonset)
+---
+    kubectl rollout restart daemonset promtail -n monitoring
+
+Port-FOrward
+---
+    kubectl -n monitoring port-forward <pod_name> 9080:9080

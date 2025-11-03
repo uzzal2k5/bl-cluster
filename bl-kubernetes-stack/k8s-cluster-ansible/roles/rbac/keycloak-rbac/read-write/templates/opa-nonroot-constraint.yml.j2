@@ -1,0 +1,13 @@
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sNonRoot
+metadata:
+  name: "nonroot-{{ ns }}"
+spec:
+  match:
+    # Apply to pods only
+    kinds:
+      - apiGroups: [""]
+        kinds: ["Pod"]
+    # Apply to the specific namespace
+    namespaces:
+      - "{{ ns }}"

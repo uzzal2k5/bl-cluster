@@ -1,0 +1,13 @@
+Pod Security Policy Report
+=========================
+
+Namespace: {{ ns | default('default') }}
+
+{% if podsecurity_info.resources is defined and podsecurity_info.resources | length > 0 %}
+Labels:
+  enforce: {{ podsecurity_info.resources[0].metadata.labels['pod-security.kubernetes.io/enforce'] | default('None') }}
+  audit:   {{ podsecurity_info.resources[0].metadata.labels['pod-security.kubernetes.io/audit'] | default('None') }}
+  warn:    {{ podsecurity_info.resources[0].metadata.labels['pod-security.kubernetes.io/warn'] | default('None') }}
+{% else %}
+No PodSecurity labels found in this namespace.
+{% endif %}

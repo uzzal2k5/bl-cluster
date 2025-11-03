@@ -1,0 +1,12 @@
+Resource Quotas / LimitRanges Report
+===================================
+
+Namespace: {{ ns | default('default') }}
+ResourceQuotas:
+{% if quotas_info.resources is defined and quotas_info.resources | length > 0 %}
+  {% for rq in quotas_info.resources %}
+  - {{ rq.metadata.name }} (hard: {{ rq.spec.hard | default('None') }})
+  {% endfor %}
+{% else %}
+  No ResourceQuotas found in this namespace.
+{% endif %}

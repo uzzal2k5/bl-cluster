@@ -1,0 +1,114 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: promtail-config
+  namespace: "{{ promtail_namespace | default('logging') }}"
+data:
+  promtail.yaml: |
+    server:
+      http_listen_port: 9080
+      grpc_listen_port: 0
+
+    positions:
+      filename: /var/log/positions/positions.yaml
+
+    clients:
+      - url: "{{ loki_url }}"
+        tls_config:
+          insecure_skip_verify: true
+        batchsize: 1000
+        batchwait: 1s
+
+    scrape_configs:
+      # Host logs
+      - job_name: varlogs
+        static_configs:
+          - targets: ['localhost']
+            labels:
+              job: varlogs
+              __path__: /var/log/**/*.log
+
+      # Kubernetes pods logs
+      - job_name: kubernetes-pods
+        pipeline_stages:
+          - cri: {}
+          - drop:
+              expression: '(?i)level=debug'
+        kubernetes_sd_configs:
+          - role: pod
+        relabel_configs:
+          # Drop system namespaces dynamically
+          #- source_labels: [__meta_kubernetes_namespace]
+          #  regex: ^(kube-system|kube-public|kube-node-lease|cilium.*|monitoring)$
+          #  action: drop
+
+          # Set Promtail job label
+          - action: replace
+            target_label: job
+            replacement: kubernetes-pods
+
+          # Map pod logs path
+          - source_labels: [__meta_kubernetes_namespace,__meta_kubernetes_pod_name,__meta_kubernetes_pod_uid,__meta_kubernetes_pod_container_name]
+            separator: "_"
+            regex: "(.+)_(.+)_(.+)_(.+)"
+            target_label: __path__
+            replacement: "/var/log/pods/${1}_${2}_${3}/${4}/*.log"
+            action: replace
+
+          # Map pod labels
+          - action: labelmap
+            regex: "__meta_kubernetes_pod_label_(.+)"
+
+          # Standard labels
+          - source_labels: [__meta_kubernetes_namespace]
+            target_label: namespace
+            action: replace
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+            action: replace
+          - source_labels: [__meta_kubernetes_container_name]
+            target_label: container
+            action: replace
+
+      # Kubernetes container logs
+      - job_name: kubernetes-containers
+        pipeline_stages:
+          - cri: {}
+          - drop:
+              expression: '(?i)level=debug'
+        kubernetes_sd_configs:
+          - role: pod
+        relabel_configs:
+          # Drop system namespaces dynamically
+          #- source_labels: [__meta_kubernetes_namespace]
+          #  regex: "kube-system|kube-public|kube-node-lease"
+          #  action: drop
+
+          # Set Promtail job label
+          - action: replace
+            target_label: job
+            replacement: kubernetes-containers
+
+          # Map container logs path
+          - source_labels: [__meta_kubernetes_pod_name, __meta_kubernetes_namespace, __meta_kubernetes_container_name]
+            separator: "_"
+            regex: "(.+)_(.+)_(.+)"
+            target_label: __path__
+            replacement: "/var/log/containers/${1}_${2}_${3}-*.log"
+            action: replace
+
+          # Map pod labels
+          - action: labelmap
+            regex: "__meta_kubernetes_pod_label_(.+)"
+
+          # Standard labels
+          - source_labels: [__meta_kubernetes_namespace]
+            target_label: namespace
+            action: replace
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+            action: replace
+          - source_labels: [__meta_kubernetes_container_name]
+            target_label: container
+            action: replace
+

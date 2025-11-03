@@ -33,3 +33,27 @@ spec:
               - key: "{{ '{{ request.object.metadata.labels.protected }}' }}"
                 operator: Equals
                 value: "true"
+
+
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-nonroot
+spec:
+  validationFailureAction: enforce
+  rules:
+    - name: check-nonroot
+      match:
+        resources:
+          kinds:
+            - Pod
+          namespaces:
+            - my-namespace
+      validate:
+        message: "All containers must run as non-root!"
+        pattern:
+          spec:
+            containers:
+              - securityContext:
+                  runAsNonRoot: true

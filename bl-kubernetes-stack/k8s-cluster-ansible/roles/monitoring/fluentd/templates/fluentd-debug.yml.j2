@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fluentd-debug
+  namespace: monitoring
+data:
+  FLUENTD_DEBUG: "{{ fluentd_debug }}"

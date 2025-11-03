@@ -1,0 +1,7 @@
+- name: Open Policy Agent (OPA)
+  hosts: kube_control_plane[0]
+  become: true
+  roles:
+    - role: opa
+
+

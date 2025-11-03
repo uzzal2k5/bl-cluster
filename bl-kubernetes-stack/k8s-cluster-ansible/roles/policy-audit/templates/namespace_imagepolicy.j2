@@ -1,0 +1,19 @@
+Image Policy Report
+==================
+
+Namespace: {{ ns | default('default') }}
+
+{% if image_policies_info.resources is defined and image_policies_info.resources | length > 0 %}
+Policies:
+  {% for policy in image_policies_info.resources %}
+  - Name: {{ policy.metadata.name }}
+    Enforcement Action: {{ policy.spec.enforcementAction | default('None') }}
+    Match:
+      Namespaces: {{ policy.spec.match.namespaces | default('All') }}
+      Kinds: {{ policy.spec.match.kinds | default('All') }}
+    Validation:
+      Rego: {{ policy.spec.validation.rego | default('N/A') }}
+  {% endfor %}
+{% else %}
+No Image Policies found in the cluster.
+{% endif %}

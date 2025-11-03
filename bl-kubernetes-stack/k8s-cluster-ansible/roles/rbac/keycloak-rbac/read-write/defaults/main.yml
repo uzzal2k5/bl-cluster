@@ -1,25 +1,2 @@
-# Static Role definitions
-rules:
-  - apiGroups: [ "" ]
-    resources: [ "pods","services","configmaps","secrets","persistentvolumeclaims" ]
-    verbs: [ "get","list","watch","create","update","patch","delete" ]
-  - apiGroups: [ "apps" ]
-    resources: [ "deployments","statefulsets","daemonsets","replicasets" ]
-    verbs: [ "get","list","watch","create","update","patch","delete" ]
-  - apiGroups: [ "batch" ]
-    resources: [ "jobs","cronjobs" ]
-    verbs: [ "get","list","watch","create","update","patch","delete" ]
-  - apiGroups: [ "autoscaling" ]
-    resources: [ "horizontalpodautoscalers" ]
-    verbs: [ "get","list","watch","create","update","patch","delete" ]
-  - apiGroups: [ "networking.k8s.io" ]
-    resources: [ "ingresses" ]
-    verbs: [ "get","list","watch","create","update","patch","delete" ]
-  - apiGroups: [""]
-    resources: ["serviceaccounts/token"]
-    verbs: ["create"]
-  - apiGroups: ["rbac.authorization.k8s.io"]
-    resources: ["roles", "rolebindings"]
-    verbs: ["get", "list", "watch", "create"]
-    resourceNames: []
-
+## Static Role definitions
+# pv_rules only defined but not implemented

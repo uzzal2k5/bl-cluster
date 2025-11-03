@@ -17,6 +17,7 @@ private_img_repo: "{{ registry_host }}/k8v1334"
 private_registry_enable: true
 image_repo: "{{ private_img_repo | default('kube_image_repo') }}"
 pause_image_repo: "{{ image_repo }}/pause:3.10"
+image_policy: IfNotPresent
 
 #Kubernetes Cluster
 kube_version: "1.33.4"
@@ -33,4 +34,126 @@ oidc_ca_cert: keycloak-ca.crt
 
 # Password to allow automatic cluster reset
 # id_pass: "<Check vault.yml>"
+#------------------------------------------#
+# RBAC Rules Are Defined Here
+#------------------------------------------#
+# ArgoCD < gitOps > RBAC
+argocd_rules:
+  - apiGroups: ["argoproj.io"]
+    resources: ["applications"]
+    verbs: ["get", "list", "update", "patch", "create"]
 
+
+# Monitoring < Promtail > RBAC
+promtail_rules:
+  - apiGroups: [""]
+    resources: ["nodes","services","pods","namespaces"]
+    verbs: [ "get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "list"]
+
+#RBAC POLICY
+# Keycloak Group Access Namespaces Scope Rules [read-write]
+keycloak_rules:
+  - apiGroups: [ "" ]
+    resources: [ "pods","services","configmaps","secrets","persistentvolumeclaims" ]
+    verbs: [ "get","list","watch","create","update","patch","delete" ]
+  - apiGroups: [ "apps" ]
+    resources: [ "deployments","statefulsets","daemonsets","replicasets" ]
+    verbs: [ "get","list","watch","create","update","patch","delete" ]
+  - apiGroups: [ "batch" ]
+    resources: [ "jobs","cronjobs" ]
+    verbs: [ "get","list","watch","create","update","patch","delete" ]
+  - apiGroups: [ "" ]
+    resources: [ "pods", "pods/log","pods/exec","pods/portforward","events" ]
+    verbs: [ "get","list","watch","create","update","patch" ]
+  - apiGroups: [ "autoscaling" ]
+    resources: [ "horizontalpodautoscalers" ]
+    verbs: [ "get","list","watch","create","update","patch","delete" ]
+  - apiGroups: [ "networking.k8s.io" ]
+    resources: [ "ingresses" ]
+    verbs: [ "get","list","watch","create","update","patch","delete" ]
+  - apiGroups: [ "networking.k8s.io" ]
+    resources: [ "ingressclasses" ]
+    verbs: [ "get", "list", "watch" ]
+  - apiGroups: [""]
+    resources: ["serviceaccounts/token"]
+    verbs: ["create"]
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["roles", "rolebindings"]
+    verbs: ["get", "list", "watch", "create"]
+    resourceNames: []
+
+# Ingress Controller Cluster-Scope Rules
+ingress_cluster_rules:
+  - apiGroups: [""]
+    resources: ["nodes", "services", "endpoints", "pods", "secrets", "configmaps", "namespaces"]
+    verbs: ["get","list", "watch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses", "ingressclasses","networkpolicies"]
+    verbs: ["*"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses/status"]
+    verbs: ["update","patch"]
+  - apiGroups: [ "discovery.k8s.io" ]
+    resources: [ "endpointslices" ]
+    verbs: [ "get","list","watch" ]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["create","patch","list","watch"]
+  - apiGroups: ["extensions"]
+    resources: ["ingresses"]
+    verbs: ["*"]
+  - apiGroups: ["extensions"]
+    resources: ["ingresses/status"]
+    verbs: ["update","patch"]
+
+# Ingress Controller [ ] Rules
+ingress_rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["create","get","update","patch"]
+  - apiGroups: ["coordination.k8s.io"]
+    resources: ["leases"]
+    verbs: ["create","get","update","patch"]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["create","patch"]
+
+# Kubernetes Namespaces Scope Rules [read-write]
+k8s_dashboard_rules:
+  - apiGroups: ["*"]
+    resources: ["pods", "services", "configmaps", "secrets", "endpoints", "persistentvolumeclaims", "events"]
+    verbs: ["*"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets", "statefulsets", "daemonsets"]
+    verbs: ["*"]
+  - apiGroups: ["batch"]
+    resources: ["jobs", "cronjobs"]
+    verbs: ["*"]
+  - apiGroups: [ "" ]
+    resources: [ "pods", "pods/log","pods/exec","pods/portforward","events" ]
+    verbs: [ "get","list","watch","create","update","patch" ]
+  - apiGroups: [ "autoscaling" ]
+    resources: [ "horizontalpodautoscalers" ]
+    verbs: [ "*" ]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses", "networkpolicies"]
+    verbs: ["*"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingressclasses"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["policy"]
+    resources: ["poddisruptionbudgets"]
+    verbs: ["*"]
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["roles", "rolebindings"]
+    verbs: ["*"]
+    resourceNames: []
+
+# Persistent Volumes read-write rules
+pvr_ules:
+  - apiGroups: [ "" ]
+    resources: [ "persistentvolumes" ]
+    verbs: [ "get","list","watch","create","update","patch","delete" ]

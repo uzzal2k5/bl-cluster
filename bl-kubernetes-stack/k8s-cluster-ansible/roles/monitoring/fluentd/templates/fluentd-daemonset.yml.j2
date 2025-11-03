@@ -24,8 +24,10 @@ spec:
       containers:
         - name: fluentd
           image: "{{ fluentd_image }}"
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: "{{ image_policy }}"
           env:
+            - name: FLUENTD_DEBUG
+              value: "true"
             - name: FLUENTD_ARGS
               value: "-c /fluentd/etc/fluent.conf"
             - name: K8S_NODE_NAME
@@ -62,7 +64,3 @@ spec:
           secret:
             secretName: {{ fluentd_elasticsearch_ca_secret | default('elasticsearch-ca') }}
       restartPolicy: Always
-      securityContext:
-        runAsUser: 0
-        runAsGroup: 0
-        fsGroup: 0

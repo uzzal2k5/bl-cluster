@@ -1,0 +1,12 @@
+NetworkPolicy Report
+===================
+
+Namespace: {{ ns | default('default') }}
+Policies:
+{% if networkpolicies_info.resources is defined and networkpolicies_info.resources | length > 0 %}
+  {% for np in networkpolicies_info.resources %}
+  - {{ np.metadata.name }}
+  {% endfor %}
+{% else %}
+  No NetworkPolicies found in this namespace.
+{% endif %}

@@ -1,0 +1,12 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: pv-role
+  labels:
+    protected: "true"
+rules:
+{% for pv_rule in pv_rules %}
+  - apiGroups: {{ pv_rule.apiGroups }}
+    resources: {{ pv_rule.resources }}
+    verbs: {{ pv_rule.verbs }}
+{% endfor %}

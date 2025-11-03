@@ -4,6 +4,8 @@ metadata:
   name: jenkins-role
   namespace: argocd
 rules:
-  - apiGroups: ["argoproj.io"]
-    resources: ["applications"]
-    verbs: ["get", "list", "update", "patch", "create"]
+{% for argocd_rule in argocd_rules %}
+  - apiGroups: {{ argocd_rule.apiGroups }}
+    resources: {{ argocd_rule.resources }}
+    verbs: {{ argocd_rule.verbs }}
+{% endfor %}

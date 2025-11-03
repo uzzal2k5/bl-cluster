@@ -1,0 +1,108 @@
+- name: Ensure output directory exists
+  file:
+    path: "{{ output_dir }}"
+    state: directory
+    mode: '0755'
+
+- name: Gather RBAC roles in namespace
+  k8s_info:
+    kind: Role
+    namespace: "{{ ns | default('default') }}"
+  register: roles_info
+
+- name: Gather RoleBindings in namespace
+  k8s_info:
+    kind: RoleBinding
+    namespace: "{{ ns | default('default') }}"
+  register: rolebindings_info
+
+- name: Gather NetworkPolicies in namespace
+  k8s_info:
+    kind: NetworkPolicy
+    namespace: "{{ ns | default('default') }}"
+  register: networkpolicies_info
+
+- name: Gather ResourceQuotas in namespace
+  k8s_info:
+    kind: ResourceQuota
+    namespace: "{{ ns | default('default') }}"
+  register: quotas_info
+
+- name: Gather PodSecurity labels
+  k8s_info:
+    kind: Namespace
+    name: "{{ ns | default('default') }}"
+  register: podsecurity_info
+
+- name: Render RBAC report
+  template:
+    src: namespace_rbac.j2
+    dest: "{{ output_dir }}/rbac_report_{{ ns | default('default') }}.txt"
+
+- name: Render PodSecurity report
+  template:
+    src: namespace_podsecurity.j2
+    dest: "{{ output_dir }}/podsecurity_report_{{ ns | default('default') }}.txt"
+
+- name: Render NetworkPolicy report
+  template:
+    src: namespace_networkpolicy.j2
+    dest: "{{ output_dir }}/networkpolicy_report_{{ ns | default('default') }}.txt"
+
+- name: Render ResourceQuota report
+  template:
+    src: namespace_constraints.j2
+    dest: "{{ output_dir }}/resourcequota_report_{{ ns | default('default') }}.txt"
+
+- name: Render Image Policy report
+  template:
+    src: namespace_imagepolicy.j2
+    dest: "{{ output_dir }}/image_policy_report_{{ ns | default('default') }}.txt"
+
+
+- name: Render PersistentVolume Policy report
+  template:
+    src: namespace_pvpolicy.j2
+    dest: "{{ output_dir }}/pv_policy_report_{{ ns | default('default') }}.txt"
+
+
+#-----------------------------------------#
+# gatekeeper audit
+#-----------------------------------------#
+- name: "Gather all Gatekeeper ConstraintTemplates"
+  kubernetes.core.k8s_info:
+    api_version: templates.gatekeeper.sh/v1
+    kind: ConstraintTemplate
+  register: ct_info
+  ignore_errors: yes
+
+- name: "Gather all Gatekeeper K8sImagePolicy constraints"
+  kubernetes.core.k8s_info:
+    api_version: constraints.gatekeeper.sh/v1beta1
+    kind: K8sImagePolicy
+  register: all_constraints
+  ignore_errors: yes
+
+- name: "Gather all namespaces with PodSecurity labels"
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: Namespace
+  register: all_namespaces
+  ignore_errors: yes
+
+- name: "Set facts for audit"
+  set_fact:
+    ct_list: "{{ ct_info.resources | default([]) }}"
+    ct_exists: "{{ ct_list | length > 0 }}"
+    constraint_list: "{{ all_constraints.resources | default([]) }}"
+    constraint_exists: "{{ constraint_list | length > 0 }}"
+    ns_list: "{{ all_namespaces.resources | default([]) }}"
+
+- name: "Render Gatekeeper + PSA audit report"
+  template:
+    src: gatekeeper_audit.j2
+    dest: "{{ output_dir | default('/tmp') }}/gatekeeper_audit_consolidated.txt"
+  vars:
+    ct_name: "{{ ct_name | default('') }}"
+    constraint_name: "{{ constraint_name | default('') }}"
+    constraint_kind: "{{ constraint_kind | default('K8sImagePolicy') }}"
