@@ -23,27 +23,23 @@ spec:
           effect: "NoSchedule"
       containers:
         - name: fluentd
-          image: "{{ fluentd_image }}"
+          image: "{{ fluentd_image | default('fluent/fluentd-kubernetes-daemonset:v1.19.0-debian-elasticsearch8-amd64-1.1') }}"
           imagePullPolicy: "{{ image_policy }}"
           env:
             - name: FLUENTD_DEBUG
               value: "true"
-            - name: FLUENTD_ARGS
-              value: "-c /fluentd/etc/fluent.conf"
+            - name: FLUENTD_SYSTEMD_CONF
+              value: disable
+            - name: FLUENT_CONTAINER_TAIL_EXCLUDE_PATH
+              value: /var/log/containers/fluent*
+            - name: FLUENT_CONTAINER_TAIL_PARSER_TYPE
+              value: /^(?<time>.+) (?<stream>stdout|stderr)( (?<logtag>.))? (?<log>.*)$/
             - name: K8S_NODE_NAME
               valueFrom:
                 fieldRef:
                   fieldPath: spec.nodeName
             - name: FLUENTD_LOG_LEVEL
               value: "{{ fluentd_log_level | default('info') }}"
-          volumeMounts:
-            - name: fluentd-config
-              mountPath: /fluentd/etc
-            - name: varlog
-              mountPath: /var/log
-            - name: elasticsearch-ca
-              mountPath: /fluentd/es-certs
-              readOnly: true
           resources:
             limits:
               cpu: "500m"
@@ -51,15 +47,38 @@ spec:
             requests:
               cpu: "100m"
               memory: "128Mi"
+          volumeMounts:
+            - name: fluentd-config
+              mountPath: /fluentd/etc
+            - name: fluentd-pos
+              mountPath: /fluentd/pos
+            - name: varlog
+              mountPath: /var/log
+              readOnly: true
+            - name: kubernetes-pods
+              mountPath: /var/log/pods
+              readOnly: true
+            - name: elasticsearch-ca
+              mountPath: /fluentd/es-certs
+              readOnly: true
+
       terminationGracePeriodSeconds: 30
       volumes:
+        - name: fluentd-pos
+          hostPath:
+            path: /var/log/fluentd/pos
+            type: DirectoryOrCreate
         - name: varlog
           hostPath:
             path: /var/log
-            type: DirectoryOrCreate
+            type: Directory
         - name: fluentd-config
           configMap:
             name: {{ fluentd_config_name }}
+        - name: kubernetes-pods
+          hostPath:
+            path: /var/log/pods
+            type: Directory
         - name: elasticsearch-ca
           secret:
             secretName: {{ fluentd_elasticsearch_ca_secret | default('elasticsearch-ca') }}

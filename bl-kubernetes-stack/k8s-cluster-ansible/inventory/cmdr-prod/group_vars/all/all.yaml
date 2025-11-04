@@ -53,6 +53,21 @@ promtail_rules:
     resources: ["configmaps"]
     verbs: ["get", "list"]
 
+# Metrics Reader RBAC [ClusterRole]
+metrics_reader_rules:
+  - apiGroups: ["metrics.k8s.io"]
+    resources: ["nodes", "pods"]
+    verbs: ["get", "list", "watch"]
+
+# Fluentd RBAC [ClusterRole]
+fluentd_rules:
+  - apiGroups: [""]
+    resources: ["pods", "namespaces"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets", "daemonsets", "statefulsets"]
+    verbs: ["get", "list", "watch"]
+
 #RBAC POLICY
 # Keycloak Group Access Namespaces Scope Rules [read-write]
 keycloak_rules:

@@ -1,3 +1,6 @@
+#---------------------------------------------------#
+#  Create Namespace
+#---------------------------------------------------#
 - name: "Ensure the namespace exists"
   kubernetes.core.k8s:
     state: present
@@ -5,7 +8,20 @@
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
   tags:
     - keycloak-rbac
+#---------------------------------------------------#
+#  Service Account Per Namespace
+#---------------------------------------------------#
+- name: "Ensure the Service Account exists"
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'service-account.yml.j2' ) | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - keycloak-rbac
 
+#---------------------------------------------------#
+#  Policy Enforcement
+#---------------------------------------------------#
 - name: "Ensure the NonRoot Pods Permission"
   kubernetes.core.k8s:
     state: present
@@ -30,6 +46,9 @@
   tags:
     - keycloak-rbac
 
+#---------------------------------------------------#
+#  Namespaced Scope Read Write Permission
+#---------------------------------------------------#
 - name: Create Role for the namespace
   kubernetes.core.k8s:
     state: present
@@ -43,6 +62,25 @@
   kubernetes.core.k8s:
     state: present
     definition: "{{ lookup('template', 'role-binding.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - keycloak-rbac
+
+#---------------------------------------------------#
+#  Metrics Reader Permission
+#---------------------------------------------------#
+- name: Create Role for the Metrics Reader [ ClusterRole ]
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'cluster-role.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - keycloak-rbac
+
+- name: Create RoleBinding for Metrics Reader [ ClusterRoleBinding ]
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'cluster-role-binding.yml.j2') | from_yaml }}"
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
   tags:
     - keycloak-rbac

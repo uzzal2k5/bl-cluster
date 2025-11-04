@@ -1,0 +1,11 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ ns }}-metrics-reader-role
+rules:
+{% for metrics_reader_rule in metrics_reader_rules %}
+  - apiGroups: {{ metrics_reader_rule.apiGroups }}
+    resources: {{ metrics_reader_rule.resources }}
+    verbs: {{ metrics_reader_rule.verbs }}
+{% endfor %}
+

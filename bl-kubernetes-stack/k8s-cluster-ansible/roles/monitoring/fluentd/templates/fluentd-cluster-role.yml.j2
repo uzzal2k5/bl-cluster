@@ -1,13 +1,11 @@
-
----
+# fluentd_rules defined in all.yml under inventory
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
   name: fluentd-role
 rules:
-  - apiGroups: [""]
-    resources: ["pods", "namespaces"]
-    verbs: ["get", "list", "watch"]
-  - apiGroups: ["apps"]
-    resources: ["deployments", "replicasets", "daemonsets", "statefulsets"]
-    verbs: ["get", "list", "watch"]
+{% for fluentd_rule in fluentd_rules %}
+  - apiGroups: {{ fluentd_rule.apiGroups }}
+    resources: {{ fluentd_rule.resources }}
+    verbs: {{ fluentd_rule.verbs }}
+{% endfor %}

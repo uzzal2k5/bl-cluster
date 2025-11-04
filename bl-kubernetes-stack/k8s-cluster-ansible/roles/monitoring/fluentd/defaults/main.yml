@@ -9,9 +9,8 @@ fluentd_debug: true
 # Default values for Fluentd deployment
 fluentd_namespace: monitoring
 fluentd_label: "fluentd-logging"
-fluentd_image: "{{ registry_host }}/monitoring/fluentd-kubernetes-daemonset:v1-debian-elasticsearch8"
-#fluentd_image: fluent/fluentd-kubernetes-daemonset:v1.19-debian-graylog-1
-#  podman tag fluent/fluentd-kubernetes-daemonset:v1-debian-elasticsearch8 cmvolimgrepo01.banglalink.net/monitoring/fluentd-kubernetes-daemonset:v1-debian-elasticsearch8
+#fluentd_image: "{{ registry_host }}/monitoring/fluentd-kubernetes-daemonset:v1.19.0-debian-elasticsearch8-amd64-1.1"
+fluentd_image: "fluent/fluentd-kubernetes-daemonset:v1.19.0-debian-elasticsearch8-amd64-1.1"
 fluentd_resources:
   limits:
     cpu: "500m"

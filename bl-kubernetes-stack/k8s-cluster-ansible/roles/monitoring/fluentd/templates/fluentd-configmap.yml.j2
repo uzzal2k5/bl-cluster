@@ -5,99 +5,80 @@ metadata:
   namespace: "{{ fluentd_namespace | default('monitoring') }}"
 data:
   fluent.conf: |
+    ##############################
+    # Input: Container logs
+    ##############################
     <source>
       @type tail
       path /var/log/containers/*.log
-      pos_file /var/log/fluentd-containers.log.pos
+      pos_file /fluentd/pos/fluentd-containers.pos
       tag kubernetes.*
       read_from_head true
-
       <parse>
-        @type multi_format
-        <pattern>
-          @type json
-          time_key time
-          time_format %Y-%m-%dT%H:%M:%S.%N
-          keep_time_key true
-        </pattern>
-        <pattern>
-          @type none
-        </pattern>
+        @type cri
+        time_key time
+        time_format %Y-%m-%dT%H:%M:%S.%N
       </parse>
     </source>
 
     ##############################
-    # Kubernetes metadata enrichment
-    ##############################
-    <filter kubernetes.**>
-      @type kubernetes_metadata
-      use_journal false
-      cache_size 1000
-      kubernetes_url 'https://kubernetes.default.svc'
-      verify_ssl true
-      ca_file '/var/run/secrets/kubernetes.io/serviceaccount/ca.crt'
-      token_file '/var/run/secrets/kubernetes.io/serviceaccount/token'
-      include_annotations true
-      include_labels true
-      preserve_json_log true
-    </filter>
-
-    ##############################
-    # Nil-safe record transformer
+    # Ensure @timestamp exists
     ##############################
     <filter kubernetes.**>
       @type record_transformer
       enable_ruby true
       <record>
-        pod_name ${record.dig("kubernetes", "pod_name") || "unknown"}
-        namespace_name ${record.dig("kubernetes", "namespace_name") || "unknown"}
-        container_name ${record.dig("kubernetes", "container_name") || "unknown"}
-        node_name ${record.dig("kubernetes","host") || ENV['K8S_NODE_NAME'] || "unknown"}
-        original_log ${record["log"] || ""}
+         @timestamp ${record["time"] || Time.now.utc.iso8601}
       </record>
     </filter>
 
     ##############################
-    # Output: Elasticsearch + conditional stdout
+    # Nil-safe record transformation
+    ##############################
+    <filter kubernetes.**>
+      @type record_transformer
+      enable_ruby true
+      <record>
+        pod_name ${record.dig("kubernetes","pod_name") || "unknown"}
+        namespace_name ${record.dig("kubernetes","namespace_name") || "unknown"}
+        container_name ${record.dig("kubernetes","container_name") || "unknown"}
+        node_name ${record.dig("kubernetes","host") || ENV['K8S_NODE_NAME'] || "unknown"}
+        original_log ${record["log"] || ""}
+      </record>
+      remove_keys kubernetes,docker
+    </filter>
+
+    ##############################
+    # Optional: Kubernetes metadata enrichment
+    ##############################
+    <filter kubernetes.**>
+      @type kubernetes_metadata
+      kubernetes_url 'https://kubernetes.default.svc'
+      watch false
+    </filter>
+
+    ##############################
+    # Output: Elasticsearch
     ##############################
     <match kubernetes.**>
-      @type copy
-
-      # --- stdout debug, enabled via env var ---
-      <store>
-        @type stdout
-        output_type json
-        # Will be ignored if FLUENTD_DEBUG is false
-        <buffer>
-          @type memory
-          flush_interval 5s
-        </buffer>
-      </store>
-
-      # --- Elasticsearch output ---
-      <store>
-        @type elasticsearch
-        hosts ["https://cmvolutility01.banglalink.net:9200",
-               "https://cmvolutility02.banglalink.net:9200",
-               "https://cmvolutility03.banglalink.net:9200"]
-        user ${FLUENTD_ES_USER}
-        password ${FLUENTD_ES_PASSWORD}
-        ssl_verify true
-        ca_file /fluentd/es-certs/ca.crt
-        logstash_format true
-        logstash_prefix kubernetes
-        include_tag_key true
-        type_name _doc
-        reconnect_on_error true
-        reload_connections false
-        request_timeout 60s
-        num_threads 2
-        <buffer>
-          @type memory
-          flush_interval 5s
-          chunk_limit_size 8MB
-          buffer_queue_limit 1024
-          retry_forever true
-        </buffer>
-      </store>
+      @type elasticsearch
+      hosts https://cmvolutility01.banglalink.net:9200,https://cmvolutility02.banglalink.net:9200,https://cmvolutility03.banglalink.net:9200
+      user {{ fluentd_es_user }}
+      password {{ fluentd_es_password }}
+      ssl_verify true
+      ca_file /fluentd/es-certs/ca.crt
+      logstash_format true
+      logstash_prefix kubernetes
+      time_slice_format %Y.%m.%d.%H
+      time_slice_wait 10m
+      include_tag_key true
+      type_name _doc
+      reconnect_on_error true
+      request_timeout 60s
+      <buffer>
+        @type memory
+        flush_interval 5s
+        chunk_limit_size 8MB
+        retry_forever true
+      </buffer>
     </match>
