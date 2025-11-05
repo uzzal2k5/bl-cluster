@@ -55,6 +55,8 @@ spec:
             - name: varlog
               mountPath: /var/log
               readOnly: true
+            - name: fluentd-buffer
+              mountPath: /fluentd/buffers
             - name: kubernetes-pods
               mountPath: /var/log/pods
               readOnly: true
@@ -66,12 +68,16 @@ spec:
       volumes:
         - name: fluentd-pos
           hostPath:
-            path: /var/log/fluentd/pos
+            path: /app/log/fluentd/pos
             type: DirectoryOrCreate
         - name: varlog
           hostPath:
             path: /var/log
             type: Directory
+        - name: fluentd-buffer
+          hostPath:
+            path: /app/log/fluentd/fluentd-buffers
+            type: DirectoryOrCreate
         - name: fluentd-config
           configMap:
             name: {{ fluentd_config_name }}

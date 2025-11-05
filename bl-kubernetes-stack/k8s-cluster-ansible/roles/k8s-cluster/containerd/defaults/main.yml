@@ -11,7 +11,7 @@ containerd_dependencies:
 containerd_repo_url: "https://download.docker.com/linux/centos/docker-ce.repo"
 containerd_version: 1.7.27
 containerd_pkg: "containerd.io"
-containerd_root: /app/lib/containerd
+containerd_root: "{{ mount_storage }}/lib/containerd"
 containerd_config_toml_path: "/etc/containerd/config.toml"
 registry_config_path: /etc/containerd/certs.d
 snapshotter: overlayfs

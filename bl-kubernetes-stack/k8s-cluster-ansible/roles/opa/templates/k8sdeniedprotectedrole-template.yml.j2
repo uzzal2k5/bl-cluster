@@ -1,0 +1,25 @@
+apiVersion: templates.gatekeeper.sh/v1beta1
+kind: ConstraintTemplate
+metadata:
+  name: k8sdenyprotectedrole
+spec:
+  crd:
+    spec:
+      names:
+        kind: K8sDenyProtectedRole
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package k8sdenyprotectedrole
+
+        violation[{"msg": msg}] {
+          input.review.kind.kind == "Role"
+          input.review.object.metadata.labels.protected == "true"
+          msg := sprintf("modifying/deleting protected Role %v is forbidden", [input.review.object.metadata.name])
+        }
+
+        violation[{"msg": msg}] {
+          input.review.kind.kind == "RoleBinding"
+          input.review.object.metadata.labels.protected == "true"
+          msg := sprintf("modifying/deleting protected RoleBinding %v is forbidden", [input.review.object.metadata.name])
+        }

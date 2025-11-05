@@ -1,0 +1,12 @@
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sDenyProtectedRole
+metadata:
+  name: deny-protected-role-{{ ns }}
+spec:
+  match:
+    kinds:
+      - apiGroups: ["rbac.authorization.k8s.io"]
+        kinds: ["Role", "RoleBinding"]
+    namespaces: ["{{ ns }}"]
+  parameters:
+    protectedLabel: "protected"

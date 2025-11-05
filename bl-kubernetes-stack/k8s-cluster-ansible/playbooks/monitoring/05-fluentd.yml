@@ -1,5 +1,5 @@
 - name: Fluentd -> Fluentd Playbook
-  hosts: kube_control_plane[0]
+  hosts: kube_control_plane:kube_worker_node
   become: true
   gather_facts: yes
   strategy: free

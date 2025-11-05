@@ -4,7 +4,7 @@
   roles:
     - role: add-dashboard
   vars:
-    ns: keycloak
+    ns: "{{ ns }}"
     target_dashboard_ns: apihub-microservice
     target_dashboard_sa: apihub-microservice-sa
 

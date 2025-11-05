@@ -1,43 +1,85 @@
 ---
+# Ensure `fluentd/fluentd-buffers` directory in every Node [ Control Plane, Worker]
+- name: Create host path for Fluentd buffers
+  file:
+    path: "{{ mount_storage }}/log/fluentd/fluentd-buffers"
+    state: directory
+    owner: 1000
+    group: 1000
+    mode: '0755'
+  tags:
+    - fluentd-buffers
+
 - name: Ensure logging namespace exists
   kubernetes.core.k8s:
     api_version: v1
     kind: Namespace
     name: "{{ fluentd_namespace }}"
     state: present
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - fluentd-ns
 
 - name: Create Fluentd Service Account
   kubernetes.core.k8s:
     state: present
     definition: "{{ lookup('template', 'fluentd-sa.yml.j2') }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - fluentd-sa
 
 - name: Create Fluentd Secret
   kubernetes.core.k8s:
     state: present
     definition: "{{ lookup('template', 'elasticsearch-ca.yml.j2') }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - fluentd-secret
 
 - name: Create Fluentd Debug ConfigMap
   kubernetes.core.k8s:
     state: present
     definition: "{{ lookup('template', 'fluentd-debug.yml.j2') }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - fluentd-debug
 
 - name: Create Fluentd ConfigMap
   kubernetes.core.k8s:
     state: present
     definition: "{{ lookup('template', 'fluentd-configmap.yml.j2') }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - fluentd-configmap
 
 - name: Deploy Fluentd Role
   kubernetes.core.k8s:
     state: present
     definition: "{{ lookup('template', 'fluentd-cluster-role.yml.j2') }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - fluentd-rbac
 
 - name: Deploy Fluentd Role Binding
   kubernetes.core.k8s:
     state: present
     definition: "{{ lookup('template', 'fluentd-cluster-role-binding.yml.j2') }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - fluentd-rbac
 
 - name: Deploy Fluentd DaemonSet
   kubernetes.core.k8s:
     state: present
     definition: "{{ lookup('template', 'fluentd-daemonset.yml.j2') }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - fluentd-ds
 
+- name: Deploy Fluentd Service
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'fluentd-svc.yml.j2') }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - fluentd-svc

@@ -37,3 +37,11 @@
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
   tags:
     - opa-policy
+
+- name: "Ensure the Open Policy Agent (OPA) Template k8sdeniedprotectedrole"
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'k8sdeniedprotectedrole-template.yml.j2') | from_yaml_all }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - opa-policy

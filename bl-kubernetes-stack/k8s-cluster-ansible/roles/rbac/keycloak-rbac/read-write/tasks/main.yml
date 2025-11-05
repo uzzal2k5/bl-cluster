@@ -84,3 +84,14 @@
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
   tags:
     - keycloak-rbac
+
+#---------------------------------------------------#
+#  Deny Protected Roles in Namespaced Scope
+#---------------------------------------------------#
+- name: Dey Protected Role [ Role, RoleBinding ]
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'protected-role.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - keycloak-rbac

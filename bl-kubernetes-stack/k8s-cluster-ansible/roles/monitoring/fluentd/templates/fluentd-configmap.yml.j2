@@ -6,13 +6,29 @@ metadata:
 data:
   fluent.conf: |
     ##############################
+    # Fluentd System Settings
+    ##############################
+    <system>
+      log_level info
+      suppress_repeated_stacktrace true
+    </system>
+
+    ##############################
+    # Monitor Agent for Metrics
+    ##############################
+    <source>
+      @type monitor_agent
+      bind 0.0.0.0
+      port 24220
+    </source>
+    ##############################
     # Input: Container logs
     ##############################
     <source>
       @type tail
       path /var/log/containers/*.log
       pos_file /fluentd/pos/fluentd-containers.pos
-      tag kubernetes.*
+      tag kube.*
       read_from_head true
       <parse>
         @type cri
@@ -22,47 +38,50 @@ data:
     </source>
 
     ##############################
-    # Ensure @timestamp exists
-    ##############################
-    <filter kubernetes.**>
-      @type record_transformer
-      enable_ruby true
-      <record>
-         @timestamp ${record["time"] || Time.now.utc.iso8601}
-      </record>
-    </filter>
-
-    ##############################
     # Nil-safe record transformation
     ##############################
-    <filter kubernetes.**>
+    <filter kube.**>
       @type record_transformer
       enable_ruby true
       <record>
+        timestamp ${record["time"] || Time.now.utc.iso8601}
+        namespace_name ${record.dig("kubernetes","namespace_name") || "default"}
         pod_name ${record.dig("kubernetes","pod_name") || "unknown"}
-        namespace_name ${record.dig("kubernetes","namespace_name") || "unknown"}
         container_name ${record.dig("kubernetes","container_name") || "unknown"}
         node_name ${record.dig("kubernetes","host") || ENV['K8S_NODE_NAME'] || "unknown"}
         original_log ${record["log"] || ""}
+        safe_namespace_name ${record.dig("kubernetes","namespace_name") ? record.dig("kubernetes","namespace_name").downcase.gsub(/[^a-z0-9_-]/,'-') : 'default'}
+        log_id ${record["kubernetes"]["pod_name"]}-#{Socket.gethostname}-#{Time.now.to_i}-#{rand(10000)}
       </record>
-      remove_keys kubernetes,docker
+      remove_keys docker
     </filter>
 
     ##############################
     # Optional: Kubernetes metadata enrichment
     ##############################
-    <filter kubernetes.**>
+    <filter kube.**>
       @type kubernetes_metadata
       kubernetes_url 'https://kubernetes.default.svc'
+      verify_ssl false
+      ca_file /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+      bearer_token_file /var/run/secrets/kubernetes.io/serviceaccount/token
       watch false
+    </filter>
+    # Optional: filter out system namespaces
+    <filter kube.**>
+      @type grep
+      <exclude>
+        key $.kubernetes.namespace_name
+        pattern ^(kube-system|kube-public|monitoring)$
+      </exclude>
     </filter>
 
     ##############################
     # Output: Elasticsearch
     ##############################
-    <match kubernetes.**>
+    <match kube.**>
       @type elasticsearch
-      hosts https://cmvolutility01.banglalink.net:9200,https://cmvolutility02.banglalink.net:9200,https://cmvolutility03.banglalink.net:9200
+      hosts {{ fluentd_elasticsearch_hosts }}
       user {{ fluentd_es_user }}
       password {{ fluentd_es_password }}
       ssl_verify true
@@ -70,15 +89,25 @@ data:
       logstash_format true
       logstash_prefix kubernetes
       time_slice_format %Y.%m.%d.%H
-      time_slice_wait 10m
       include_tag_key true
+      id_key log_id
       type_name _doc
       reconnect_on_error true
       request_timeout 60s
-      <buffer>
-        @type memory
+
+      <buffer tag, time>
+        @type file
+        path /fluentd/buffers/elasticsearch
+        flush_mode interval
         flush_interval 5s
-        chunk_limit_size 8MB
+        flush_thread_count 2
         retry_forever true
+        retry_wait 10s
+        chunk_limit_size 8MB
+        queue_limit_length 1024
+        timekey 1h
+        timekey_use_utc true
+        timekey_wait 10m
+
       </buffer>
     </match>

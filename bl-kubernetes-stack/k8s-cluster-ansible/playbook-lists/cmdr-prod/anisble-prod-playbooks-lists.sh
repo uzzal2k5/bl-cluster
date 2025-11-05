@@ -103,7 +103,7 @@ ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/k8s-cluster/15-firew
 
 ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/k8s-dashboard/k8s-ns-dashboard.yml -t dashboard-role
 
-ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/add-dashboard/add-dashboard.yml -t dashboard-role
+ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/add-dashboard/add-dashboard.yml -e "ns=apihub-microservice" -t dashboard-role
 # MONITORING ***********************************************************************************************************
 # --- NODE Exporter ( Prometheus )--------------------------------------------------------------------------------------
 ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/monitoring/00-node-exporter.yml
