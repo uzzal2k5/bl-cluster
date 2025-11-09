@@ -87,5 +87,10 @@
 #  import_playbook: rbac/create-roles.yml
 
 # 1️⃣5️⃣ Configure Cluster Firewall
+- name: K8S Cluster -> Open Policy Agent (OPA)
+  import_playbook: opa/opa-policy.yml
+
+
+# 1️⃣5️⃣ Configure Cluster Firewall
 - name: K8S Cluster -> Configure Firewalld / NFTables
   import_playbook: k8s-cluster/15-firewall-configure.yml

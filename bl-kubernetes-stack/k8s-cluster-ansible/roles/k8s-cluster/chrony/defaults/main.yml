@@ -1,3 +1,4 @@
+chrony_verify_script: verify-chrony.sh
 chrony_servers:
   - "172.16.6.197"
   - "172.16.1.197"

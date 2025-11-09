@@ -161,3 +161,11 @@ ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/cleanup/99-cleanup.y
 
 # Policy Audit--------
 ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/policy-audit/policy-audit.yml -e "ns=apihub-microservice"
+
+
+#Storage Class
+ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/storage-class/storage-class.yml
+
+
+# Telnet
+ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/telnet/telnet.yml

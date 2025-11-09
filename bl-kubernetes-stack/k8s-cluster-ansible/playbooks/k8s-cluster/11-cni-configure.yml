@@ -6,8 +6,6 @@
   gather_facts: true
   collections:
     - community.kubernetes
-  vars_files:
-    - ../../group_vars/all/main.yml
   roles:
     - role: k8s-cluster/cni/cilium
 

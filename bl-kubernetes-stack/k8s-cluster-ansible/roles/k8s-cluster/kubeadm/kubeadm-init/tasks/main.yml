@@ -1,6 +1,5 @@
----
 # ============================================================
-# 1) Check if kubeadm has already run
+# 1) Check k8s cluster already exist
 # ============================================================
 - name: Check if Kubernetes CA key exists (cluster indicator)
   ansible.builtin.stat:
@@ -9,11 +8,9 @@
   tags:
     - kubeadm-init-control-plane
     - blk-cluster-setup
-
 # ============================================================
 # 2) Reset Kubernetes cluster if needed
 # ============================================================
-
 - name: Reset Kubernetes components if cluster exists
   ansible.builtin.command:
     argv:
@@ -36,6 +33,35 @@
     owner: root
     group: root
     mode: '0755'
+  tags:
+    - kubeadm-init-control-plane
+    - blk-cluster-setup
+
+
+- name: AUDIT LOGS -> Ensure audit logs directory exists
+  ansible.builtin.file:
+    path: "{{ audit_log_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0700'
+  when: >
+    inventory_hostname != groups['kube_control_plane'][0]
+    and inventory_hostname in groups['kube_control_plane'][1:]
+  tags:
+    - kubeadm-init-control-plane
+    - blk-cluster-setup
+
+- name: AUDIT POLICY -> Copy audit-policy.yaml from template
+  template:
+    src: audit-policy.yml.j2
+    dest: "{{ kubeadm_cfg_dir }}/audit-policy.yaml"
+    owner: root
+    group: root
+    mode: '0644'
+  when: >
+    inventory_hostname != groups['kube_control_plane'][0]
+    and inventory_hostname in groups['kube_control_plane'][1:]
   tags:
     - kubeadm-init-control-plane
     - blk-cluster-setup

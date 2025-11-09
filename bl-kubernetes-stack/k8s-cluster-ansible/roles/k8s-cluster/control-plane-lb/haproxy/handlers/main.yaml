@@ -1,4 +1,10 @@
 # roles/loadbalancer/handlers/main.yml
+- name: restart systemd-selinux
+  service:
+    name: systemd-selinux
+    state: restarted
+  ignore_errors: true
+  when: "'systemd-selinux' in ansible_facts.services"
 
 - name: Restart HAProxy
   ansible.builtin.service:

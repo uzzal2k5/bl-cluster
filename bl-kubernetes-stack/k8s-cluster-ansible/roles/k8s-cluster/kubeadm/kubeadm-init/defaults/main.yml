@@ -1,7 +1,7 @@
 
 MASTER_IP: "{{ hostvars[inventory_hostname]['ansible_host'] }}"
-network_interface: "enp6s0"
-kube_cluster_interface: "{{network_interface}}"
+# network_interface: "{{ host_interface }}"
+kube_cluster_interface: "{{ host_interface }}"
 
 
 bootstrap_token_ttl: "24h0m0s"
@@ -39,3 +39,30 @@ kube_apiserver_extra_args:
     value: "keycloak:"
   - name: "oidc-ca-file"
     value: "{{ kube_cert_dir }}/{{ oidc_ca_cert }}"
+  - name: "anonymous-auth"
+    value: "true"
+  - name: "profiling"
+    value: "false"
+  - name: "enable-admission-plugins"
+    value: "DenyServiceExternalIPs,AlwaysPullImages"
+#  - name: "audit-log-path"
+#    value: "{{ audit_log_dir }}/audit.log"
+#  - name: "audit-log-maxage"
+#    value: "30"
+#  - name: "audit-log-maxbackup"
+#    value: "10"
+#  - name: "audit-log-maxsize"
+#    value: "100"
+#  - name: "audit-policy-file"
+#    value: "{{ kubeadm_cfg_dir }}/audit-policy.yaml"
+
+extraVolumes:
+  - name: audit-policy
+    hostPath: "{{ kubeadm_cfg_dir }}/audit-policy.yaml"
+    mountPath: "{{ kubeadm_cfg_dir }}/audit-policy.yaml"
+    readOnly: true
+    pathType: File
+  - name: audit-log
+    hostPath: "{{ audit_log_dir }}"
+    mountPath: "{{ audit_log_dir }}"
+    pathType: DirectoryOrCreate

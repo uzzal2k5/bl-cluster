@@ -1,3 +1,12 @@
+- name: SELINUX ->  Permanently set SELinux to permissive mode
+  ansible.builtin.replace:
+    path: /etc/selinux/config
+    regexp: '^SELINUX=enforcing'
+    replace: "SELINUX={{ k8s_selinux_state }}"
+  notify: restart systemd-selinux
+  tags:
+    - blk-cluster-setup
+
 - name: Install HAProxy
   ansible.builtin.package:
     name: haproxy

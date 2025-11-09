@@ -3,8 +3,5 @@
   become: true
   gather_facts: yes
   strategy: free
-#  vars_files:
-#    - "inventory/{{ inventory_name }}/group_vars/vault.yml"
-
   roles:
     - role: k8s-cluster/common/pkg

@@ -1,12 +1,10 @@
 ---
 #First Master Node
 - name: Kubeadm CLuster Config -> Initialize Kubernetes Control Plane Cluster
-  hosts: kube_control_plane[0]
+  hosts: kube_control_plane[0]:kube_control_plane[1:]
   become: true
   strategy: linear
   gather_facts: yes
-  vars_files:
-    - ../../group_vars/all/main.yml
   roles:
     - role: k8s-cluster/kubeadm/kubeadm-init
 

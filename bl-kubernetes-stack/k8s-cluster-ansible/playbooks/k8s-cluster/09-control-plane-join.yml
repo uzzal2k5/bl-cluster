@@ -1,8 +1,6 @@
 - name: Kubeadm Cluster Config -> Join other control plane nodes
   hosts: kube_control_plane[0]:kube_control_plane[1:]
   gather_facts: yes
-  vars_files:
-    - ../../group_vars/all/main.yml
   roles:
     - role: k8s-cluster/kubeadm/control-plane-join
 
