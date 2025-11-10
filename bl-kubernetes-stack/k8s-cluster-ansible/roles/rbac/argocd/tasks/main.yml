@@ -1,0 +1,18 @@
+#---------------------------------------------------#
+#  Namespaced Scope ArgoCD Permission
+#---------------------------------------------------#
+- name: Create [ArgoCD] Role for the namespace
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'argocd-role.yml.j2' ) | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - argocd-rbac
+
+- name: Create  [ArgoCD] RoleBinding for the namespace Role
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'argocd-role-binding.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - argocd-rbac

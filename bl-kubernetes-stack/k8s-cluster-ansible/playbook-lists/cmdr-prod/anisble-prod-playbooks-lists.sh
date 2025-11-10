@@ -148,6 +148,8 @@ ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/rbac/keycloak-ns.yml
 # Keycloak NS RBAC--------
 ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/opa/opa-policy.yml
 
+# ArgoCD RBAC
+ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/rbac/argocd.yml -e "ns=apihub-microservice"
 
 # CLEANUP *******************RESET*******************************************************************************************
 # --- RESET (kubeadm )--------------------------------------------------------------------------------------------------

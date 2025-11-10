@@ -1,0 +1,13 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: argocd-project-access-{{ ns }}-role
+  namespace: {{ ns }}
+  labels:
+    protected: "true"
+rules:
+{% for argocd_crud_rule in argocd_crud_rules %}
+  - apiGroups: {{ argocd_crud_rule.apiGroups }}
+    resources: {{ argocd_crud_rule.resources }}
+    verbs: {{ argocd_crud_rule.verbs }}
+{% endfor %}

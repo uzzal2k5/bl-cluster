@@ -51,12 +51,26 @@ nfs_shared_path: "/DRK8PV"
 #------------------------------------------#
 # RBAC Rules Are Defined Here
 #------------------------------------------#
-# ArgoCD < gitOps > RBAC
+# ArgoCD < gitOps : Jenkins> RBAC
 argocd_rules:
   - apiGroups: ["argoproj.io"]
     resources: ["applications"]
     verbs: ["get", "list", "update", "patch", "create"]
 
+# ArgoCD CRUD Rules  [Namespace Scoped ]
+argocd_crud_rules:
+  # Allow Argo CD to manage core resources
+  - apiGroups: [""]
+    resources: ["pods", "services", "configmaps", "secrets"]
+    verbs: ["get", "list", "watch", "create", "update", "delete"]
+  # Allow Argo CD to manage deployments/statefulsets/daemonsets
+  - apiGroups: ["apps"]
+    resources: ["deployments", "statefulsets", "daemonsets"]
+    verbs: ["get", "list", "watch", "create", "update", "delete"]
+  # Allow Argo CD to manage ArgoCD applications and projects
+  - apiGroups: ["argoproj.io"]
+    resources: ["applications", "appprojects"]
+    verbs: ["get", "list", "watch", "create", "update", "delete"]
 
 # Monitoring < Promtail > RBAC
 promtail_rules:
@@ -162,6 +176,9 @@ keycloak_rules:
     resources: [ "roles", "rolebindings" ]
     verbs: [ "get", "list", "watch", "create", "update", "patch" ]
     resourceNames: [ ]
+  - apiGroups: [ "argoproj.io" ]
+    resources: [ "applications", "appprojects" ]
+    verbs: [ "get", "list", "create", "update", "delete" ]
 
 # Kubernetes Namespaces Scope Rules [read-write]
 k8s_dashboard_rules:
@@ -202,6 +219,9 @@ k8s_dashboard_rules:
     resources: ["roles", "rolebindings"]
     verbs: ["get", "list", "watch", "create", "update", "patch" ]
     resourceNames: []
+  - apiGroups: [ "argoproj.io" ]
+    resources: [ "applications", "appprojects" ]
+    verbs: [ "get", "list", "create", "update", "delete" ]
 
 # Persistent Volumes read-write rules
 pvr_ules:
