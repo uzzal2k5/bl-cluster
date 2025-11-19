@@ -19,3 +19,6 @@ promtail_run_as_group:  0
 
 
 #  kubectl rollout restart daemonset promtail -n monitoring
+promtail_labels:
+  app.kubernetes.io/name: promtail
+  app.kubernetes.io/part-of: logging

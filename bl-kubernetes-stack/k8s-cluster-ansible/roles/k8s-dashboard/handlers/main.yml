@@ -3,6 +3,6 @@
   kubernetes.core.k8s:
     api_version: apps/v1
     kind: Deployment
-    namespace: "{{ dashboard_namespace }}"
-    name: "{{ dashboard_name }}"
+    namespace: "{{ ns }}"
+    name: "{{ ns }}-dashboard"
     state: present

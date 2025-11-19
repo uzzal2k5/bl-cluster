@@ -39,8 +39,8 @@ audit_log_dir: "{{ mount_storage }}/log/apiserver"
 # Add oidc_client_secret in vault.yml if needed
 oidc_issuer: https://cmk8skclock.banglalink.net:8443/realms/banglalink-k8s
 oidc_client_id: k8s-cmdr-client
-oidc_ca_cert: keycloak-ca.crt
-
+#oidc_ca_cert: keycloak-ca.crt
+oidc_ca_cert: "{{ playbook_dir }}/certs/ssl-cert/ca.crt"
 # Password to allow automatic cluster reset
 # id_pass: "<Check vault.yml>"
 
@@ -60,17 +60,13 @@ argocd_rules:
 # ArgoCD CRUD Rules  [Namespace Scoped ]
 argocd_crud_rules:
   # Allow Argo CD to manage core resources
-  - apiGroups: [""]
-    resources: ["pods", "services", "configmaps", "secrets"]
-    verbs: ["get", "list", "watch", "create", "update", "delete"]
-  # Allow Argo CD to manage deployments/statefulsets/daemonsets
-  - apiGroups: ["apps"]
-    resources: ["deployments", "statefulsets", "daemonsets"]
-    verbs: ["get", "list", "watch", "create", "update", "delete"]
+  - apiGroups: [ "", "apps", "batch", "policy", "networking.k8s.io", "autoscaling" ]
+    resources: [ "*" ]
+    verbs: [ "*" ]
   # Allow Argo CD to manage ArgoCD applications and projects
-  - apiGroups: ["argoproj.io"]
-    resources: ["applications", "appprojects"]
-    verbs: ["get", "list", "watch", "create", "update", "delete"]
+  - apiGroups: [ "argoproj.io" ]
+    resources: [ "applications", "appprojects", "applicationsets" ]
+    verbs: [ "*" ]
 
 # Monitoring < Promtail > RBAC
 promtail_rules:
@@ -177,8 +173,11 @@ keycloak_rules:
     verbs: [ "get", "list", "watch", "create", "update", "patch" ]
     resourceNames: [ ]
   - apiGroups: [ "argoproj.io" ]
-    resources: [ "applications", "appprojects" ]
-    verbs: [ "get", "list", "create", "update", "delete" ]
+    resources: [ "appprojects" ]
+    verbs: [ "get", "list" ]
+  - apiGroups: [ "argoproj.io" ]
+    resources: [ "applications", "applicationsets" ]
+    verbs: [ "*" ]
 
 # Kubernetes Namespaces Scope Rules [read-write]
 k8s_dashboard_rules:
@@ -220,9 +219,11 @@ k8s_dashboard_rules:
     verbs: ["get", "list", "watch", "create", "update", "patch" ]
     resourceNames: []
   - apiGroups: [ "argoproj.io" ]
-    resources: [ "applications", "appprojects" ]
-    verbs: [ "get", "list", "create", "update", "delete" ]
-
+    resources: [ "appprojects" ]
+    verbs: [ "get", "list" ]
+  - apiGroups: [ "argoproj.io" ]
+    resources: [ "applications", "applicationsets" ]
+    verbs: [ "*" ]
 # Persistent Volumes read-write rules
 pvr_ules:
   - apiGroups: [ "" ]

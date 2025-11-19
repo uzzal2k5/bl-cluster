@@ -1,0 +1,5 @@
+argocd_projects:
+  - apihub-microservice
+  - apihub-controller
+  - corp-care
+  - keycloak

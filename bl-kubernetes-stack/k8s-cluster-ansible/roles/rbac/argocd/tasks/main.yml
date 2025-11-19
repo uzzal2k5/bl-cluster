@@ -7,7 +7,7 @@
     definition: "{{ lookup('template', 'argocd-role.yml.j2' ) | from_yaml }}"
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
   tags:
-    - argocd-rbac
+    - argocd-rbac-role
 
 - name: Create  [ArgoCD] RoleBinding for the namespace Role
   kubernetes.core.k8s:
@@ -15,4 +15,20 @@
     definition: "{{ lookup('template', 'argocd-role-binding.yml.j2') | from_yaml }}"
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
   tags:
-    - argocd-rbac
+    - argocd-rbac-role-binding
+
+- name: Create  [ArgoCD] AppProjects
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'argocd-app-projects.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - argocd-app-project
+
+- name: Create  [ArgoCD] ConfigMap [cm]
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'argocd-rbac-cm.yml.j2') | from_yaml }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - argocd-rbac-cm

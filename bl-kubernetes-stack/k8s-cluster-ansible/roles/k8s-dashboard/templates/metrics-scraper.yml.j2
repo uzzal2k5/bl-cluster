@@ -16,15 +16,29 @@ spec:
       labels:
         app: "{{ ns }}-dashboard-metrics-scraper"
     spec:
+      # Pod-level security context
       securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 2001
+        fsGroup: 1001
         seccompProfile:
           type: RuntimeDefault
+      serviceAccountName: "{{ ns }}-sa"
+      nodeSelector:
+        "kubernetes.io/os": linux
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          effect: NoSchedule
       containers:
         - name: "{{ ns }}-dashboard-metrics-scraper"
           image: "{{ dashboard_metrics_scraper_image }}"
           ports:
             - containerPort: 8000
               protocol: TCP
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp-volume
           livenessProbe:
             httpGet:
               scheme: HTTP
@@ -32,21 +46,15 @@ spec:
               port: 8000
             initialDelaySeconds: 30
             timeoutSeconds: 30
-          volumeMounts:
-            - mountPath: /tmp
-              name: tmp-volume
+          # Container-level security context
           securityContext:
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
+            runAsNonRoot: true
             runAsUser: 1001
             runAsGroup: 2001
-      serviceAccountName: "{{ ns }}-sa"
-      nodeSelector:
-        "kubernetes.io/os": linux
-      # Comment the following tolerations if Dashboard must not be deployed on master
-      tolerations:
-        - key: node-role.kubernetes.io/control-plane
-          effect: NoSchedule
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
       volumes:
         - name: tmp-volume
           emptyDir: {}

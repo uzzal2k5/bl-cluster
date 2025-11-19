@@ -177,7 +177,7 @@
 - name: KUBEADM -> Copy OIDC CA certificate
   ansible.builtin.copy:
     src: "{{ oidc_ca_cert }}"
-    dest: "{{ kube_cert_dir }}/{{ oidc_ca_cert }}"
+    dest: "{{ kube_cert_dir }}/keycloak-ca.crt"
     owner: root
     group: root
     mode: '0644'

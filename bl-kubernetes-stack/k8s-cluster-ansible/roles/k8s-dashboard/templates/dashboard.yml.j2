@@ -16,29 +16,35 @@ spec:
       labels:
         app: {{ ns }}-dashboard
     spec:
+      # Pod-level security context
       securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 2001
+        fsGroup: 1001
         seccompProfile:
           type: RuntimeDefault
+      serviceAccountName: {{ ns }}-sa
+      nodeSelector:
+        "kubernetes.io/os": linux
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          effect: NoSchedule
       containers:
         - name: {{ ns }}-dashboard
           image: {{ dashboard_image }}
           imagePullPolicy: {{ image_policy }}
-          ports:
-            - containerPort: 8443
-              protocol: TCP
           args:
             - --auto-generate-certificates
             - --namespace={{ ns }}
-            # Uncomment the following line to manually specify Kubernetes API server Host
-            # If not specified, Dashboard will attempt to auto discover the API server and connect
-            # to it. Uncomment only if the default does not work.
-            # - --apiserver-host=http://my-address:port
+          ports:
+            - containerPort: 8443
+              protocol: TCP
           volumeMounts:
             - name: {{ ns }}-dashboard-certs
               mountPath: /certs
-              # Create on-disk volume to store exec logs
-            - mountPath: /tmp
-              name: tmp-volume
+            - name: tmp-volume
+              mountPath: /tmp
           livenessProbe:
             httpGet:
               scheme: HTTPS
@@ -46,22 +52,18 @@ spec:
               port: 8443
             initialDelaySeconds: 30
             timeoutSeconds: 30
+          # Container-level security context
           securityContext:
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
+            runAsNonRoot: true
             runAsUser: 1001
             runAsGroup: 2001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
       volumes:
         - name: {{ ns }}-dashboard-certs
           secret:
             secretName: {{ ns }}-dashboard-certs
         - name: tmp-volume
           emptyDir: {}
-      serviceAccountName: {{ ns }}-sa
-      nodeSelector:
-        "kubernetes.io/os": linux
-      # Comment the following tolerations if Dashboard must not be deployed on master
-      tolerations:
-        - key: node-role.kubernetes.io/control-plane
-          effect: NoSchedule
-

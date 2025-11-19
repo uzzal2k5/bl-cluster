@@ -12,6 +12,39 @@ scrape_configs:
     static_configs:
       - targets: {{ k8s_node_ips | map('regex_replace', '$', ':9100') | list }}
 
+  # Kubeapi [HaProxy VIP]
+  - job_name: 'kubernetes-apiservers'
+    scheme: https
+    tls_config:
+      insecure_skip_verify: true
+    static_configs:
+      - targets: {{ kubeapi_haproxy_vip | map('regex_replace', '$', ':6443') | list }}
+    relabel_configs:
+      - source_labels: []
+        target_label: cluster
+        replacement: kubernetes
+
+  # Node Port [Ingress Controller]
+  - job_name: 'nginx-ingress'
+    metrics_path: /metrics
+    static_configs:
+      - targets: {{ k8s_node_ips | map('regex_replace', '$', ':32054') | list }}
+    relabel_configs:
+      - source_labels: []
+        target_label: namespace
+        replacement: ingress-space
+      - source_labels: []
+        target_label: controller_class
+        replacement: k8s.io/ingress-nginx
+
+  # ArgoCD Server Status
+  - job_name: 'argocd-server-metrics'
+    scheme: http
+    metrics_path: /metrics
+    static_configs:
+      - targets: {{ k8s_node_ips | map('regex_replace', '$', ':32083') | list }}
+
+
   # Node Exporter [Control Plane LB]
   - job_name: 'cplb-node-exporters'
     static_configs:
@@ -26,8 +59,11 @@ scrape_configs:
       - targets: {{ ksm_node_ips | map('regex_replace', '$', ':30080') | list }}
     relabel_configs:
       - source_labels: [ __address__ ]
-        target_label: instance
         regex: "(.*):.*"
+        target_label: instance
+        replacement: "$1"
+      - source_labels: [__address__]
+        target_label: __tmp_instance__
         replacement: "$1"
     metric_relabel_configs:
       - target_label: cluster
@@ -35,6 +71,9 @@ scrape_configs:
 
   # cAdvisor [cAdvisor Nodes]
   - job_name: 'k8s-cadvisor'
+    scrape_interval: 15s
+    scrape_timeout: 10s
+    honor_timestamps: true
     metrics_path: /metrics
     scheme: http
     static_configs:

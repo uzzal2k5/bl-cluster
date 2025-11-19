@@ -9,12 +9,23 @@ services:
     pull_policy: always
     ports:
       - "${prometheus_exp_port:-9091}:9090"
+    environment:
+      - TZ=Asia/Dhaka
     volumes:
       - ./config/prometheus.yml:/etc/prometheus/prometheus.yml:Z
       - prometheus_data:/prometheus:Z
+      - /etc/localtime:/etc/localtime:Z
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
       - "--storage.tsdb.path=/prometheus"
+      - '--storage.tsdb.retention.time=30d'
+      - '--storage.tsdb.retention.size=50GB'
+      - '--storage.tsdb.min-block-duration=30m'
+      - '--storage.tsdb.max-block-duration=2h'
+      - '--storage.tsdb.wal-compression'
+      - '--web.listen-address=0.0.0.0:9090'
+      - '--log.level=info'
+      - '--query.lookback-delta=5m'
     networks:
       - external_net
 # -----------------------------

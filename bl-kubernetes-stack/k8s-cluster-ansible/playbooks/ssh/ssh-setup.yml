@@ -1,9 +1,9 @@
----
 - name: Configure passwordless SSH access
   hosts: all
   gather_facts: false
   vars:
     ansible_ssh_user: blkadmin
+
   tasks:
     - name: Ensure .ssh directory exists
       file:
@@ -16,3 +16,4 @@
         user: "{{ ansible_ssh_user }}"
         state: present
         key: "{{ lookup('file', '~/.ssh/id_rsa.pub') }}"
+
