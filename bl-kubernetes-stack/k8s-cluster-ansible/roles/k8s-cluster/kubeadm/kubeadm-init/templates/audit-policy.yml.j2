@@ -1,0 +1,37 @@
+# audit-policy.yaml
+apiVersion: audit.k8s.io/v1
+kind: Policy
+metadata:
+  name: "k8s-audit-policy"
+
+# Log all requests at the Metadata level by default
+# This means only metadata (like user, verb, resource, namespace) will be logged.
+# You can increase to Request level for full payload logging.
+rules:
+  # Always log all requests for sensitive resources at the Request level
+  - level: Request
+    resources:
+      - group: "" # core API group
+        resources: ["secrets", "configmaps", "serviceaccounts"]
+      - group: "rbac.authorization.k8s.io"
+        resources: ["roles", "rolebindings", "clusterroles", "clusterrolebindings"]
+
+  # Log modifications to Deployments, StatefulSets, DaemonSets at Request level
+  - level: Request
+    verbs: ["create", "update", "patch", "delete"]
+    resources:
+      - group: "apps"
+        resources: ["deployments", "statefulsets", "daemonsets"]
+
+  # Log all access to namespaces at Metadata level
+  - level: Metadata
+    resources:
+      - group: ""
+        resources: ["namespaces"]
+
+  # Log all requests by the system:authenticated users group
+  - level: Metadata
+    users: ["system:authenticated"]
+
+  # Default: log everything else at Metadata level
+  - level: Metadata

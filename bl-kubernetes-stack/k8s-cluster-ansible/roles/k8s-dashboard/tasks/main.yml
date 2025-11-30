@@ -47,6 +47,7 @@
     state: present
     definition: "{{ lookup('template', 'role.yml.j2') | from_yaml }}"
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  ignore_errors: true
   tags:
     - dashboard-role
 
@@ -55,7 +56,7 @@
     state: present
     definition: "{{ lookup('template', 'role-binding.yml.j2') | from_yaml }}"
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
-
+  ignore_errors: true
 
 # Deploy Metrics Scraper
 - name: K8S DASHBOARD -> Metrics Scraper
@@ -63,13 +64,14 @@
     state: present
     definition: "{{ lookup('template', 'metrics-scraper.yml.j2') | from_yaml }}"
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  ignore_errors: true
 
 - name: K8S DASHBOARD -> Metrics Scraper Service
   kubernetes.core.k8s:
     state: present
     definition: "{{ lookup('template', 'metrics-scraper-svc.yml.j2') | from_yaml }}"
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
-
+  ignore_errors: true
 # Deploy Dashboard
 
 - name: K8S DASHBOARD -> Dashboard
@@ -77,9 +79,11 @@
     state: present
     definition: "{{ lookup('template', 'dashboard.yml.j2') | from_yaml }}"
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  ignore_errors: true
 
 - name: K8S DASHBOARD -> Dashboard Service
   kubernetes.core.k8s:
     state: present
     definition: "{{ lookup('template', 'dashboard-svc.yml.j2') | from_yaml }}"
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  ignore_errors: true

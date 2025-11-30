@@ -11,6 +11,12 @@ mount_storage: /app
 container_runtime: "containerd"
 cri_socket: "/var/run/{{ container_runtime }}/{{ container_runtime }}.sock"
 
+# SELinux
+k8s_selinux_state: permissive
+
+# Keepalived settings (host-specific; override in host_vars if needed)
+host_interface: enp6s0
+
 # Image Registry
 kube_image_repo: registry.k8s.io
 registry_host: "cmvolimgrepo01.banglalink.net"
@@ -26,24 +32,41 @@ kube_apiVersion: "kubeadm.k8s.io/v1beta4"
 cluster_name: kubernetes
 ca_certificate_life: 3650
 
+# Audit Logs
+audit_log_dir: "{{ mount_storage }}/log/apiserver"
 
 # IDP [keycloak] Configure
 # Add oidc_client_secret in vault.yml if needed
 oidc_issuer: https://cmk8skclock.banglalink.net:8443/realms/banglalink-k8s
 oidc_client_id: k8s-cmdr-client
-oidc_ca_cert: keycloak-ca.crt
-
+#oidc_ca_cert: keycloak-ca.crt
+oidc_ca_cert: "{{ playbook_dir }}/certs/ssl-cert/ca.crt"
 # Password to allow automatic cluster reset
 # id_pass: "<Check vault.yml>"
+
+# Storage Class [NFS]
+nfs_shared_host: 172.19.1.117
+nfs_shared_path: "/DRK8PV"
+
 #------------------------------------------#
 # RBAC Rules Are Defined Here
 #------------------------------------------#
-# ArgoCD < gitOps > RBAC
+# ArgoCD < gitOps : Jenkins> RBAC
 argocd_rules:
   - apiGroups: ["argoproj.io"]
     resources: ["applications"]
     verbs: ["get", "list", "update", "patch", "create"]
 
+# ArgoCD CRUD Rules  [Namespace Scoped ]
+argocd_crud_rules:
+  # Allow Argo CD to manage core resources
+  - apiGroups: [ "", "apps", "batch", "policy", "networking.k8s.io", "autoscaling" ]
+    resources: [ "*" ]
+    verbs: [ "*" ]
+  # Allow Argo CD to manage ArgoCD applications and projects
+  - apiGroups: [ "argoproj.io" ]
+    resources: [ "applications", "appprojects", "applicationsets" ]
+    verbs: [ "*" ]
 
 # Monitoring < Promtail > RBAC
 promtail_rules:
@@ -149,6 +172,12 @@ keycloak_rules:
     resources: [ "roles", "rolebindings" ]
     verbs: [ "get", "list", "watch", "create", "update", "patch" ]
     resourceNames: [ ]
+  - apiGroups: [ "argoproj.io" ]
+    resources: [ "appprojects" ]
+    verbs: [ "get", "list" ]
+  - apiGroups: [ "argoproj.io" ]
+    resources: [ "applications", "applicationsets" ]
+    verbs: [ "*" ]
 
 # Kubernetes Namespaces Scope Rules [read-write]
 k8s_dashboard_rules:
@@ -189,7 +218,12 @@ k8s_dashboard_rules:
     resources: ["roles", "rolebindings"]
     verbs: ["get", "list", "watch", "create", "update", "patch" ]
     resourceNames: []
-
+  - apiGroups: [ "argoproj.io" ]
+    resources: [ "appprojects" ]
+    verbs: [ "get", "list" ]
+  - apiGroups: [ "argoproj.io" ]
+    resources: [ "applications", "applicationsets" ]
+    verbs: [ "*" ]
 # Persistent Volumes read-write rules
 pvr_ules:
   - apiGroups: [ "" ]

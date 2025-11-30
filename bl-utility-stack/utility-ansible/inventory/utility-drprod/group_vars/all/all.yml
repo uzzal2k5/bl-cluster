@@ -13,8 +13,7 @@ pg_port: 5432
 external_net: "external_net"
 # Replica Credentials
 repl_user: "repl_user"
-#repl_password: "replpass"
-#repl_password: "QsFR3pl1RV025tjHM@sT3r"
+
 
 #-----------------------------------------#
 # Kubernetes Cluster Information
@@ -23,6 +22,22 @@ repl_user: "repl_user"
 cluster_name: kubernetes
 k8s_node_ips:
   - 172.19.1.79
+  - 172.19.1.80
+  - 172.19.1.81
+  - 172.19.1.82
+  - 172.19.1.83
+  - 172.19.1.84
+  - 172.19.1.85
+
+# Kube Control Plane Nodes
+kubeapi_node_ips:
+  - 172.19.1.79
+  - 172.19.1.80
+  - 172.19.1.81
+
+# HA Proxy VIP
+kubeapi_haproxy_vip:
+  - 172.19.1.158
 
 # Control Plane LB
 cplb_node_ips:
@@ -32,14 +47,32 @@ cplb_node_ips:
 #kube-state-metrics
 ksm_node_ips:
   - 172.19.1.79
+  - 172.19.1.80
+  - 172.19.1.81
+  - 172.19.1.82
+  - 172.19.1.83
+  - 172.19.1.84
+  - 172.19.1.85
 
 # k8s-cadvisor
 cadvisor_ips:
   - 172.19.1.79
+  - 172.19.1.80
+  - 172.19.1.81
+  - 172.19.1.82
+  - 172.19.1.83
+  - 172.19.1.84
+  - 172.19.1.85
 
 # cert-exporter
 cert_exporter_ips:
   - 172.19.1.79
+  - 172.19.1.80
+  - 172.19.1.81
+  - 172.19.1.82
+  - 172.19.1.83
+  - 172.19.1.84
+  - 172.19.1.85
 
 # Utility Node
 utility_node_ips:

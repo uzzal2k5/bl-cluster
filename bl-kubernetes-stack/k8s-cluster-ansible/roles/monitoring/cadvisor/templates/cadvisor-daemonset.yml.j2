@@ -28,6 +28,9 @@ spec:
           imagePullPolicy: {{ image_policy }}
           args:
             - --containerd=/run/containerd/containerd.sock
+            - --housekeeping_interval=10s
+            - --disable_root_cgroup_stats
+            - --port={{ cadvisor_container_port | default(8080) }}
           resources:
             limits:
               cpu: {{ cpu_limit | default("100m") }}

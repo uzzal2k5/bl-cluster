@@ -2,6 +2,8 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
   name: {{ ns }}-metrics-reader-role
+  labels:
+    protected: "true"
 rules:
 {% for metrics_reader_rule in metrics_reader_rules %}
   - apiGroups: {{ metrics_reader_rule.apiGroups }}

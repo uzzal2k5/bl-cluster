@@ -1,36 +1,5 @@
 - name: Apply CIS Kubernetes file permissions
   hosts: kube_control_plane:kube_worker_node
   become: true
-  vars_files:
-    - ../../group_vars/all/main.yml
   roles:
     - role: k8s-cluster/cis-file-permissions
-#
-#
-#- name: Audit CIS Kubernetes file permissions
-#  hosts: kube_control_plane:kube_worker_node
-#  become: yes
-#  roles:
-#    - { role: cis_file_permissions, cis_audit_only: true }
-
-#- name: Enforce CIS Kubernetes file permissions
-#  hosts: kube_control_plane:kube_worker_node
-#  become: yes
-#  roles:
-#    - { role: cis_file_permissions, cis_audit_only: false }
-#
-#- name: Audit CIS Kubernetes file permissions
-#  hosts: kube_control_plane:kube_worker_node
-#  become: yes
-#  roles:
-#    - { role: cis_file_permissions, cis_audit_only: true, cis_audit_report_dir: "./cis_reports" }
-#
-#
-#- name: Audit CIS Kubernetes file permissions
-#  hosts: kube_control_plane:kube_worker_node
-#  become: yes
-#  roles:
-#    - role: cis_file_permissions
-#      vars:
-#        cis_audit_only: true
-#        cis_fail_on_noncompliance: true   # CI/CD will fail if <100%

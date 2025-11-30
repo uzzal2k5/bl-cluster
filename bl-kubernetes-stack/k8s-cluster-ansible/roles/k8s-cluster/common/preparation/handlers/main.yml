@@ -1,6 +1,6 @@
----
 - name: restart systemd-selinux
-  ansible.builtin.systemd:
+  service:
     name: systemd-selinux
     state: restarted
-    enabled: true
+  ignore_errors: true
+  when: "'systemd-selinux' in ansible_facts.services"

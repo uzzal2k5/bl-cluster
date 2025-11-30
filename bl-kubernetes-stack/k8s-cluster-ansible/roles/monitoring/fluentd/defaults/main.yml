@@ -2,11 +2,8 @@
 elasticsearch_hosts_list: "{{ groups['elasticsearch_hosts'] | default([]) }}"
 
 # Build full HTTPS URLs for Kibana
-#fluentd_elasticsearch_hosts: "{{ elasticsearch_hosts_list | map('regex_replace', '^(.*)$', 'https://\\1:9200') | list }}"
-fluentd_elasticsearch_hosts: >-
-  {{ elasticsearch_hosts_list
-     | map('regex_replace', '^(.*)$', 'https://\\1:9200')
-     | join(',') }}
+fluentd_elasticsearch_hosts: "{{ elasticsearch_hosts_list | map('regex_replace', '^(.*)$', 'https://\\1:9200') | join(',') }}"
+
 
 first_elasticsearch_host: "{{ elasticsearch_hosts_list[0] }}"
 fluentd_debug: true

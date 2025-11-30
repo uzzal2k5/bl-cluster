@@ -1,4 +1,4 @@
-cluster_user_password: "newk8S#@2025Drclu$t3r"
+cluster_user_password: "{{ ansible_password }}"
 CLUSTER_USER: blkadmin
 ANSIBLE_RUNTIME_PUBKEY_PATH: "{{ lookup('env','HOME') + '/.ssh/id_rsa.pub' }}"
 ansible_ssh_private_key_file: ""

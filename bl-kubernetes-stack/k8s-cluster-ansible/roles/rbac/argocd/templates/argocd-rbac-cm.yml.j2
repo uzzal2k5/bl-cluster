@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-rbac-cm
+  namespace: argocd
+data:
+  policy.csv: |
+{% for ns in argocd_projects %}
+    g, {{ ns }}, proj:{{ ns }}:{{ ns }}-argocd-role
+    p, proj:{{ ns }}:{{ ns }}-argocd-role, applications, *, {{ ns }}/*, allow
+    p, proj:{{ ns }}:{{ ns }}-argocd-role, projects, get, {{ ns }}/*, allow
+    p, proj:{{ ns }}:{{ ns }}-argocd-role, applicationsets, *, {{ ns }}/*, allow
+    p, proj:{{ ns }}:{{ ns }}-argocd-role, repositories, create, *, allow
+    p, proj:{{ ns }}:{{ ns }}-argocd-role, repositories, get, *, allow
+{% endfor %}
+  policy.default: role:admin
+
+

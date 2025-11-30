@@ -1,0 +1,33 @@
+# ============================================================
+# 1) upgrade an existing Kubernetes cluster [First Control Plane]
+# ============================================================
+- name: KUBEADM -> Initialize control plane on first master
+  ansible.builtin.command:
+    argv:
+      - kubeadm
+      - upgrade
+      - node
+      - "--config={{ kubeadm_cfg_path }}"
+      - --upload-certs
+      - --skip-phases=addon/kube-proxy
+      - --ignore-preflight-errors=all
+      - --v=5
+  register: kubeadm_init
+  args:
+    creates: /etc/kubernetes/admin.conf
+  when: inventory_hostname == groups['kube_control_plane'][0]
+  tags:
+    - kubeadm-upgrade-control-plane
+
+
+# ============================================================
+# 2) upgrade an existing Kubernetes cluster [On other Control Plane Node]
+# ============================================================
+- name: Upgrade kubeadm on node
+  command: kubeadm upgrade node
+  register: upgrade_output
+  changed_when: "'Node already upgraded' not in upgrade_output.stdout"
+  ignore_errors: yes
+  when: inventory_hostname == groups['kube_control_plane'][1:]
+  tags:
+    - kubeadm-upgrade-control-plane

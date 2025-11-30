@@ -139,3 +139,13 @@
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
   tags:
     - jenkins-roles
+
+- name: ArgoCD [Jenkins ] ->  ArgoCD Server Cluster Role Binding (ignore if exists)
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'argocd-cluster-role-binding.yml.j2') | from_yaml }}"
+    wait: yes
+  ignore_errors: yes
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - argocd-server-cluster-role

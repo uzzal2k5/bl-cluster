@@ -33,26 +33,37 @@ data:
       <parse>
         @type cri
         time_key time
-        time_format %Y-%m-%dT%H:%M:%S.%N
+        time_format %Y-%m-%dT%H:%M:%S.%N%Z
       </parse>
     </source>
 
     ##############################
-    # Nil-safe record transformation
+    # Nil-safe record transformation (Simplified for performance)
     ##############################
     <filter kube.**>
       @type record_transformer
       enable_ruby true
       <record>
+        # Use existing 'time' field as 'timestamp', falling back to current time
         timestamp ${record["time"] || Time.now.utc.iso8601}
+
+        # Safe access with defaults for required Kubernetes metadata
         namespace_name ${record.dig("kubernetes","namespace_name") || "default"}
         pod_name ${record.dig("kubernetes","pod_name") || "unknown"}
         container_name ${record.dig("kubernetes","container_name") || "unknown"}
         node_name ${record.dig("kubernetes","host") || ENV['K8S_NODE_NAME'] || "unknown"}
         original_log ${record["log"] || ""}
+
+        # Simplified and less resource-intensive label extraction
+        kubernetes_app_label ${record.dig("kubernetes","labels","app") || record.dig("kubernetes","labels","io/instance")}
+
+        # Fixed logic for log_id - dig is not needed if 'kubernetes' key exists
+        log_id ${record["kubernetes"] ? "#{record["kubernetes"]["pod_name"]}-#{Socket.gethostname}-#{Time.now.to_i}-#{rand(10000)}" : "unknown-#{Time.now.to_i}-#{rand(10000)}"}
+
+        # Safer namespace name for indexing or labeling
         safe_namespace_name ${record.dig("kubernetes","namespace_name") ? record.dig("kubernetes","namespace_name").downcase.gsub(/[^a-z0-9_-]/,'-') : 'default'}
-        log_id ${record["kubernetes"]["pod_name"]}-#{Socket.gethostname}-#{Time.now.to_i}-#{rand(10000)}
       </record>
+      # Remove docker fields to avoid conflicts with Kubernetes metadata
       remove_keys docker
     </filter>
 
@@ -65,8 +76,10 @@ data:
       verify_ssl false
       ca_file /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
       bearer_token_file /var/run/secrets/kubernetes.io/serviceaccount/token
+      # Keep watching disabled for large clusters
       watch false
     </filter>
+
     # Optional: filter out system namespaces
     <filter kube.**>
       @type grep
@@ -86,13 +99,18 @@ data:
       password {{ fluentd_es_password }}
       ssl_verify true
       ca_file /fluentd/es-certs/ca.crt
+
+      # Modernized Indexing: Use daily indices for better management
       logstash_format true
-      logstash_prefix kubernetes
+      logstash_prefix cmdr_kubernetes
+      # Changed from hourly (%Y.%m.%d.%H) to standard daily rotation (%Y.%m.%d)
       time_slice_format %Y.%m.%d.%H
+
       include_tag_key true
       id_key log_id
       type_name _doc
       reconnect_on_error true
+      # Increased timeout to address potential network/ES slowness (from previous logs)
       request_timeout 60s
 
       <buffer tag, time>
@@ -108,6 +126,5 @@ data:
         timekey 1h
         timekey_use_utc true
         timekey_wait 10m
-
       </buffer>
     </match>

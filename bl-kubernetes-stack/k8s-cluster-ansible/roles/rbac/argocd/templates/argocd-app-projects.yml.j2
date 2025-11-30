@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: {{ ns }}
+  namespace: argocd
+spec:
+  description: "Project for Keycloak group '{{ ns }}' only"
+  destinations:
+    - namespace: {{ ns }}
+      server: https://kubernetes.default.svc
+  sourceRepos:
+    - "*"
+  clusterResourceWhitelist:
+    - group: '*'
+      kind: '*'
+  namespaceResourceBlacklist: []
+  roles:
+    - name: {{ ns }}-argocd-role
+      description: "Role for Keycloak group '{{ ns }}'"
+      policies:
+        - p, proj:{{ ns }}:{{ ns }}-argocd-role, applications, *, {{ ns }}/*, allow
+        - p, proj:{{ ns }}:{{ ns }}-argocd-role, repositories, create, *, allow
+        - p, proj:{{ ns }}:{{ ns }}-argocd-role, repositories, get, *, allow
+      groups:
+        - {{ ns }}
+      jwtTokens: []

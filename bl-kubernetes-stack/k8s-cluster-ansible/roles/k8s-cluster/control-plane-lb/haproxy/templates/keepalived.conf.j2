@@ -2,7 +2,7 @@
 
 vrrp_instance VI_1 {
     state {{ 'MASTER' if inventory_hostname == groups['control_plane_lb'][0] else 'BACKUP' }}
-    interface {{ keepalived_interface }}
+    interface {{ host_interface }}
     virtual_router_id 51
     priority {% if inventory_hostname == groups['control_plane_lb'][0] %}{{ master_priority }}{% else %}{{ backup_priority }}{% endif %}
     advert_int 1
