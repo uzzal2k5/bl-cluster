@@ -38,6 +38,7 @@
     - blcert.crt
     - blcert.key
     - ca.crt
+    - update-es-certificate
 
 - name: Ensure external Podman network exists
   containers.podman.podman_network:

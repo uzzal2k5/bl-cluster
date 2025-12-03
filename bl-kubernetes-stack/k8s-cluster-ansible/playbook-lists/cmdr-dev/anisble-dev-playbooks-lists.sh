@@ -47,13 +47,11 @@ ansible-playbook   -i inventory/cmdr-dev/hosts.yml   playbooks/k8s-cluster/01-co
 # --- Chrony (NTP) -----------------------------------------------------------------------------------------------------
 ansible-playbook   -i inventory/cmdr-dev/hosts.yml   playbooks/k8s-cluster/02-chrony-config.yml
 
-
-
 # --- Containerd--------------------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/k8s-cluster/04-containerd.yml
 
-# --- etcd [EXTERNAL ETCD CLUSTER ]-------------------------------------------------------------------------------------
-ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/k8s-cluster/etcd-cluster.yml
+# --- etcd [EXTERNAL ETCD CLUSTER ]----------Not Implemented -----------------------------------------------------------
+# ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/k8s-cluster/etcd-cluster.yml
 
 # --- kubelet config----------------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/k8s-cluster/05-kubelet-config.yml
@@ -73,6 +71,9 @@ ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/k8s-cluster/09-contro
 # --- Worker Join ( )---------------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/k8s-cluster/10-kube-worker-join.yml
 
+# --- Worker Label ( )---------------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/k8s-cluster/worker-label.yml
+
 # ---CNI ( cilium)------------------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/k8s-cluster/11-cni-configure.yml
 
@@ -81,6 +82,9 @@ ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/k8s-cluster/12-cis-fi
 
 # --- Ingress Controller [ Nginx Ingress ] -----------------------------------------------------------------------------
 ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/k8s-cluster/13-ingress-controller.yml
+
+# --- Dashboard [ Default ]--------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/k8s-cluster/16-default-dashboard.yml
 
 # --- RBAC ( )----------------------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/k8s-cluster/k8s-cluster/14-rbac-configure.yml
@@ -118,7 +122,7 @@ ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/cicd/00-argocd.yml
 # RBAC *****************************************************************************************************************
 
 #k8s-native RBAC--------
-ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/rbac/create-k8s-native-rbac-role.yml
+ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/rbac/k8s-native-rbac.yml
 
 # Keycloak RBAC--------
 ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/rbac/create-keycloak-rbac-role.yml

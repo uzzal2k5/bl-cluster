@@ -1,7 +1,12 @@
+RBAC Native Access 
 ---
-RBAC
+- **k8s-native**
+This role will use to provide direct access without any OIDC/SSO 
+Before run the native  playbook, update username nad namespace name where you want to provide access 
+  - 
+        ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/rbac/k8s-native-rbac.yml 
 ---
-Future Works:
+RBAC Read Write Access Through Keycloak
 ---
 - **keycloak-rbac**
   Create Namspace [Keycloak Group Based ] RBAC Roles and RoleBinding

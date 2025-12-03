@@ -1,0 +1,6 @@
+---
+- name: Run network connectivity tests on all nodes
+  hosts: kube_control_plane:kube_worker_node
+  become: no
+  roles:
+    - telnet

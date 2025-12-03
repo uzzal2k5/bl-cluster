@@ -84,6 +84,7 @@
     delete: no
   tags:
     - deploy-grafana
+    - sync-grafana
 
 - name: DEPLOY GRAFANA -> Deploy Grafana config
   template:
@@ -130,6 +131,7 @@
     delete: no
   tags:
     - deploy-loki
+    - sync-loki
 
 - name: DEPLOY LOKI -> Deploy Loki config
   template:

@@ -78,13 +78,13 @@
 - name: Monitoring -> Install Promtail
   import_playbook: monitoring/03-promtail.yml
 
- # 1️⃣3️⃣ Optional Dashboard
+# 1️⃣3️⃣ Optional Dashboard
 - name: Kubernetes Dashboard
   import_playbook: k8s-cluster/16-default-dashboard.yml
 
-## 1️⃣4️⃣ RBAC Setup
-#- name: RBAC -> Create Roles
-#  import_playbook: rbac/create-roles.yml
+# 1️⃣4️⃣ RBAC Setup
+- name: RBAC -> Create Roles
+  import_playbook: rbac/k8s-native-rbac.yml
 
 # 1️⃣5️⃣ Configure Cluster Firewall
 - name: K8S Cluster -> Open Policy Agent (OPA)

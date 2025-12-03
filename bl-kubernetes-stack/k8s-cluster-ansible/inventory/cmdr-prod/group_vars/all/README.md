@@ -24,3 +24,7 @@ Create Vault Encrypted Password
    - The **variable name** that will hold the encrypted value.
 
    - After encryption, you can reference it as `{{ vault_harbor_password }}` in your playbooks.
+
+5. Password Decrypt Sample < dep.txt>
+
+        ansible-vault decrypt inventory/cmdr-prod/group_vars/all/dep.txt --vault-password-file .vault_pass.txt

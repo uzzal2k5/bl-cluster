@@ -7,18 +7,18 @@
         # Namespace-based user-role assignments
         # Groups: read-write, read-only
         rbac_users:
-          - user: tahmid
+          - user: tahmidx
             group: read-write
-            ns: apihub-microservices
-          - user: mahmud
+            ns: dev
+          - user: mahmudx
             group: read-only
-            ns: apihub-microservices
-          - user: shafiq
+            ns: dev
+          - user: shafiqx
             group: read-only
             ns: kube-system
 
         # Cluster-admin settings (cluster-wide)
-        rbac_enable_cluster_admin: false
+        rbac_enable_cluster_admin: true
         rbac_cluster_admin_users:
           - blkopsadmin
 
