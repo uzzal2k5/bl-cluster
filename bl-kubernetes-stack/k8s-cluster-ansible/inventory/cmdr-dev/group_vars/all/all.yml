@@ -33,7 +33,8 @@ kube_version: "1.33.4"
 kube_apiVersion: "kubeadm.k8s.io/v1beta4"
 cluster_name: kubernetes
 ca_certificate_life: 3650
-
+# Kubernetes Cluster API DNS/IP
+api_server: "cmk8devapi.banglalink.net"
 # Audit Logs
 audit_log_dir: "{{ mount_storage }}/log/apiserver"
 

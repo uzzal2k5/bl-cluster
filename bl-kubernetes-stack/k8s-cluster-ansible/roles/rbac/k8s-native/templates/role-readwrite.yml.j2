@@ -6,12 +6,8 @@ metadata:
   labels:
     protected: "true"
 rules:
-  - apiGroups: [""]
-    resources: ["pods","services","configmaps","secrets","persistentvolumeclaims"]
-    verbs: ["get","list","watch","create","update","patch","delete"]
-  - apiGroups: ["apps"]
-    resources: ["deployments","statefulsets","daemonsets","replicasets"]
-    verbs: ["get","list","watch","create","update","patch","delete"]
-  - apiGroups: ["batch"]
-    resources: ["jobs","cronjobs"]
-    verbs: ["get","list","watch","create","update","patch","delete"]
+{% for keycloak_rule in keycloak_rules %}
+  - apiGroups: {{ keycloak_rule.apiGroups }}
+    resources: {{ keycloak_rule.resources }}
+    verbs: {{ keycloak_rule.verbs }}
+{% endfor %}

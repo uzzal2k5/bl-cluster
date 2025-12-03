@@ -12,3 +12,6 @@ k8s native rbac configuration will configure
 - Kubeconfig file location will be the control plane node [**first node**] under
             
       $HOME/k8s-config/kubeconfigs/<user>
+
+ 1. Copy <user>.conf file from k8s-config to local machine
+ 2. Use Context : `kubectl config use-context <user-context>`

@@ -14,8 +14,7 @@ rbac_role_readonly: read-only
 kubeconfig_dir: "{{ ansible_facts.env.HOME }}/k8s-config/kubeconfigs"
 pki_dir: "{{ ansible_facts.env.HOME }}/k8s-config/pki"
 
-# Kubernetes Cluster API DNS/IP
-api_server: "cmk8sapi.banglalink.net"
+
 
 # Access Period [ Certificate validation in days eg; 10, 30 180, 365 etc ]
 access_period: 365

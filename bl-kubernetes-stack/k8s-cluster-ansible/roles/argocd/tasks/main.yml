@@ -30,12 +30,21 @@
       spec:
         type: NodePort
         ports:
-          - port: 443
+          - name: http
+            nodePort: 31068
+            port: 80
+            protocol: TCP
             targetPort: 8080
-            nodePort: 30007
+          - name: https
+            nodePort: 31443
+            port: 443
+            protocol: TCP
+            targetPort: 8080
         selector:
           app.kubernetes.io/name: argocd-server
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - argocd-svc
 
 
 # Admin Secret

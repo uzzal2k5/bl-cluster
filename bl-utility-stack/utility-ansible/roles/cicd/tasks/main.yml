@@ -47,6 +47,7 @@
   ignore_errors: yes
   tags:
     - deploy-jenkins
+    - jenkins-secret
 
 - name: DEPLOY JENKINS -> Pull images for Jenkins Compose
   ansible.builtin.command: podman-compose pull
