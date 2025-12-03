@@ -1,0 +1,18 @@
+{
+  "roles": {{ item.roles | to_json }},
+  "enabled": true,
+  "rules": {
+    "any": [
+      {
+        "field": {
+          "groups": "{{ item.group_name }}"
+        }
+      },
+      {
+        "field": {
+          "realm.name": "{{ realm_name }}"
+        }
+      }
+    ]
+  }
+}

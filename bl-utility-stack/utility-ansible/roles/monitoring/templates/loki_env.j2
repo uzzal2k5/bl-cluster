@@ -1,0 +1,11 @@
+# .env
+COMPOSE_PROJECT_NAME="monitoring"
+ENV=production
+
+loki_img=grafana/loki:2.9.4
+loki_hostname={{ loki_hostname }}
+loki_exp_port=3100
+gprc_exp_port=9096
+loki_config_path=./config
+loki_vert_path=./certs/ssl-certs
+loki_host_volume=$(podman info --format "{{.Store.GraphRoot}}")/volumes/${COMPOSE_PROJECT_NAME}_loki-data/_data

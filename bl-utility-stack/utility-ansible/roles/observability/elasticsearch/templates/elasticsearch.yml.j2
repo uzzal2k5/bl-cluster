@@ -16,11 +16,11 @@ discovery.seed_hosts:
   - {{ host }}
 {% endfor %}
 
-# Only the first master node gets cluster.initial_master_nodes
-cluster.initial_master_nodes:
-{% for host in groups['elasticsearch_hosts'] %}
-  - elatic-{{ loop.index }}
-{% endfor %}
+# Only the first master node gets cluster.initial_master_nodes [Enable this only for the first time you build the ES cluster]
+#cluster.initial_master_nodes:
+#{% for host in groups['elasticsearch_hosts'] %}
+#  - elatic-{{ loop.index }}
+#{% endfor %}
 
 
 # Node roles

@@ -1,0 +1,23 @@
+COMPOSE_PROJECT_NAME="monitoring"
+ENV=production
+
+# GRAFANA
+gf_node_name=grafana
+grafana_version="12.2.0"
+grafana_img="grafana/grafana"
+gf_exp_port=3000
+gf_admin=admin
+gf_root_url={{ grafana_url }}
+gf_admin_pass="/run/secrets/gf_admin_password"
+gf_blk_cert="/run/secrets/blk-cert"
+gf_blk_key="/run/secrets/blk-key"
+
+# Keycloak
+kc_auth_client={{ keycloak_grafana_client }}
+kc_auth_client_secret={{ kc_auth_client_secret }}
+kc_auth_Scope="openid profile email groups"
+kc_auth_url={{ keycloak_url }}/realms/banglalink-k8s/protocol/openid-connect/auth
+kc_auth_token={{ keycloak_url }}/realms/banglalink-k8s/protocol/openid-connect/token
+kc_auth_api_url={{ keycloak_url }}/realms/banglalink-k8s/protocol/openid-connect/userinfo
+kc_auth_role_attribute_path = contains(groups[*], 'superadmin') && 'GrafanaAdmin' || contains(groups[*], 'grafana-admin') && 'Admin' || contains(groups[*], 'grafana-editor') && 'Editor' || 'Viewer'
+

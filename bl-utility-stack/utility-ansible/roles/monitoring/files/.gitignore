@@ -1,0 +1,5 @@
+loki-ms
+loki/docker-compose-miniio.yml
+loki/.env-miniio
+loki/config/loki-local-miniio.yaml
+files

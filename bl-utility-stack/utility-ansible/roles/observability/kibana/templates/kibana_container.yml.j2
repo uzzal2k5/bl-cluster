@@ -20,5 +20,7 @@
       SERVER_SSL_KEY: "{{ kibana_ssl_key_file }}"
       SERVER_SSL_CERTIFICATE: "{{ kibana_ssl_cert_file }}"
       SERVER_SSL_CA: "{{ kibana_ssl_ca_file }}"
+      NODE_OPTIONS: --openssl-legacy-provider=0
+      XPACK_SECURITY_ENABLED: true
     network:
       - "{{ external_net | default('external_net') }}"

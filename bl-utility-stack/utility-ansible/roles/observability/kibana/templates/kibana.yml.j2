@@ -2,6 +2,33 @@
 server.host: "{{ kibana_host }}"
 server.port: {{ kibana_port }}
 
+# ===============================
+# Logging
+# ===============================
+logging:
+  appenders:
+    default:
+      type: console
+      layout:
+        type: json  # or "pattern" if you prefer human-readable logs
+  root:
+    level: info
+    appenders: [default]
+
+# ===============================
+# Misc
+# ===============================
+xpack.monitoring.ui.enabled: true
+xpack.apm.ui.enabled: true
+# xpack.monitoring.enabled: true
+# xpack.monitoring.ui.container.elasticsearch.enabled: true
+
+# Optional: Adjust request limits if you have slow queries
+server.maxPayloadBytes: 1048576
+
+# Set a longer timeout for Elasticsearch requests (e.g., 60 seconds)
+elasticsearch.requestTimeout: 60000
+
 # Elasticsearch connection
 elasticsearch.hosts:
 {% for host in kibana_elasticsearch_hosts %}
@@ -22,7 +49,6 @@ server.ssl.key: "{{ kibana_ssl_key_file }}"
 elasticsearch.ssl.certificateAuthorities: "{{ kibana_ssl_ca_file }}"
 elasticsearch.ssl.verificationMode: full
 {% endif %}
-
 xpack.security.encryptionKey: "{{ xpac_security_key }}"
 xpack.encryptedSavedObjects.encryptionKey: "{{ xpac_savedobjects_key }}"
 xpack.reporting.encryptionKey: "{{ xpac_reporting_key }}"
