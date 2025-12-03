@@ -29,3 +29,31 @@ es_ssl_ca_file: "{{ es_cert_container_path }}/ca.crt"
 # Elasticsearch credentials
 es_username: "elastic"
 
+
+# OIDC Integration
+oidc_realm_url: https://cmk8skclock.banglalink.net:8443/realms/banglalink-k8s
+oidc_elastic_client_id: elastic-client
+oidc_elastic_client_secret: 3nE6YhIRC2dWQ9XDRol1y9mExtXYAibh
+# bin/elasticsearch-keystore add xpack.security.authc.realms.oidc.oidc1.rp.client_secret
+elastic_url: "https://{{ elasticsearch_hosts_list[0] }}:9200"
+kibana_url: https://kibana-cmvolutility02.banglalink.net:5601
+
+
+
+# Keycloak User Group Mapping
+es_host: "https://{{ elasticsearch_hosts_list[0] }}:9200"
+es_user: "elastic"
+es_pass: "{{ es_password }}"
+realm_name: "oidc1"
+role_mappings:
+  - group_name: "es-admin"
+    roles: ["superuser"]
+  - group_name: "es-user"
+    roles: ["read"]
+  - group_name: "kibana-admin"
+    roles: ["kibana_admin"]
+  - group_name: "kibana-user"
+    roles: ["kibana_dashboard_only_user"]
+
+
+#rp.client_secret: "{{ oidc_elastic_client_secret }}"

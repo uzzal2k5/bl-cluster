@@ -11,7 +11,18 @@ services:
       - "${gprc_exp_port:-9096}:9096"
     env_file:
       - .env
+    environment:
+      GOMAXPROCS: "4"
+      GOMEMLIMIT: "4GiB"
     command: -config.file=/etc/loki/config/loki-local.yaml -config.expand-env=true
+    deploy:
+      resources:
+        limits:
+          cpus: "4"
+          memory: "6G"
+        reservations:
+          cpus: "2"
+          memory: "3G"
     volumes:
       - loki-data:/var/loki:Z
       - ./config:/etc/loki/config:Z

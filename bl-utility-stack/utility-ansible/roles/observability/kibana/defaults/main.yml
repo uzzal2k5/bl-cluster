@@ -38,3 +38,12 @@ kibana_password: "YOUR_KIBANA_PASSWORD"  # Or pull from vault
 # Elasticsearch credentials
 es_username: "elastic"
 # es_password: <vault.yml>
+
+# OIDC Integration
+oidc_realm: banglalink-k8s
+oidc_realm_url: https://cmk8skclock.banglalink.net:8443/realms/banglalink-k8s
+oidc_kibana_client_id: kibana-client
+kibana_url: "https://kibana-{{ inventory_hostname }}:5601"
+oidc_kibana_client_secret: AM0M6ZWn2VwVNQ5CeAe2rtKs7K5Z1C5E
+
+

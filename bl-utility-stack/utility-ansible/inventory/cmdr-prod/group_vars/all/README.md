@@ -9,3 +9,7 @@
 
     repl_password: "QsFR3pl1RV025tjHM@sT3r"
     postgres_password: "QsFWRV025tjHM@sT3r"
+
+
+# kc_auth_client_secret=49z9TVSrKs3TsXvp2SWs9ift2XpEjPcI
+ansible-vault encrypt_string '49z9TVSrKs3TsXvp2SWs9ift2XpEjPcI' --name 'kc_auth_client_secret'

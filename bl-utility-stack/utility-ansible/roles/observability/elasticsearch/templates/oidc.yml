@@ -1,0 +1,15 @@
+# Keycloak (oidc integration)
+xpack.security.authc.realms.oidc.oidc1:
+  type: oidc
+  order: 0
+  rp.client_id: "{{ oidc_elastic_client_id }}"
+  rp.response_type: code
+  rp.requested_scopes: ["openid", "profile", "email", "groups"]
+  rp.redirect_uri: "{{ elastic_url }}/_security/oidc/callback"
+  op.issuer: "{{ oidc_realm_url }}"
+  op.authorization_endpoint: "{{ oidc_realm_url }}/protocol/openid-connect/auth"
+  op.token_endpoint: "{{ oidc_realm_url }}/protocol/openid-connect/token"
+  op.jwkset_path: "{{ oidc_realm_url }}/protocol/openid-connect/certs"
+  op.userinfo_endpoint: "{{ oidc_realm_url }}/protocol/openid-connect/userinfo"
+  claims.principal: "preferred_username"
+  claims.groups: "groups"

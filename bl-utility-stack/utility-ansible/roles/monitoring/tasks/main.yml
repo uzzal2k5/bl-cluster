@@ -10,7 +10,6 @@
     mode: '0755'
     recurse: yes
   tags:
-    - deploy-monitoring-stack
     - deploy-prometheus
     - deploy-grafana
 
@@ -19,7 +18,6 @@
   register: podman_network_check
   ignore_errors: true
   tags:
-    - deploy-monitoring-stack
     - deploy-prometheus
     - deploy-grafana
 
@@ -28,7 +26,6 @@
     msg: "Podman network '{{ external_net }}' does not exist. You may need to create it."
   when: podman_network_check.rc != 0
   tags:
-    - deploy-monitoring-stack
     - deploy-prometheus
     - deploy-grafana
 
@@ -42,7 +39,6 @@
     recursive: yes
     delete: no
   tags:
-    - deploy-monitoring-stack
     - deploy-prometheus
 
 - name: Ensure Prometheus config directory [ if not exists ]
@@ -51,7 +47,6 @@
     state: directory
     mode: "0755"
   tags:
-    - deploy-monitoring-stack
     - deploy-prometheus
 
 - name: Copy prometheus.yml template
@@ -62,7 +57,6 @@
     group: games
     mode: "0644"
   tags:
-    - deploy-monitoring-stack
     - deploy-prometheus
 
 - name: DEPLOY PROMETHEUS -> Pull images for prometheus Compose
@@ -70,7 +64,6 @@
   args:
     chdir: "{{ utility_src_dir }}/prometheus"
   tags:
-    - deploy-monitoring-stack
     - deploy-prometheus
 
 - name: DEPLOY PROMETHEUS -> Run Podman Compose in the project directory
@@ -78,7 +71,6 @@
   args:
     chdir: "{{ utility_src_dir }}/prometheus"
   tags:
-    - deploy-monitoring-stack
     - deploy-prometheus
 
 #-----------------------------------------------
@@ -91,7 +83,17 @@
     recursive: yes
     delete: no
   tags:
-    - deploy-monitoring-stack
+    - deploy-grafana
+
+- name: DEPLOY GRAFANA -> Deploy Grafana config
+  template:
+    src: grafana_env.j2
+    dest: "{{ utility_src_dir }}/grafana/.env"
+    owner: 501
+    group: games
+    mode: '0644'
+  tags:
+    - generate-grafana-env
     - deploy-grafana
 
 - name: DEPLOY GRAFANA -> Run Grafana secrets script
@@ -101,7 +103,6 @@
   become: yes
   ignore_errors: yes
   tags:
-    - deploy-monitoring-stack
     - deploy-grafana
 
 - name: DEPLOY GRAFANA -> Pull images for Grafana Compose
@@ -109,7 +110,6 @@
   args:
     chdir: "{{ utility_src_dir }}/grafana"
   tags:
-    - deploy-monitoring-stack
     - deploy-grafana
 
 - name: DEPLOY GRAFANA -> Run Grafana  Compose
@@ -117,7 +117,6 @@
   args:
     chdir: "{{ utility_src_dir }}/grafana"
   tags:
-    - deploy-monitoring-stack
     - deploy-grafana
 
 #-----------------------------------------------
@@ -130,7 +129,17 @@
     recursive: yes
     delete: no
   tags:
-    - deploy-monitoring-stack
+    - deploy-loki
+
+- name: DEPLOY LOKI -> Deploy Loki config
+  template:
+    src: loki_env.j2
+    dest: "{{ utility_src_dir }}/loki/.env"
+    owner: 501
+    group: games
+    mode: '0644'
+  tags:
+    - generate-loki-env
     - deploy-loki
 
 - name: DEPLOY LOKI -> Pull images for Loki Compose
@@ -138,7 +147,6 @@
   args:
     chdir: "{{ utility_src_dir }}/loki"
   tags:
-    - deploy-monitoring-stack
     - deploy-loki
 
 - name: Create base Loki volume directory
@@ -149,7 +157,6 @@
     group: "{{ loki_group }}"
     mode: "0750"
   tags:
-    - deploy-monitoring-stack
     - deploy-loki
 
 - name: Pre-create Loki subdirectories
@@ -164,7 +171,6 @@
     - chunks
     - wal
   tags:
-    - deploy-monitoring-stack
     - deploy-loki
 
 - name: DEPLOY LOKI -> Run Loki  Compose
@@ -172,5 +178,4 @@
   args:
     chdir: "{{ utility_src_dir }}/loki"
   tags:
-    - deploy-monitoring-stack
     - deploy-loki

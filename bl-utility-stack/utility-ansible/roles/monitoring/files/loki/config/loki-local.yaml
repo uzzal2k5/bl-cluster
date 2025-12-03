@@ -1,5 +1,4 @@
 auth_enabled: false
-target: all
 
 server:
   http_listen_port: 3100
@@ -18,6 +17,7 @@ ingester:
       replication_factor: 1
   chunk_idle_period: 5m
   chunk_retain_period: 30s
+  concurrent_flushes: 16
   max_transfer_retries: 0
   wal:
     enabled: true
@@ -28,7 +28,7 @@ chunk_store_config:
 
 table_manager:
   retention_deletes_enabled: true
-  retention_period: 7d
+  retention_period: 30d
 
 storage_config:
   boltdb_shipper:
@@ -41,14 +41,26 @@ storage_config:
 compactor:
   working_directory: /var/loki/compactor
   shared_store: filesystem
+  compaction_interval: 5m
+  retention_enabled: true
+
 
 limits_config:
   enforce_metric_name: false
   reject_old_samples: true
-  reject_old_samples_max_age: 168h
-  ingestion_rate_mb: 10
-  ingestion_burst_size_mb: 15
+  reject_old_samples_max_age: 360h
+  ingestion_rate_mb: 32
+  ingestion_burst_size_mb: 64
+  max_query_parallelism: 32
+  max_query_length: 360h
   max_streams_per_user: 0
+  max_cache_freshness_per_query: 5m
+
+query_scheduler:
+  max_outstanding_requests_per_tenant: 2048
+
+querier:
+  max_concurrent: 16
 
 schema_config:
   configs:

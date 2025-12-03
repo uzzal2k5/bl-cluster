@@ -1,24 +1,21 @@
 ---
 - name: Check SSH Connectivity
-  import_playbook: check-connectivity.yml
+  import_playbook: ssh/check-connectivity.yml
 
 - name: Run Install Podman
-  import_playbook: 00-install-podman.yml
+  import_playbook: podman/00-install-podman.yml
 
-#- name: Run Install node-exporter
-#  import_playbook: 00-install-node-exporter.yml
-
-#- name: Run Create Secret Management
-#  import_playbook: 00-secrets-managements.yml
+- name: Run Install node-exporter
+  import_playbook: monitoring/00-install-node-exporter.yml
 
 - name: Run Create External Network
-  import_playbook: 00-create-external-network.yml
+  import_playbook: podman-network/00-create-external-network.yml
 
 - name: Run Deploy Monitoring stack [prometheus, grafana]
-  import_playbook: 00-deploy-monitoring-stack.yml
+  import_playbook: monitoring/00-deploy-monitoring-stack.yml
 
 - name: Run Deploy Keycloak
-  import_playbook: 00-deploy-keycloak.yml
+  import_playbook: access-management/00-deploy-keycloak.yml
 
 - name: Run Deploy Jenkins
-  import_playbook: 00-deploy-jenkins.yml
+  import_playbook: cicd/00-deploy-jenkins.yml
