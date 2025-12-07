@@ -4,8 +4,6 @@
   remote_user: shafiq
   become: yes
   gather_facts: true
-  vars_files:
-    - ../../roles/cluster-user/vars/cluster-user-vars.yml
   roles:
     - role: cluster-user
 
