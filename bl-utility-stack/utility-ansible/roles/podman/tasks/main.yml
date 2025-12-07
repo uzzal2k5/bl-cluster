@@ -180,6 +180,7 @@
     mode: '0755'
   delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
   tags:
+    - update-certificate
     - deploy-portainer
 
 - name: PORTAINER -> Copy Portainer certificates
@@ -193,6 +194,7 @@
     - { src: 'ca.crt', dest: 'ca.crt' }
   delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
   tags:
+    - update-certificate
     - deploy-portainer
 
 
@@ -240,18 +242,6 @@
   ignore_errors: true
   tags:
     - deploy-portainer
-
-#- name: PORTAINER -> Generate systemd unit for Portainer container
-#  containers.podman.podman_generate_systemd:
-#    name: portainer
-#    restart_policy: always
-#  run_once: true
-#  delegate_to: "{{ groups['utility_portainer_srv'][0] }}"
-#  notify:
-#    - Reload systemd
-#    - Enable & start Portainer service
-#  tags:
-#    - deploy-portainer
 
 # -------------------------
 # Keep Security Intact

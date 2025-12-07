@@ -5,5 +5,5 @@
     - role: kyverno
   vars:
     kyverno_namespaces:
-      - apihub-microservics
-      - platform-services
+      - apihub-microservice
+
