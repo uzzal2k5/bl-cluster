@@ -19,6 +19,8 @@
     namespace: "{{ ingress_namespace }}"
     definition: "{{ lookup('template', 'ingress-configmap.yml.j2') }}"
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - ingress-configmap
 
 - name: INGRESS CONTROLLER -> Deploy Ingress Controller
   kubernetes.core.k8s:

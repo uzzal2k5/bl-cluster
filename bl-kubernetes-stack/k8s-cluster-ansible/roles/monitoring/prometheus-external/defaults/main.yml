@@ -1,0 +1,3 @@
+# Directory to store generated kubeconfigs and certificates
+prometheus_dir: "{{ ansible_facts.env.HOME }}/k8s-config/prometheus"
+scripts_dir: "{{ ansible_facts.env.HOME }}/.scripts"

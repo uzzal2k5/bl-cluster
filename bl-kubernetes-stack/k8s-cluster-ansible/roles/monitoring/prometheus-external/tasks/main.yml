@@ -1,0 +1,73 @@
+##########################################################
+# Ensure directories exist [config]
+##########################################################
+- name: PROMETHEUS EXTERNAL -> Ensure directories exist
+  file:
+    path: "{{ item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - "{{ prometheus_dir }}"
+    - "{{ scripts_dir }}"
+  tags:
+    - prometheus-external-dir
+
+- name: "PROMETHEUS EXTERNAL -> Copy all shell scripts from files/scripts to {{ scripts_dir }}"
+  copy:
+    src: "{{ item }}"
+    dest: "{{ scripts_dir }}/{{ item | basename }}"
+    mode: '0755'
+  loop: "{{ lookup('fileglob','files/scripts/*.sh', wantlist=True) }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - prometheus-external-scripts
+
+- name: PROMETHEUS EXTERNAL -> Create Prometheus External  Service Account
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('file', 'prometheus-external-sa.yml') }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - prometheus-external-sa
+
+- name: PROMETHEUS EXTERNAL -> Create Prometheus External Role
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('file', 'prometheus-external-cluster-role.yml') }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - prometheus-external-role
+
+- name: PROMETHEUS EXTERNAL -> Create Prometheus External Role Binding
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('file', 'prometheus-external-cluster-rolebinding.yml') }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - prometheus-external-role-binding
+
+- name: PROMETHEUS EXTERNAL -> Create Prometheus External Service Account Token
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('file', 'prometheus-external-sa-token.yml') }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - prometheus-external-sa-token
+
+
+- name: PROMETHEUS EXTERNAL -> Run Scripts to Collect K8S Cluster CA
+  shell: "{{ scripts_dir }}/collect-k8s-ca.sh"
+  args:
+    executable: /bin/bash
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - prometheus-external-k8s-ca
+
+
+- name: PROMETHEUS EXTERNAL -> Run Scripts to Collect Prometheus Token
+  shell: "{{ scripts_dir }}/collect-prometheus-external-token.sh"
+  args:
+    executable: /bin/bash
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  tags:
+    - prometheus-external-token
