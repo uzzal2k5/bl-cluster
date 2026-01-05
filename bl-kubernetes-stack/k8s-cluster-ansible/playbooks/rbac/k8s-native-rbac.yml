@@ -7,13 +7,13 @@
         # Namespace-based user-role assignments
         # Groups: read-write, read-only
         rbac_users:
-          - user: tahmidx
+          - user: tahmid
             group: read-write
             ns: dev
-          - user: mahmudx
+          - user: mahmud
             group: read-only
             ns: dev
-          - user: shafiqx
+          - user: shafiq
             group: read-only
             ns: kube-system
 

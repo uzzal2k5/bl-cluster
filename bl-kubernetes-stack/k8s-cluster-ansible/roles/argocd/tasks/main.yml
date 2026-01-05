@@ -10,10 +10,19 @@
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
 
 # Deploy
+- name: ArgoCD ->  Allow root argocd
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('file', 'files/allow-root-argocd.yaml') | from_yaml_all }}"
+    namespace: "{{ argocd_namespace }}"
+  delegate_to: "{{ groups['kube_control_plane'][0] }}"
+  ignore_errors: true
+
 - name: ArgoCD ->  Deploy Argo CD core manifests
   kubernetes.core.k8s:
     state: present
-    src: "{{ argocd_manifest_url }}"
+    definition: "{{ lookup('file', 'files/argocd-deploy.yml') | from_yaml_all }}"
+    #src: "{{ argocd_manifest_url }}"
     namespace: "{{ argocd_namespace }}"
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
 

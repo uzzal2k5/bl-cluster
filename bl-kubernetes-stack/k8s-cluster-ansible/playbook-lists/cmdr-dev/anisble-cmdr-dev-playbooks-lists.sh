@@ -113,6 +113,8 @@ ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/monitoring/04-cadviso
 # --- cert exporter [ cert-exporter ]---------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/monitoring/05-cert-exporter.yml
 
+# --- prometheus external [ prometheus-external ]---------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/monitoring/prometheus-external.yml
 # CICD *****************************************************************************************************************
 # --- ArgoCD ( )--------------------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/cicd/00-argocd.yml

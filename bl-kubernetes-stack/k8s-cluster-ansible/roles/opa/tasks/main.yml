@@ -14,6 +14,8 @@
   until: crd_check.rc == 0
   delegate_to: "{{ groups['kube_control_plane'][0] }}"
 
+
+
 - name: "Ensure the Open Policy Agent (OPA) Template K8sNonRoot"
   kubernetes.core.k8s:
     state: present

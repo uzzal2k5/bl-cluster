@@ -103,6 +103,7 @@ data:
       # Modernized Indexing: Use daily indices for better management
       logstash_format true
       logstash_prefix cmdr_kubernetes
+      pipeline k8s-log-pipeline
       # Changed from hourly (%Y.%m.%d.%H) to standard daily rotation (%Y.%m.%d)
       time_slice_format %Y.%m.%d.%H
 

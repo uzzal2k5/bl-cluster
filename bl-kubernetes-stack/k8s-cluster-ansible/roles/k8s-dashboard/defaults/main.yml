@@ -1,6 +1,8 @@
-dashboard_image: "kubernetesui/dashboard:v2.7.0"
+dashboard_image:  "{{ registry_host }}/k8s-dashboard/dashboard:v2.7.0"
+#dashboard_image: "kubernetesui/dashboard:v2.7.0"
 dashboard_replicas: 1
-dashboard_metrics_scraper_image: "kubernetesui/metrics-scraper:v1.0.8"
+dashboard_metrics_scraper_image: "{{ registry_host }}/k8s-dashboard/metrics-scraper:v1.0.8"
+#dashboard_metrics_scraper_image: "kubernetesui/metrics-scraper:v1.0.8"
 dashboard_metrics_scraper_replicas: 1
 
 dashboard_node_port: "{{ node_port | default(31143) }}"

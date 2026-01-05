@@ -182,6 +182,8 @@
     group: root
     mode: '0644'
   when: inventory_hostname == groups['kube_control_plane'][0]
+  tags:
+    - update-keycloak-ca
 
 # ============================================================
 # 7) Initialize Kubernetes control plane (first master only)

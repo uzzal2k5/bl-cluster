@@ -38,6 +38,6 @@ ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/postgres-ha/00-pg-re
 # ELK STACK ----------------------------------
 # ------------ELASTICSEARCH---------------------------
 ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/observability/elasticsearch.yml
-
+ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/observability/create_pipelines.yml
 # ------------KIBANA---------------------------
 ansible-playbook -i inventory/cmdr-prod/hosts.yml playbooks/observability/kibana.yml
