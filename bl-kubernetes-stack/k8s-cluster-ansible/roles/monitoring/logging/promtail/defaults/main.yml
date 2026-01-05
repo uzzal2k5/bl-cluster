@@ -5,10 +5,7 @@ promtail_serviceaccount: promtail
 promtail_clusterrole_name: promtail_cr
 promtail_clusterrolebinding_name: promtail_crb
 promtail_image: "{{ registry_host }}/grafana/promtail:2.9.2"
-#loki_url: "http://loki.{{ promtail_namespace }}.svc.cluster.local:3100/loki/api/v1/push"
-#loki_url: "https://cmk8sloki.banglalink.net:3100/loki/api/v1/push"
-#loki_url: https://172.19.1.152:3100/loki/api/v1/push
-loki_url: "https://cmk8sloki.banglalink.net:3100/loki/api/v1/push"
+
 #promtail_fs_group: 65534
 #promtail_run_as_user: 65534
 #promtail_run_as_group:  65534

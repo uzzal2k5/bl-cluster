@@ -60,7 +60,7 @@
 
 # 1️⃣1️⃣ Install ArgoCD for CI/CD
 - name: CICD -> Install ArgoCD
-  import_playbook: cicd/00-argocd.yml
+  import_playbook: argocd/00-argocd.yml
 
 # 1️⃣2️⃣ Monitoring Stack
 - name: Monitoring -> Install Node Exporter
@@ -92,5 +92,4 @@
 
 
 # 1️⃣5️⃣ Configure Cluster Firewall
-- name: K8S Cluster -> Configure Firewalld / NFTables
-  import_playbook: k8s-cluster/15-firewall-configure.yml
+#- name: K8S Cluster -> Configure Firewalld / NFTables#  import_playbook: k8s-cluster/15-firewall-configure.yml

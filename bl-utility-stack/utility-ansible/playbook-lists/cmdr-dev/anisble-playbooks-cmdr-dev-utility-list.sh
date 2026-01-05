@@ -15,7 +15,7 @@ ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/podman-network/00-cre
 
 ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/access-management/00-deploy-keycloak.yml
 ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/monitoring/00-deploy-monitoring-stack.yml -t deploy-grafana
-
+ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/monitoring/00-deploy-monitoring-stack.yml -t  deploy-prometheus
 # ansible-playbook -i inventory/cmdr-dev/hosts.yml playbooks/elk/00-deploy-elk-stack.yml
 # ELK STACK ----------------------------------
 # ------------ELASTICSEARCH---------------------------

@@ -1,0 +1,9 @@
+- name: PROMETHEUS EXTERNAL -> Prometheus External Playbook
+  hosts: kube_control_plane[0]
+  become: true
+  gather_facts: yes
+  strategy: free
+  roles:
+    - role: monitoring/prometheus-external
+
+
