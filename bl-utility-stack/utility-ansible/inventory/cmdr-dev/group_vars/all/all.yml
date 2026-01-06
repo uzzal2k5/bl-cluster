@@ -22,11 +22,19 @@ grafana_url: "https://blidp.banglalink.net:3000"
 
 # Loki URL
 loki_hostname: "blidp.banglalink.net"
+
+# Elasticsearch Host
+es_host: ""
+es_user: elastic
+
+# Kibana URL
+kibana_url: ""
 #-----------------------------------------#
 # Kubernetes Cluster Information
 #-----------------------------------------#
 # Kubernetes Cluster
 cluster_name: kubernetes
+# k8s_node_ips | ksm_node_ips | cadvisor_ips | cert_exporter_ips
 k8s_node_ips:
   - 172.19.1.141
   - 172.19.1.142
@@ -49,34 +57,9 @@ cplb_node_ips:
   - 172.19.1.146
   - 172.19.1.147
 
-#kube-state-metrics
-ksm_node_ips:
-  - 172.19.1.141
-  - 172.19.1.142
-  - 172.19.1.143
-  - 172.19.1.144
-  - 172.19.1.145
-
-# k8s-cadvisor
-cadvisor_ips:
-  - 172.19.1.141
-  - 172.19.1.142
-  - 172.19.1.143
-  - 172.19.1.144
-  - 172.19.1.145
-
-# cert-exporter
-cert_exporter_ips:
-  - 172.19.1.141
-  - 172.19.1.142
-  - 172.19.1.143
-  - 172.19.1.144
-  - 172.19.1.145
-
 # Utility Node
 utility_node_ips:
   - 172.19.1.148
-
 
 #utility-lb-exporter
 utility_lb_ips:

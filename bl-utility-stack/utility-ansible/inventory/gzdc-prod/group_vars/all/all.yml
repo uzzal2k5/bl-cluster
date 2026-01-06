@@ -1,0 +1,71 @@
+# Required Host Environment Presets
+ansible_python_interpreter: /usr/bin/python3.9
+# Timezone
+timezone: Asia/Dhaka
+
+utility_src_dir: /opt/utility-container
+registry_host: "cmvolimgrepo01.banglalink.net"
+postgres_version: "15"
+postgres_user: "postgres"
+pgdata: "/var/lib/postgresql/data"
+pg_port: 5432
+external_net: "external_net"
+# Replica Credentials
+repl_user: "repl_user"
+
+# Keycloak Configuration
+keycloak_url: "https://cmk8skclock.banglalink.net:8443"
+keycloak_grafana_client: "grafana-client"
+
+# Grafana Configuration
+grafana_url: "https://gzk8sgrafana.banglalink.net:3000"
+
+# Loki URL
+loki_hostname: "gzk8sloki.banglalink.net"
+
+# Elasticsearch Host
+es_host: "https://es-gzvolutility01.banglalink.net:9200"
+es_user: elastic
+# Kibana URL
+kibana_url: https://kibana-gzvolutility02.banglalink.net:5601
+#-----------------------------------------#
+# Kubernetes Cluster Information
+#-----------------------------------------#
+# Kubernetes Cluster
+cluster_name: kubernetes
+# k8s_node_ips | ksm_node_ips | cadvisor_ips | cert_exporter_ips
+k8s_node_ips:
+  - 172.16.8.15
+  - 172.16.8.16
+  - 172.16.8.17
+  - 172.16.8.18
+  - 172.16.8.19
+  - 172.16.8.20
+  - 172.16.8.21
+
+# Kube Control Plane Nodes
+kubeapi_node_ips:
+  - 172.16.8.15
+  - 172.16.8.16
+  - 172.16.8.17
+
+# HA Proxy VIP
+kubeapi_haproxy_vip:
+  - 172.16.8.10
+
+# Control Plane LB
+cplb_node_ips:
+  - 172.16.8.22
+  - 172.16.8.23
+
+# Utility Node
+utility_node_ips:
+  - 172.16.8.11
+  - 172.16.8.12
+  - 172.16.8.47
+  - 172.16.8.48
+
+#utility-lb-exporter
+utility_lb_ips:
+  - 172.16.8.13:9100
+  - 172.16.8.14:9100

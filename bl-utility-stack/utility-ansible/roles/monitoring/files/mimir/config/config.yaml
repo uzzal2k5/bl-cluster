@@ -1,0 +1,53 @@
+server:
+  http_listen_port: 9009
+
+blocks_storage:
+  backend: s3
+  s3:
+    endpoint: minio:9000
+    bucket_name: mimir
+    access_key_id: admin
+    secret_access_key: admin123
+    insecure: true
+
+  tsdb:
+    dir: /tmp/mimir-tsdb
+
+compactor:
+  working_directory: /tmp/mimir-compactor
+  data_dir: /tmp/mimir-compactor
+
+memberlist:
+  join_members:
+    - mimir:7946
+
+runtime_config:
+  file: /tmp/runtime.yaml
+
+distributor:
+  ring:
+    kvstore:
+      store: consul
+      consul:
+        host: consul:8500
+
+ingester:
+  lifecycler:
+    ring:
+      kvstore:
+        store: consul
+        consul:
+          host: consul:8500
+      replication_factor: 1
+
+store_gateway:
+  sharding_enabled: false
+
+ruler_storage:
+  backend: s3
+  s3:
+    endpoint: minio:9000
+    bucket_name: mimir-ruler
+    access_key_id: admin
+    secret_access_key: admin123
+    insecure: true

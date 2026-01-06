@@ -1,0 +1,53 @@
+pipelines:
+  - name: "k8s-log-pipeline"
+    description: "Pipeline for Kubernetes pod logs"
+    processors:
+      - type: "grok"
+        params: |
+          {
+            "field": "log",
+            "patterns": ["%{LOGLEVEL:log_level} \\[%{WORD:module}\\] %{GREEDYDATA:message}"],
+            "ignore_missing": true
+          }
+      - type: "set"
+        params: |
+          {
+            "field": "pod_name",
+            "value": "{{'{{kubernetes.pod_name}}'}}",
+            "if": "ctx.kubernetes?.pod_name != null"
+          }
+      - type: "set"
+        params: |
+          {
+            "field": "namespace_name",
+            "value": "{{'{{kubernetes.namespace_name}}'}}",
+            "if": "ctx.kubernetes?.namespace_name != null"
+          }
+      - type: "set"
+        params: |
+          {
+            "field": "container_name",
+            "value": "{{'{{kubernetes.container_name}}'}}",
+            "if": "ctx.kubernetes?.container_name != null"
+          }
+      - type: "set"
+        params: |
+          {
+            "field": "node_name",
+            "value": "{{'{{kubernetes.host}}'}}",
+            "if": "ctx.kubernetes?.host != null"
+          }
+      - type: "set"
+        params: |
+          {
+            "field": "original_log",
+            "value": "{{'{{log}}'}}",
+            "if": "ctx.log != null"
+          }
+      - type: "date"
+        params: |
+          {
+            "field": "@timestamp",
+            "formats": ["ISO8601"],
+            "ignore_failure": true
+          }
