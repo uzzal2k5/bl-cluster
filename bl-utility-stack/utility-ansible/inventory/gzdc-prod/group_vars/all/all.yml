@@ -4,7 +4,7 @@ ansible_python_interpreter: /usr/bin/python3.9
 timezone: Asia/Dhaka
 
 utility_src_dir: /opt/utility-container
-registry_host: "cmvolimgrepo01.banglalink.net"
+registry_host: "gzvolharbor01.banglalink.net"
 postgres_version: "15"
 postgres_user: "postgres"
 pgdata: "/var/lib/postgresql/data"
@@ -51,7 +51,7 @@ kubeapi_node_ips:
 
 # HA Proxy VIP
 kubeapi_haproxy_vip:
-  - 172.16.8.10
+  - 172.16.8.50
 
 # Control Plane LB
 cplb_node_ips:
