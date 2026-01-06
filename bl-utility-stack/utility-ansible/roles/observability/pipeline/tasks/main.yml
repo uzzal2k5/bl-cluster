@@ -1,0 +1,27 @@
+- name: Render pipeline JSON templates
+  template:
+    src: "pipeline.json.j2"
+    dest: "/tmp/{{ item.name }}.json"
+  loop: "{{ pipelines }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Create or update Elasticsearch pipelines
+  uri:
+    url: "{{ es_host }}/_ingest/pipeline/{{ item.name }}"
+    method: PUT
+    user: "{{ es_user }}"
+    password: "{{ es_password }}"
+    body_format: json
+    body: "{{ lookup('file', '/tmp/' + item.name + '.json') | from_json }}"
+    headers:
+      Content-Type: "application/json"
+    status_code: 200,201
+  loop: "{{ pipelines }}"
+  loop_control:
+    label: "{{ item.name }}"
+  register: pipeline_results
+
+- name: Show all pipeline creation results
+  debug:
+    var: pipeline_results.results

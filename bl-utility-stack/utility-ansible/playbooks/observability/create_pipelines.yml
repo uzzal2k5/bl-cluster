@@ -1,0 +1,5 @@
+- name: Deploy multiple Elasticsearch ingest pipelines
+  hosts: elasticsearch_hosts[0]
+  gather_facts: false
+  roles:
+    - role: observability/pipeline

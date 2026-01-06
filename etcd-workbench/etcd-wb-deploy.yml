@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: etcd-workbench
+  namespace: kube-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: etcd-workbench
+  template:
+    metadata:
+      labels:
+        app: etcd-workbench
+    spec:
+      # ===== Schedule only on specific control-plane node =====
+      nodeSelector:
+        kubernetes.io/hostname: cmvolk8devmaster01.banglalink.net
+
+      # ===== Toleration for control-plane taints =====
+      tolerations:
+        - key: "node-role.kubernetes.io/control-plane"
+          operator: "Exists"
+          effect: "NoSchedule"
+        - key: "node-role.kubernetes.io/master"
+          operator: "Exists"
+          effect: "NoSchedule"
+      containers:
+        - name: etcd-workbench
+          image: tzfun/etcd-workbench:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8002
+          volumeMounts:
+            - name: etcd-certs
+              mountPath: /etc/kubernetes/pki/etcd
+              readOnly: true
+            - name: etcd-config
+              mountPath: /app/config.json
+              subPath: config.json
+      volumes:
+        - name: etcd-certs
+          hostPath:
+            path: /etc/kubernetes/pki/etcd
+            type: Directory
+        - name: etcd-config
+          configMap:
+            name: etcd-workbench-config

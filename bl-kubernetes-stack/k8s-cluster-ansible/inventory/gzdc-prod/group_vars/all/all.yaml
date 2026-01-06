@@ -19,7 +19,7 @@ host_interface: ens7
 
 # Image Registry
 kube_image_repo: registry.k8s.io
-registry_host: "cmvolimgrepo01.banglalink.net"
+registry_host: "gzvolharbor01.banglalink.net"
 private_img_repo: "{{ registry_host }}/k8v1334"
 private_registry_enable: true
 image_repo: "{{ private_img_repo | default('kube_image_repo') }}"

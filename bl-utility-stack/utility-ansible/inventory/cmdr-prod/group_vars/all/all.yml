@@ -22,11 +22,19 @@ grafana_url: "https://cmk8sgrafana.banglalink.net:3000"
 
 # Loki URL
 loki_hostname: "cmk8sloki.banglalink.net"
+
+# Elasticsearch Host
+es_host: "https://es-cmvolutility01.banglalink.net:9200"
+es_user: elastic
+
+# Kibana URL
+kibana_url: https://kibana-cmvolutility02.banglalink.net:5601
 #-----------------------------------------#
 # Kubernetes Cluster Information
 #-----------------------------------------#
 # Kubernetes Cluster
 cluster_name: kubernetes
+# k8s_node_ips | ksm_node_ips | cadvisor_ips | cert_exporter_ips
 k8s_node_ips:
   - 172.19.1.79
   - 172.19.1.80
@@ -50,36 +58,6 @@ kubeapi_haproxy_vip:
 cplb_node_ips:
   - 172.19.1.87
   - 172.19.1.160
-
-#kube-state-metrics
-ksm_node_ips:
-  - 172.19.1.79
-  - 172.19.1.80
-  - 172.19.1.81
-  - 172.19.1.82
-  - 172.19.1.83
-  - 172.19.1.84
-  - 172.19.1.85
-
-# k8s-cadvisor
-cadvisor_ips:
-  - 172.19.1.79
-  - 172.19.1.80
-  - 172.19.1.81
-  - 172.19.1.82
-  - 172.19.1.83
-  - 172.19.1.84
-  - 172.19.1.85
-
-# cert-exporter
-cert_exporter_ips:
-  - 172.19.1.79
-  - 172.19.1.80
-  - 172.19.1.81
-  - 172.19.1.82
-  - 172.19.1.83
-  - 172.19.1.84
-  - 172.19.1.85
 
 # Utility Node
 utility_node_ips:

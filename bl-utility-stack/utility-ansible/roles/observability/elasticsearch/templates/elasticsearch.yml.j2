@@ -25,9 +25,9 @@ discovery.seed_hosts:
 
 # Node roles
 {% if inventory_hostname in master_nodes %}
-node.roles: [ master, data ]
+node.roles: [ master, data, ingest, remote_cluster_client ]
 {% else %}
-node.roles: [ data ]
+node.roles: [ data, ingest, remote_cluster_client ]
 {% endif %}
 
 # Paths

@@ -13,6 +13,8 @@ services:
       - TZ=Asia/Dhaka
     volumes:
       - ./config/prometheus.yml:/etc/prometheus/prometheus.yml:Z
+      - ./config/k8s-ca.crt:/etc/prometheus/k8s-ca.crt:Z
+      - ./config/prometheus-token.txt:/etc/prometheus/prometheus-token.txt:Z
       - prometheus_data:/prometheus:Z
       - /etc/localtime:/etc/localtime:Z
     command:

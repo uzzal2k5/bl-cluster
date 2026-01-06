@@ -2,6 +2,26 @@ global:
   scrape_interval: {{ prometheus_scrape_interval | default("15s") }}
   query_log_file: {{ prometheus_query_log_file | default('""') }}
 
+remote_write:
+  - url: http://mimir:9009/api/v1/push
+    # Optional: set a tenant if multitenancy is enabled
+    # headers:
+    #   X-Scope-OrgID: tenant-1
+
+    # Good defaults for stability
+    send_exemplars: true
+    queue_config:
+      capacity: 2500
+      max_shards: 200
+      max_samples_per_send: 500
+      batch_send_deadline: 5s
+
+    # Retry behavior
+    retry_on_http_429: true
+    min_backoff: 100ms
+    max_backoff: 10s
+
+# Scrape Configs
 scrape_configs:
   - job_name: 'prometheus-node'
     static_configs:
@@ -15,7 +35,9 @@ scrape_configs:
   # Kubeapi [HaProxy VIP]
   - job_name: 'kubernetes-apiservers'
     scheme: https
+    bearer_token_file: "/etc/prometheus/prometheus-token.txt"
     tls_config:
+      ca_file: "/etc/prometheus/k8s-ca.crt"
       insecure_skip_verify: true
     static_configs:
       - targets: {{ kubeapi_haproxy_vip | map('regex_replace', '$', ':6443') | list }}
@@ -44,6 +66,12 @@ scrape_configs:
     static_configs:
       - targets: {{ k8s_node_ips | map('regex_replace', '$', ':32083') | list }}
 
+  # ArgoCD Metrics
+  - job_name: 'argocd-metrics'
+    scheme: http
+    metrics_path: /metrics
+    static_configs:
+      - targets: {{ k8s_node_ips | map('regex_replace', '$', ':32082') | list }}
 
   # Node Exporter [Control Plane LB]
   - job_name: 'cplb-node-exporters'
@@ -56,7 +84,7 @@ scrape_configs:
     scheme: http
     metrics_path: /metrics
     static_configs:
-      - targets: {{ ksm_node_ips | map('regex_replace', '$', ':30080') | list }}
+      - targets: {{ k8s_node_ips | map('regex_replace', '$', ':30080') | list }}
     relabel_configs:
       - source_labels: [ __address__ ]
         regex: "(.*):.*"
@@ -71,13 +99,13 @@ scrape_configs:
 
   # cAdvisor [cAdvisor Nodes]
   - job_name: 'k8s-cadvisor'
-    scrape_interval: 15s
+    scrape_interval: 30s
     scrape_timeout: 10s
     honor_timestamps: true
     metrics_path: /metrics
     scheme: http
     static_configs:
-      - targets: {{ cadvisor_ips | map('regex_replace', '$', ':30091') | list }}
+      - targets: {{ k8s_node_ips | map('regex_replace', '$', ':30091') | list }}
 
   # cert-exporter [cert Exporter Nodes]
   - job_name: 'cert-exporter'
@@ -85,7 +113,7 @@ scrape_configs:
     metrics_path: /metrics
     scheme: http
     static_configs:
-      - targets: {{ cert_exporter_ips | map('regex_replace', '$', ':30117') | list }}
+      - targets: {{ k8s_node_ips | map('regex_replace', '$', ':30117') | list }}
 
   # Utility Stack
   - job_name: 'utility-node-exporter'
