@@ -36,7 +36,6 @@ oidc_elastic_client_id: elastic-client
 oidc_elastic_client_secret: 3nE6YhIRC2dWQ9XDRol1y9mExtXYAibh
 # bin/elasticsearch-keystore add xpack.security.authc.realms.oidc.oidc1.rp.client_secret
 elastic_url: "https://{{ elasticsearch_hosts_list[0] }}:9200"
-kibana_url: https://kibana-cmvolutility02.banglalink.net:5601
 
 
 

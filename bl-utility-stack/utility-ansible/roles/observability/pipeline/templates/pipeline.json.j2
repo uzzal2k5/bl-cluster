@@ -1,0 +1,11 @@
+{
+  "description": "{{ pipeline.description }}",
+  "processors": [
+    {% for processor in pipeline.processors %}
+    {
+      "type": "{{ processor.type }}",
+      "params": {{ processor.params }}
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ]
+}

@@ -12,6 +12,15 @@ gf_admin_pass="/run/secrets/gf_admin_password"
 gf_blk_cert="/run/secrets/blk-cert"
 gf_blk_key="/run/secrets/blk-key"
 
+# SMTP
+SMTP_HOST=172.16.10.100:25
+SMTP_USER=
+SMTP_PASSWORD=
+SMTP_FROM_ADDRESS=cmdrk8salert@banglalink.net
+SMTP_FROM_NAME=CMDR-K8S-ALERT
+SMTP_EHLO_HOSTNAME=cmk8sgrafana.banglalink.net
+
+
 # Keycloak
 kc_auth_client={{ keycloak_grafana_client }}
 kc_auth_client_secret={{ kc_auth_client_secret }}

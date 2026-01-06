@@ -17,6 +17,19 @@ services:
       GF_SERVER_CERT_KEY: ${gf_blk_key}
       GF_DATASOURCES_DEFAULT_TLS_SKIP_VERIFY: false
       GF_SERVER_ROOT_URL: ${gf_root_url}
+      # -------------------------
+      # SMTP (FIXED & REQUIRED)
+      # -------------------------
+      GF_SMTP_ENABLED: "true"
+      GF_SMTP_HOST: ${SMTP_HOST}
+      GF_SMTP_USER: ${SMTP_USER}
+      GF_SMTP_PASSWORD: ${SMTP_PASSWORD}
+      GF_SMTP_FROM_ADDRESS: ${SMTP_FROM_ADDRESS}
+      GF_SMTP_FROM_NAME: ${SMTP_FROM_NAME}
+      GF_SMTP_EHLO_IDENTITY: ${SMTP_EHLO_HOSTNAME}
+      GF_SMTP_SKIP_VERIFY: "true"
+      GF_SMTP_ENABLE_SSL: "false"
+      GF_SMTP_STARTTLS_POLICY: OpportunisticStartTLS
       # Keycloak Configure
       GF_AUTH_GENERIC_OAUTH_ENABLED: true
       GF_AUTH_GENERIC_OAUTH_NAME: Keycloak
