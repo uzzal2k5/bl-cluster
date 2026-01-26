@@ -26,8 +26,6 @@ ANSIBLE_DEBUG=true ansible-playbook -i inventory/< env_name >/hosts.yml playbook
 
 
 # BUILD CLUSTER ********************************************************************************************************
-# --- CLuster Setup ( )-------------------------------------------------------------------------------------------------
-ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/cluster-build.yml -t blk-cluster-setup
 
 
 # ROLE BASIS PLAYBOOKS *************************************************************************************************
@@ -35,7 +33,7 @@ ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/cluster-build.yml -t
 ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/reboot/reboot-server.yml
 
 
-#============================================_SETUP============================================
+#============================================SETUP============================================
 
 # --- SSH Setup --------------------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/ssh/ssh-setup.yml --ask-pass
@@ -93,8 +91,9 @@ ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/k8s-cluster/12-cis-f
 # --- Ingress Controller [ Nginx Ingress ] -----------------------------------------------------------------------------
 ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/k8s-cluster/13-ingress-controller.yml
 
-
-
+# CICD *****************************************************************************************************************
+# --- ArgoCD ( )--------------------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/argocd/00-argocd.yml
 
 
 # MONITORING ***********************************************************************************************************
@@ -117,45 +116,44 @@ ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/monitoring/05-cert-e
 # --- prometheus external [ prometheus-external ]---------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/monitoring/prometheus-external.yml
 
-# CICD *****************************************************************************************************************
-# --- ArgoCD ( )--------------------------------------------------------------------------------------------------------
-ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/argocd/00-argocd.yml
 
+# --- Fluentd [ EFK ]---------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/monitoring/05-fluentd.yml
 
-
-# --- cAdvisor [ cAdvisor ]---------------------------------------------------------------------------------------------
-ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/monitoring/05-fluentd.yml -t fluentd-secret
+#Storage Class
+ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/storage-class/storage-class.yml
 
 
 # --- Firewall [ Firewalld ]--------------------------------------------------------------------------------------------
 ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/k8s-cluster/15-firewall-configure.yml
 
 
+#===========================================END CLUSTER =======================================
+
 # RBAC *****************************************************************************************************************
-
-
-#k8s-native RBAC--------
-ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/rbac/create-k8s-native-rbac-role.yml
 
 # Keycloak RBAC--------
 
-ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/rbac/keycloak-rbac-read-write.yml -e "ns=apihub-microservice"
+ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/rbac/keycloak-rbac-read-write.yml -e "ns=apihub-controller"
 
-# Keycloak NS RBAC--------
-ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/rbac/keycloak-ns.yml
-#===========================================END CLUSTER =======================================
+## --- Dashboard ( Default )-------------------------------------------------------------------------------------------
+#ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/k8s-cluster/16-default-dashboard.yml
 
-## --- RBAC ( )----------------------------------------------------------------------------------------------------------
-#ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/k8s-cluster/16-k8s-dashboard.yml
+# --- Dashboard ( Namespace )-------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/k8s-dashboard/k8s-ns-dashboard.yml -e "ns=apihub-microservice"
 
-ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/k8s-dashboard/k8s-ns-dashboard.yml -t dashboard-role
-
-ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/add-dashboard/add-dashboard.yml -e "ns=apihub-microservice" -t dashboard-role
-
-
+# --- Dashboard ( add to namespace )-------------------------------------------------------------------------------------------
+ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/add-dashboard/add-dashboard.yml -e "ns=apihub-controller"
 
 # ArgoCD RBAC
 ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/rbac/argocd-rbac.yml -e "ns=apihub-microservice"
+
+
+
+# OPA---Policy Adoption-----
+ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/opa/opa-policy.yml
+
+
 
 # CLEANUP *******************RESET*******************************************************************************************
 # --- RESET (kubeadm )--------------------------------------------------------------------------------------------------
@@ -165,20 +163,11 @@ ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/cleanup/99-cleanup.y
 ## --- Worker DRAIN  ( DELETE WORKER )---------------------------------------------------------------------------------------------------
 #ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/k8s-cluster/worker-drain.yml
 
-
-
 # Policy Audit--------
 ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/policy-audit/policy-audit.yml -e "ns=apihub-microservice"
-
-
-#Storage Class
-ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/storage-class/storage-class.yml
-
 
 # Telnet
 ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/telnet/telnet.yml
 
 
 
-# OPA--------
-ansible-playbook -i inventory/gzdc-prod/hosts.yml playbooks/opa/opa-policy.yml

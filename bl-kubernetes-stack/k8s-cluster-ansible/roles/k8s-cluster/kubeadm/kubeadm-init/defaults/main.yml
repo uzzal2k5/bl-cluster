@@ -35,8 +35,6 @@ kube_apiserver_extra_args:
     value: "preferred_username"
   - name: "oidc-groups-claim"
     value: "groups"
-  - name: "oidc-groups-prefix"
-    value: "keycloak:"
   - name: "oidc-ca-file"
     value: "{{ kube_cert_dir }}/{{ oidc_ca_cert }}"
   - name: "anonymous-auth"
