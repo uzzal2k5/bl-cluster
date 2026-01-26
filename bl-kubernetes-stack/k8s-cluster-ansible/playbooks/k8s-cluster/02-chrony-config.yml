@@ -1,6 +1,6 @@
 ---
 - name: Install and Configure Containerd
-  hosts: all
+  hosts: kube_control_plane:kube_worker_node:control_plane_lb
   become: true
   strategy: free
   roles:

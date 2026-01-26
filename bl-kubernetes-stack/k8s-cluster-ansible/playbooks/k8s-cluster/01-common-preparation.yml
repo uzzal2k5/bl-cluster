@@ -1,6 +1,7 @@
 - name: System Preparation
   hosts: kube_control_plane:kube_worker_node
   become: true
+  gather_facts: yes
   strategy: free
   roles:
     - role: k8s-cluster/common/preparation

@@ -1,0 +1,27 @@
+2026-01-06 11:41:36,250 p=11326 u=uzzal n=ansible INFO| PLAY [all] *******************************************************************************************************************************************************************************************************
+2026-01-06 11:41:36,257 p=11326 u=uzzal n=ansible INFO| TASK [Gathering Facts] *******************************************************************************************************************************************************************************************
+2026-01-06 11:42:51,315 p=11326 u=uzzal n=ansible INFO| fatal: [gzvolutility04.banglalink.net]: UNREACHABLE! => changed=false 
+  msg: 'Failed to connect to the host via ssh: ssh: connect to host 172.16.8.48 port 22: Operation timed out'
+  unreachable: true
+2026-01-06 11:42:51,315 p=11326 u=uzzal n=ansible INFO| fatal: [gzvolutility01.banglalink.net]: UNREACHABLE! => changed=false 
+  msg: 'Failed to connect to the host via ssh: ssh: connect to host 172.16.8.11 port 22: Operation timed out'
+  unreachable: true
+2026-01-06 11:42:51,315 p=11326 u=uzzal n=ansible INFO| fatal: [gzvolutilitylb01.banglalink.net]: UNREACHABLE! => changed=false 
+  msg: 'Failed to connect to the host via ssh: ssh: connect to host 172.16.8.13 port 22: Operation timed out'
+  unreachable: true
+2026-01-06 11:42:51,315 p=11326 u=uzzal n=ansible INFO| fatal: [gzvolutility03.banglalink.net]: UNREACHABLE! => changed=false 
+  msg: 'Failed to connect to the host via ssh: ssh: connect to host 172.16.8.47 port 22: Operation timed out'
+  unreachable: true
+2026-01-06 11:42:51,315 p=11326 u=uzzal n=ansible INFO| fatal: [gzvolutility02.banglalink.net]: UNREACHABLE! => changed=false 
+  msg: 'Failed to connect to the host via ssh: ssh: connect to host 172.16.8.12 port 22: Operation timed out'
+  unreachable: true
+2026-01-06 11:44:06,349 p=11326 u=uzzal n=ansible INFO| fatal: [gzvolutilitylb02.banglalink.net]: UNREACHABLE! => changed=false 
+  msg: 'Failed to connect to the host via ssh: ssh: connect to host 172.16.8.14 port 22: Operation timed out'
+  unreachable: true
+2026-01-06 11:44:06,352 p=11326 u=uzzal n=ansible INFO| PLAY RECAP *******************************************************************************************************************************************************************************************************
+2026-01-06 11:44:06,353 p=11326 u=uzzal n=ansible INFO| gzvolutility01.banglalink.net : ok=0    changed=0    unreachable=1    failed=0    skipped=0    rescued=0    ignored=0   
+2026-01-06 11:44:06,353 p=11326 u=uzzal n=ansible INFO| gzvolutility02.banglalink.net : ok=0    changed=0    unreachable=1    failed=0    skipped=0    rescued=0    ignored=0   
+2026-01-06 11:44:06,353 p=11326 u=uzzal n=ansible INFO| gzvolutility03.banglalink.net : ok=0    changed=0    unreachable=1    failed=0    skipped=0    rescued=0    ignored=0   
+2026-01-06 11:44:06,353 p=11326 u=uzzal n=ansible INFO| gzvolutility04.banglalink.net : ok=0    changed=0    unreachable=1    failed=0    skipped=0    rescued=0    ignored=0   
+2026-01-06 11:44:06,354 p=11326 u=uzzal n=ansible INFO| gzvolutilitylb01.banglalink.net : ok=0    changed=0    unreachable=1    failed=0    skipped=0    rescued=0    ignored=0   
+2026-01-06 11:44:06,354 p=11326 u=uzzal n=ansible INFO| gzvolutilitylb02.banglalink.net : ok=0    changed=0    unreachable=1    failed=0    skipped=0    rescued=0    ignored=0   
